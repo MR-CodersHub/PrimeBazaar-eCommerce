@@ -93,9 +93,6 @@
           <button type="button" class="icon-btn mobile-menu-btn" data-open-menu aria-label="Open menu">
             ${PB.icon('menu')}
           </button>
-          <button type="button" class="search-trigger" data-open-search aria-label="Search products">
-            ${PB.icon('search')}
-          </button>
           <a href="${u('index.html')}" class="brand-logo" aria-label="PrimeBazaar Home">
             <span class="brand-mark">${PB.icon('brand')}</span>
             <span>PrimeBazaar<span class="brand-dot">.</span></span>
@@ -124,6 +121,9 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="icon-btn" data-open-search aria-label="Search products">
+            ${PB.icon('search')}
+          </button>
           <a href="${u('wishlist.html')}" class="icon-btn icon-btn-hide-xs" aria-label="Wishlist">
             ${PB.icon('heart')}
             <span class="badge-count is-empty" data-wish-count>0</span>

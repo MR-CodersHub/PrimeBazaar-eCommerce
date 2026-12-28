@@ -39,19 +39,21 @@
     let params = Object.assign({}, PB.Mannequin.DEFAULT_PARAMS[gender], frState.params || {});
     let selections = Object.assign({}, frState.selections || {});
 
-    // Pick initial worn stack cleanly matching requestedId
+    // Pick initial worn stack cleanly matching requestedId (prefer real cutout outfit when opening blank!)
     let wornIds = (frState.wornIds || []).filter(id => outfits.some(o => o.id === id));
     if (requestedId) {
       const reqProd = outfits.find(o => o.id === requestedId);
       if (reqProd) {
         if (reqProd.gender === 'male') gender = 'male';
         else if (reqProd.gender === 'female') gender = 'female';
-        // Ensure requested item is active in the right slot
         wornIds = placeInSlots(wornIds, reqProd);
       }
+    } else if (!wornIds.some(id => PB.Mannequin.hasRealCutout(id))) {
+      const defaultId = gender === 'male' ? 'prod-fsh-10' : 'prod-fsh-15';
+      if (outfits.some(o => o.id === defaultId)) wornIds = [defaultId];
     }
     if (!wornIds.length && outfits.length) {
-      wornIds = [outfits[0].id];
+      wornIds = [outfits.find(o => PB.Mannequin.hasRealCutout(o.id))?.id || outfits[0].id];
     }
     let selectedId = (requestedId && wornIds.includes(requestedId)) ? requestedId : wornIds[0];
 
@@ -153,7 +155,10 @@
         if (compatible.length) {
           wornIds = compatible;
         } else {
-          const starter = outfits.find(o => o.gender === gender) || outfits.find(o => o.gender === 'unisex') || outfits[0];
+          const starter = outfits.find(o => o.gender === gender && PB.Mannequin.hasRealCutout(o.id))
+            || outfits.find(o => o.gender === gender)
+            || outfits.find(o => o.gender === 'unisex')
+            || outfits[0];
           wornIds = starter ? [starter.id] : [];
         }
         selectedId = wornIds[0] || null;
@@ -211,15 +216,21 @@
         return;
       }
 
-      if (viewMode === 'photo') {
+      const activeHasCutout = PB.Mannequin.hasRealCutout(active.id);
+      const effectiveMode = (viewMode === 'photo' || !activeHasCutout) ? 'photo' : 'mannequin';
+
+      if (effectiveMode === 'photo') {
         stageWrap.style.display = 'none';
         modelImg.style.display = 'block';
         modelImg.src = PB.asset(active.image);
-        // CRITICAL FIX: ZERO CSS tint filter on catalog photo! Never turn skin/backdrop weird colors!
+        // For non-cutout editorial/flat-lay photos, NEVER tint skin/backdrop! Apply crisp size scaling!
         modelImg.style.filter = 'drop-shadow(0 16px 24px rgba(23,25,28,0.12))';
-        modelImg.style.transform = `scale(${zoomLevel})`;
-        angleLabel.textContent = 'Catalog Photo';
-        stageNotice.innerHTML = `${PB.icon('info')} <span>Showing original product photo (unmodified). Switch to <strong>Mannequin Fit</strong> to preview isolated garment colours &amp; size draping on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`;
+        const imgScale = +(zoomLevel * (activeHasCutout ? 1 : (0.94 + (fit.sx - 0.9) * 0.45))).toFixed(3);
+        modelImg.style.transform = `scale(${imgScale})`;
+        angleLabel.textContent = activeHasCutout ? 'Catalog Photo' : 'Original Outfit Photo';
+        stageNotice.innerHTML = activeHasCutout
+          ? `${PB.icon('info')} <span>Showing original product photo (unmodified). Switch to <strong>Mannequin Fit</strong> to preview this exact dress on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`
+          : `${PB.icon('info')} <span>Showing original lifestyle/flat-lay photo for <strong>${PB.esc(active.name)}</strong> (no transparent cutout for flat-lay scenes; skin/backdrop kept natural). Pick any <strong>Bommai</strong>-tagged outfit on the hanger to try it directly on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`;
       } else {
         modelImg.style.display = 'none';
         stageWrap.style.display = 'flex';
@@ -233,8 +244,8 @@
           dressItem: slots.dressItem,
           fullItem: slots.fullItem
         });
-        angleLabel.textContent = `Mannequin Fit (${gender === 'male' ? 'Boy' : 'Girl'})`;
-        stageNotice.innerHTML = `${PB.icon('info')} <span><strong>UI Prototype:</strong> Colours update <strong>garment fabric only</strong> (body &amp; skin stay natural). Switch <strong>Size XS–XL</strong> to watch the dress visibly tighten or loosen on the mannequin.</span>`;
+        angleLabel.textContent = `Original Outfit on ${gender === 'male' ? 'Boy' : 'Girl'} Model`;
+        stageNotice.innerHTML = `${PB.icon('info')} <span><strong>Real Original Cutout:</strong> This exact garment photo is fitted directly onto the ${gender === 'male' ? 'Boy' : 'Girl'} mannequin. Colour swatches tint <strong>garment fabric only</strong> (body &amp; skin stay natural), and Size <strong>XS–XL</strong> resizes the outfit live.</span>`;
       }
     }
 
@@ -252,10 +263,11 @@
       hangerRail.innerHTML = filtered.map(o => {
         const isWorn = wornIds.includes(o.id);
         const tag = o.gender === 'male' ? 'Boy' : (o.gender === 'female' ? 'Girl' : 'All');
+        const imgSrc = PB.Mannequin.hasRealCutout(o.id) ? PB.Mannequin.REAL_CUTOUTS[o.id].file : o.image;
         return `
           <button type="button" class="hanger-item ${isWorn ? 'is-worn' : ''}" data-hanger-id="${PB.esc(o.id)}" title="${PB.esc(o.name)} (${tag})">
             <em class="hanger-gender-tag tag-${o.gender}">${tag}</em>
-            <img src="${PB.asset(o.image)}" alt="${PB.esc(o.name)}" loading="lazy">
+            <img src="${PB.asset(imgSrc)}" alt="${PB.esc(o.name)}" loading="lazy" style="object-fit:contain;padding:2px">
             <span>${PB.esc(o.name.split(' ')[0])}</span>
           </button>`;
       }).join('');
