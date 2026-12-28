@@ -158,15 +158,22 @@
 
     const sizeOrder = { XS: -2, S: -1, M: 0, L: 1, XL: 2 };
     const relStep = sizeOrder[sz] !== undefined ? sizeOrder[sz] : 0;
-    const rawEaseFactor = clamp(primaryEase / 100, -0.08, 0.14);
-    const sx = clamp(1 + rawEaseFactor + relStep * 0.028, 0.90, 1.22);
-    const sy = clamp(1 + rawEaseFactor * 0.55 + relStep * 0.020, 0.92, 1.14);
+    const rawEaseFactor = clamp(primaryEase / 115, -0.06, 0.10);
+    // Unmistakable visual garment scaling across XS -> S -> M -> L -> XL
+    const sx = clamp(1 + relStep * 0.085 + rawEaseFactor * 0.5, 0.80, 1.28);
+    const sy = clamp(1 + relStep * 0.055 + rawEaseFactor * 0.35, 0.86, 1.18);
 
-    const bodySX = clamp(1 + (userChest - base.chest) * 0.0040, 0.90, 1.13);
-    const bodySY = clamp(1 + (userHeight - base.height) * 0.0028, 0.93, 1.07);
+    // Unmistakable live mannequin ("bommai") body scaling from Chest / Waist / Hips / Height!
+    const dChest = userChest - base.chest;
+    const dWaist = userWaist - base.waist;
+    const dHips  = userHips - base.hips;
+    const dHeight = userHeight - base.height;
+    const bodySX = clamp(1 + dChest * 0.0082 + dWaist * 0.0028 + dHips * 0.0028, 0.80, 1.32);
+    const bodySY = clamp(1 + dHeight * 0.0055, 0.84, 1.18);
 
     return {
       size: sz, chestEase, waistEase, hipEase, primaryEase,
+      garmentChestCm: gChest, userChestCm: userChest,
       label, tone, gaugePct, tip,
       sx: Number(sx.toFixed(3)), sy: Number(sy.toFixed(3)),
       bodySX: Number(bodySX.toFixed(3)), bodySY: Number(bodySY.toFixed(3)),
@@ -308,7 +315,7 @@
     const href = assetResolver ? assetResolver(spec.file) : ('../' + spec.file);
 
     const svg = `
-      <g class="pb-garment-layer" style="transform-origin:180px ${anchorY}px;transform:scale(${fit.sx},${fit.sy})">
+      <g class="pb-garment-layer" data-garment-id="${prod.id}" style="transform-box:view-box;transform-origin:180px ${anchorY}px;transform:scale(${fit.sx},${fit.sy})">
         <image href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${box.w}" height="${box.h}"
           preserveAspectRatio="xMidYMin meet"
           style="filter:${filterCss};transition:filter 220ms ease" />
@@ -321,6 +328,7 @@
     DEFAULT_PARAMS,
     REAL_CUTOUTS,
     hasRealCutout,
+    buildGarmentOnlyFilter,
     computeFitMetrics,
     recommendSize,
 
@@ -377,28 +385,28 @@
       });
 
       const measureOverlay = showGuides ? `
-        <g opacity="0.85">
+        <g opacity="0.88" id="pb-measure-guides">
           <line x1="88" y1="178" x2="272" y2="178" stroke="#58798C" stroke-width="1" stroke-dasharray="4 4"/>
-          <text x="16" y="182" font-size="10" font-weight="600" fill="#3B5666">Chest ${params.chest}cm</text>
+          <text id="pb-txt-chest" x="14" y="182" font-size="10.5" font-weight="700" fill="#3B5666">Chest ${params.chest}cm</text>
           <line x1="100" y1="234" x2="260" y2="234" stroke="#58798C" stroke-width="1" stroke-dasharray="4 4"/>
-          <text x="16" y="238" font-size="10" font-weight="600" fill="#3B5666">Waist ${params.waist}cm</text>
+          <text id="pb-txt-waist" x="14" y="238" font-size="10.5" font-weight="700" fill="#3B5666">Waist ${params.waist}cm</text>
           <line x1="94" y1="282" x2="266" y2="282" stroke="#58798C" stroke-width="1" stroke-dasharray="4 4"/>
-          <text x="16" y="286" font-size="10" font-weight="600" fill="#3B5666">Hips ${params.hips}cm</text>
+          <text id="pb-txt-hips" x="14" y="286" font-size="10.5" font-weight="700" fill="#3B5666">Hips ${params.hips}cm</text>
           <line x1="332" y1="36" x2="332" y2="572" stroke="#58798C" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="292" y="30" font-size="10" font-weight="600" fill="#3B5666">${params.height} cm</text>
+          <text id="pb-txt-height" x="288" y="30" font-size="10.5" font-weight="700" fill="#3B5666">${params.height} cm</text>
         </g>` : '';
 
       return `
-        <svg viewBox="0 0 360 600" class="pb-mannequin-svg" role="img" aria-label="${gender === 'male' ? 'Boy' : 'Girl'} mannequin wearing selected original outfit" data-real-layers="${renderedReal}">
+        <svg viewBox="0 0 360 600" class="pb-mannequin-svg" role="img" aria-label="${gender === 'male' ? 'Boy' : 'Girl'} mannequin wearing selected original outfit" data-real-layers="${renderedReal}" data-gender="${gender}" style="overflow:visible">
           <defs>${body.defs}</defs>
           ${body.shadow}
-          <g class="pb-mannequin-figure" style="transform-origin:180px 574px;transform:scale(${primaryFit.bodySX},${primaryFit.bodySY})">
+          <g class="pb-mannequin-figure" id="pb-mannequin-figure" style="transform-box:view-box;transform-origin:180px 574px;transform:scale(${primaryFit.bodySX},${primaryFit.bodySY})">
             ${body.backHair}
             ${body.body}
             ${garmentLayers}
             ${body.head}
           </g>
-          ${tensionGuides}
+          <g id="pb-tension-layer">${tensionGuides}</g>
           ${measureOverlay}
         </svg>
       `;

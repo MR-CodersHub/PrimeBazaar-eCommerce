@@ -198,11 +198,11 @@
       loupeLabel.textContent = sel.color ? sel.color.split(' ')[0] : 'Fabric';
       if (loupeSwatch) loupeSwatch.style.background = colorObj.hex;
 
-      // Floating Fit Pill on canvas
+      // Floating Fit Pill on canvas (shows both body & garment scale context!)
       if (stageFitPill) {
         const gLabel = gender === 'male' ? 'Boy Model' : 'Girl Model';
         stageFitPill.className = `fr-stage-fit-pill tone-${fit.tone}`;
-        stageFitPill.innerHTML = `<strong>${gLabel}</strong> · Size <strong>${sel.size}</strong> · ${fit.label} (${fit.primaryEase >= 0 ? '+' : ''}${fit.primaryEase} cm)`;
+        stageFitPill.innerHTML = `<strong>${gLabel}</strong> · Size <strong>${sel.size}</strong> (${fit.garmentChestCm}cm) · ${fit.label}`;
       }
 
       if (userPhotoUrl && consentChecked) {
@@ -223,29 +223,78 @@
         stageWrap.style.display = 'none';
         modelImg.style.display = 'block';
         modelImg.src = PB.asset(active.image);
-        // For non-cutout editorial/flat-lay photos, NEVER tint skin/backdrop! Apply crisp size scaling!
         modelImg.style.filter = 'drop-shadow(0 16px 24px rgba(23,25,28,0.12))';
-        const imgScale = +(zoomLevel * (activeHasCutout ? 1 : (0.94 + (fit.sx - 0.9) * 0.45))).toFixed(3);
+        const imgScale = +(zoomLevel * (activeHasCutout ? 1 : clampScale(fit.sx))).toFixed(3);
         modelImg.style.transform = `scale(${imgScale})`;
         angleLabel.textContent = activeHasCutout ? 'Catalog Photo' : 'Original Outfit Photo';
         stageNotice.innerHTML = activeHasCutout
           ? `${PB.icon('info')} <span>Showing original product photo (unmodified). Switch to <strong>Mannequin Fit</strong> to preview this exact dress on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`
-          : `${PB.icon('info')} <span>Showing original lifestyle/flat-lay photo for <strong>${PB.esc(active.name)}</strong> (no transparent cutout for flat-lay scenes; skin/backdrop kept natural). Pick any <strong>Bommai</strong>-tagged outfit on the hanger to try it directly on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`;
+          : `${PB.icon('info')} <span>Showing original lifestyle/flat-lay photo for <strong>${PB.esc(active.name)}</strong> (no transparent cutout for flat-lay scenes; skin/backdrop kept natural). Pick any <strong>Boy / Girl</strong> outfit cutout on the hanger to dress the mannequin.</span>`;
       } else {
         modelImg.style.display = 'none';
         stageWrap.style.display = 'flex';
         stageWrap.style.transform = `scale(${zoomLevel})`;
-        stageWrap.innerHTML = PB.Mannequin.renderSvg({
-          gender,
-          params,
-          showGuides,
-          topItem: slots.topItem,
-          bottomItem: slots.bottomItem,
-          dressItem: slots.dressItem,
-          fullItem: slots.fullItem
-        });
+
+        // IN-PLACE DOM UPDATE so CSS transitions animate body & garment resizing smoothly!
+        const renderKey = `${gender}|${wornIds.join(',')}|${showGuides ? 1 : 0}`;
+        const existingSvg = PB.qs('.pb-mannequin-svg', stageWrap);
+        if (!existingSvg || stageWrap.dataset.renderKey !== renderKey) {
+          stageWrap.innerHTML = PB.Mannequin.renderSvg({
+            gender,
+            params,
+            showGuides,
+            topItem: slots.topItem,
+            bottomItem: slots.bottomItem,
+            dressItem: slots.dressItem,
+            fullItem: slots.fullItem
+          });
+          stageWrap.dataset.renderKey = renderKey;
+        } else {
+          // Smoothly update mannequin body scale in-place!
+          const fig = PB.qs('#pb-mannequin-figure', stageWrap);
+          if (fig) {
+            fig.style.transform = `scale(${fit.bodySX},${fit.bodySY})`;
+          }
+          // Smoothly update each worn garment's size transform & isolated colour filter in-place!
+          const activeList = [slots.fullItem, slots.dressItem, slots.bottomItem, slots.topItem].filter(Boolean);
+          activeList.forEach(entry => {
+            const gEl = PB.qs(`[data-garment-id="${CSS.escape(entry.product.id)}"]`, stageWrap);
+            if (!gEl) return;
+            const gFit = PB.Mannequin.computeFitMetrics(gender, params, entry.size, entry.product.garmentSlot);
+            gEl.style.transform = `scale(${gFit.sx},${gFit.sy})`;
+            const imgEl = PB.qs('image', gEl);
+            if (imgEl) {
+              const baseColor = entry.product.colors && entry.product.colors[0] ? entry.product.colors[0] : null;
+              const isFirst = !baseColor || !entry.colorObj || entry.colorObj.name === baseColor.name;
+              imgEl.style.filter = PB.Mannequin.buildGarmentOnlyFilter(baseColor ? baseColor.hex : '#AFC9D8', entry.colorObj ? entry.colorObj.hex : '', isFirst);
+            }
+          });
+          // Update measurement guide text labels live!
+          const tc = PB.qs('#pb-txt-chest', stageWrap);
+          const tw = PB.qs('#pb-txt-waist', stageWrap);
+          const th = PB.qs('#pb-txt-hips', stageWrap);
+          const tH = PB.qs('#pb-txt-height', stageWrap);
+          if (tc) tc.textContent = `Chest ${params.chest}cm`;
+          if (tw) tw.textContent = `Waist ${params.waist}cm`;
+          if (th) th.textContent = `Hips ${params.hips}cm`;
+          if (tH) tH.textContent = `${params.height} cm`;
+          // Update tension / loose indicator overlay live!
+          const tl = PB.qs('#pb-tension-layer', stageWrap);
+          if (tl) {
+            const gy = active.garmentSlot === 'bottom' ? 276 : 178;
+            tl.innerHTML = fit.isTight
+              ? `<line x1="120" y1="${gy}" x2="240" y2="${gy}" stroke="#A63A44" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.8"/><text x="246" y="${gy + 4}" font-size="10" font-weight="700" fill="#A63A44">SNUG</text>`
+              : (fit.isOversized
+                ? `<line x1="92" y1="${gy}" x2="268" y2="${gy}" stroke="#58798C" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.8"/><text x="272" y="${gy + 4}" font-size="10" font-weight="700" fill="#58798C">LOOSE</text>`
+                : '');
+          }
+        }
         angleLabel.textContent = `Original Outfit on ${gender === 'male' ? 'Boy' : 'Girl'} Model`;
-        stageNotice.innerHTML = `${PB.icon('info')} <span><strong>Real Original Cutout:</strong> This exact garment photo is fitted directly onto the ${gender === 'male' ? 'Boy' : 'Girl'} mannequin. Colour swatches tint <strong>garment fabric only</strong> (body &amp; skin stay natural), and Size <strong>XS–XL</strong> resizes the outfit live.</span>`;
+        stageNotice.innerHTML = `${PB.icon('info')} <span><strong>Real Original Cutout:</strong> This exact garment photo is fitted directly onto the ${gender === 'male' ? 'Boy' : 'Girl'} mannequin. Colour swatches tint <strong>garment fabric only</strong>; changing <strong>Size XS–XL</strong> or measurements animates size live.</span>`;
+      }
+
+      function clampScale(sx) {
+        return Math.max(0.84, Math.min(1.18, sx));
       }
     }
 
@@ -395,7 +444,23 @@
       });
     });
 
-    // Parameters Form — scales mannequin body & calculates recommended size
+    // Live parameter listeners — typing / stepping Chest, Waist, Hips, Height resizes mannequin IMMEDIATELY!
+    ['fr-chest', 'fr-waist', 'fr-hips', 'fr-height'].forEach(id => {
+      const inp = PB.qs('#' + id);
+      if (!inp) return;
+      inp.addEventListener('input', () => {
+        const key = id.replace('fr-', '');
+        const val = Number(inp.value);
+        if (!val || isNaN(val)) return;
+        const bounds = { chest: [65, 138], waist: [52, 128], hips: [70, 148], height: [140, 212] }[key];
+        params[key] = Math.max(bounds[0], Math.min(bounds[1], val));
+        persist();
+        renderWorn();
+        renderStage();
+      });
+    });
+
+    // Parameters Form — also auto-recommends & applies matching size when Confirmed!
     PB.qs('#fr-params-form').addEventListener('submit', e => {
       e.preventDefault();
       params = {
