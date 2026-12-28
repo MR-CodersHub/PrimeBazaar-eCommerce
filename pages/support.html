@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQs &amp; Customer Support — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="support">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <!-- Section 1: Help Center Search Hero -->
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">FAQs &amp; Customer Support</span></nav>
+        <h1 class="display-xl">Help Center <span class="heading-light">quick answers &amp; care.</span></h1>
+        <div class="shop-search-inline mt-4" style="max-width:480px;height:48px">
+          <input type="search" id="faq-search" placeholder="Search shipping, returns, coupons, AI fitting room...">
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: FAQ Accordions -->
+    <section class="section section-soft">
+      <div class="container" style="max-width:880px">
+        <h2 class="section-title mb-4">Frequently Asked Questions</h2>
+        <div class="accordion" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Raise a Support Request -->
+    <section class="section section-white">
+      <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;align-items:start">
+        <div class="card-soft">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.8rem">Submit a Support Ticket</h2>
+          <form id="support-ticket-form" style="display:flex;flex-direction:column;gap:0.85rem">
+            <div class="field"><label for="st-topic">Topic</label><select id="st-topic" class="select"><option>Orders &amp; Payments</option><option>Shipping &amp; Delivery</option><option>Returns &amp; Refunds</option><option>Product &amp; Warranty</option></select></div>
+            <div class="field"><label for="st-order">Order ID (Optional)</label><input id="st-order" class="input" placeholder="PB-2026-8412"></div>
+            <div class="field"><label for="st-msg">How can we help?</label><textarea id="st-msg" class="textarea" required placeholder="Share your question or issue..."></textarea></div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:fit-content">Send Ticket (Demo)</button>
+          </form>
+        </div>
+        <div class="card" id="policies">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.8rem">Policies Summary</h2>
+          <ul style="display:flex;flex-direction:column;gap:0.85rem;font-size:0.9rem;color:var(--color-muted)">
+            <li><strong style="color:var(--color-black)">Shipping Policy:</strong> Free standard shipping over ₹1,499; express upgrade available at checkout.</li>
+            <li><strong style="color:var(--color-black)">Return &amp; Refund Policy:</strong> 30-day size swaps for eligible fashion items, 14-day returns for non-fashion items in original condition.</li>
+            <li><strong style="color:var(--color-black)">Payment Security:</strong> Demo checkout never collects or stores real payment-card numbers.</li>
+            <li><strong style="color:var(--color-black)">Privacy &amp; Fitting Room:</strong> Optional local try-on photo previews remain inside your browser only.</li>
+          </ul>
+          <a href="contact.html" class="btn btn-blue btn-sm mt-4">Contact Support Desk →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Direct Contact Strip -->
+    <section class="section-sm section-blue-band">
+      <div class="container flex justify-between items-center flex-wrap gap-3">
+        <strong>WhatsApp &amp; live chat entries activate once configured by the store owner.</strong>
+        <a href="contact.html" class="btn btn-primary btn-sm">Go to Contact Page</a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

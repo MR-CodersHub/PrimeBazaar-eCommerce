@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offers &amp; Deals — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="offers" data-nav="offers">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <!-- Section 1: Flash Offers Hero with Countdown -->
+    <section class="page-hero">
+      <div class="container flex justify-between items-center flex-wrap gap-6">
+        <div>
+          <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Offers &amp; Deals</span></nav>
+          <h1 class="display-xl">Seasonal Offers <span class="heading-light">curated savings.</span></h1>
+          <p class="hero-lead mt-2">Today's flash markdowns, bundle highlights and working promo codes ready to copy straight into your cart.</p>
+        </div>
+        <div class="card" style="padding:1.25rem 1.5rem">
+          <div class="text-xs muted mb-2" style="font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Flash Event Ends In</div>
+          <div class="countdown-box">
+            <div class="countdown-unit"><strong id="cd-h">08</strong><span>HRS</span></div>
+            <div class="countdown-unit"><strong id="cd-m">24</strong><span>MIN</span></div>
+            <div class="countdown-unit"><strong id="cd-s">00</strong><span>SEC</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Copyable Coupon Codes -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-stack">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Promo Codes</span>
+            <h2 class="section-title">Active discount coupons</h2>
+            <p class="section-sub">Click Copy and paste inside the Shopping Cart to see instant savings.</p>
+          </div>
+        </div>
+        <div class="form-grid" id="offers-coupons-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Daily Deals Product Grid -->
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-stack">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Up to 28% Off</span>
+            <h2 class="section-title">Today's best markdowns</h2>
+          </div>
+          <a href="shop.html" class="btn btn-outline btn-sm">Browse All →</a>
+        </div>
+        <div class="product-grid" id="offers-deals-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Curated Bundles -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="promo-split">
+          <div class="promo-card">
+            <img class="promo-bg" src="../assets/images/prod-beauty-cleanser-chk.jpg" alt="Skincare trio bundle">
+            <div class="promo-card-content">
+              <span class="badge badge-blue">Bundle Offer</span>
+              <h3 class="display-md">Barrier Skincare Trio</h3>
+              <p class="text-sm muted">Save ₹600 buying cleanser, cream and serum together.</p>
+              <a href="product.html?id=prod-beauty-01" class="btn btn-primary btn-sm">Shop Trio</a>
+            </div>
+          </div>
+          <div class="promo-card dark-overlay">
+            <img class="promo-bg" src="../assets/images/prod-elec-headphones.jpg" alt="Focus Audio Bundle">
+            <div class="promo-card-content">
+              <span class="badge badge-blue">Festive Pick</span>
+              <h3 class="display-md">Focus Tech Edit</h3>
+              <a href="category-electronics.html" class="btn btn-blue btn-sm">View Gadgets</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

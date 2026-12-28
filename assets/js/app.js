@@ -1,0 +1,1403 @@
+/* ==========================================================================
+   PrimeBazaar Page Controllers (all 14 SRS pages + supporting views)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const page = document.body.dataset.page;
+    if (page === 'fitting-room') return; // handled by fitting-room.js
+    PB.initShell();
+
+    const routes = {
+      home: initHome,
+      about: initAbout,
+      shop: () => initCatalogue(null),
+      category: () => initCatalogue(document.body.dataset.category),
+      categories: initCategories,
+      product: initProduct,
+      cart: initCart,
+      checkout: initCheckout,
+      'order-confirmation': initOrderConfirmation,
+      account: initAccount,
+      wishlist: initWishlist,
+      offers: initOffers,
+      blog: initBlog,
+      'blog-detail': initBlogDetail,
+      reviews: initReviews,
+      support: initSupport,
+      contact: initContact,
+      admin: initAdmin
+    };
+
+    if (routes[page]) routes[page]();
+    PB.observeReveals();
+  });
+
+  /* ==================== 1. HOME ==================== */
+  function initHome() {
+    const all = PB.store.getAllProducts();
+    const catHost = PB.qs('#home-categories');
+    if (catHost) catHost.innerHTML = PB.categoryCircleGridHtml();
+
+    const bestHost = PB.qs('#home-bestsellers');
+    if (bestHost) {
+      bestHost.innerHTML = all.filter(p => p.bestseller).slice(0, 8).map(PB.productCardHtml).join('');
+    }
+
+    const newHost = PB.qs('#home-new-arrivals');
+    if (newHost) {
+      newHost.innerHTML = all.filter(p => p.isNew).slice(0, 4).map(PB.productCardHtml).join('');
+    }
+
+    const testHost = PB.qs('#home-testimonials');
+    if (testHost) {
+      testHost.innerHTML = PB.DATA.reviews.map(r => testimonialCardHtml(r)).join('');
+      PB.initCarousel('home-carousel');
+    }
+  }
+
+  function testimonialCardHtml(r) {
+    const prod = PB.store.getProductById(r.productId);
+    const initials = (r.author || 'PB').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+    return `
+      <div class="testimonial-card">
+        <div class="flex items-center justify-between">
+          ${PB.starsHtml(r.rating)}
+          ${r.verified ? `<span class="badge badge-success">Verified Demo</span>` : `<span class="badge badge-grey">Customer</span>`}
+        </div>
+        <strong style="font-family:var(--font-display);font-size:0.98rem">${PB.esc(r.title)}</strong>
+        <blockquote>“${PB.esc(r.text)}”</blockquote>
+        <div class="testimonial-author">
+          <span class="avatar-circle">${initials}</span>
+          <div style="min-width:0">
+            <strong style="display:block;font-size:0.86rem">${PB.esc(r.author)}</strong>
+            <span class="text-xs muted">${PB.esc(r.city || 'India')}${prod ? ' · ' + PB.esc(prod.name.split(' ').slice(0, 3).join(' ')) : ''}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ==================== 2. ABOUT ==================== */
+  function initAbout() {
+    // Static semantic sections enhanced with dynamic live catalog count
+    const statCount = PB.qs('#about-prod-count');
+    if (statCount) statCount.textContent = PB.store.getAllProducts().length + '+';
+  }
+
+  /* ==================== 3 & 5. SHOP / CATEGORY CATALOGUE (Image 2 Layout!) ==================== */
+  function initCatalogue(fixedCategory) {
+    const allProducts = PB.store.getAllProducts();
+    const basePool = fixedCategory ? allProducts.filter(p => p.category === fixedCategory) : allProducts;
+
+    const state = {
+      q: PB.getParam('q') || '',
+      category: fixedCategory || PB.getParam('cat') || 'all',
+      brand: 'all',
+      priceBand: 'all', // under1500 | 1500-4000 | 4000-10000 | over10000
+      color: 'all',
+      size: 'all',
+      minRating: 0,
+      inStockOnly: false,
+      sort: 'popular'
+    };
+
+    const grid = PB.qs('#cat-product-grid');
+    const countEl = PB.qs('#cat-result-count');
+    const sortSel = PB.qs('#cat-sort');
+    const searchInp = PB.qs('#cat-search');
+    const activeChipsHost = PB.qs('#cat-active-filters');
+    const desktopFilterHost = PB.qs('#filter-sidebar-desktop');
+    const mobileFilterHost = PB.qs('#filter-drawer-body');
+    const filterDrawer = PB.qs('#filter-drawer');
+    const filterBackdrop = PB.qs('#filter-drawer-backdrop');
+
+    if (searchInp && state.q) searchInp.value = state.q;
+
+    const priceBands = [
+      { id: 'under1500', label: 'Under ₹1.5k', test: p => p.price < 1500 },
+      { id: '1500-4000', label: '₹1.5k – ₹4k', test: p => p.price >= 1500 && p.price <= 4000 },
+      { id: '4000-10000', label: '₹4k – ₹10k', test: p => p.price > 4000 && p.price <= 10000 },
+      { id: 'over10000', label: 'Over ₹10k', test: p => p.price > 10000 }
+    ];
+
+    const brands = Array.from(new Set(basePool.map(p => p.brand))).sort();
+    const colors = [];
+    const seenHex = new Set();
+    basePool.forEach(p => (p.colors || []).forEach(c => {
+      if (!seenHex.has(c.hex)) { seenHex.add(c.hex); colors.push(c); }
+    }));
+    const sizes = Array.from(new Set(basePool.flatMap(p => p.sizes || []))).slice(0, 10);
+
+    function buildFilterHtml() {
+      const catCounts = {};
+      allProducts.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
+      const maxBandCount = Math.max(1, ...priceBands.map(b => basePool.filter(b.test).length));
+      const inStockCnt = basePool.filter(p => p.inStock).length;
+
+      return `
+        <div class="filter-head">
+          <span class="filter-title">Filters</span>
+          <button type="button" class="filter-reset" data-filter-reset>Reset all</button>
+        </div>
+
+        ${!fixedCategory ? `
+        <div class="filter-group">
+          <div class="filter-group-title">Category</div>
+          <div class="filter-chips">
+            <button type="button" class="chip ${state.category === 'all' ? 'is-active' : ''}" data-f-cat="all">All <span class="chip-count">${allProducts.length}</span></button>
+            ${PB.DATA.categories.map(c => `
+              <button type="button" class="chip ${state.category === c.id ? 'is-active' : ''}" data-f-cat="${c.id}">
+                ${PB.esc(c.shortName)} <span class="chip-count">${catCounts[c.id] || 0}</span>
+              </button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="filter-group">
+          <div class="filter-group-title">Price</div>
+          <div class="price-bars">
+            ${priceBands.map(b => {
+              const cnt = basePool.filter(b.test).length;
+              const pct = Math.round((cnt / maxBandCount) * 100);
+              return `
+                <button type="button" class="price-bar-btn ${state.priceBand === b.id ? 'is-active' : ''}" data-f-price="${b.id}">
+                  <span>${b.label}</span>
+                  <span class="price-bar-track"><span class="price-bar-fill" style="width:${pct}%"></span></span>
+                  <span class="price-bar-count">${cnt}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Brand</div>
+          <div class="filter-chips">
+            <button type="button" class="chip ${state.brand === 'all' ? 'is-active' : ''}" data-f-brand="all">Any</button>
+            ${brands.map(br => `<button type="button" class="chip ${state.brand === br ? 'is-active' : ''}" data-f-brand="${PB.esc(br)}">${PB.esc(br)}</button>`).join('')}
+          </div>
+        </div>
+
+        ${colors.length > 1 ? `
+        <div class="filter-group">
+          <div class="filter-group-title">Colour</div>
+          <div class="swatch-row">
+            ${colors.slice(0, 8).map(c => `
+              <button type="button" class="swatch-dot ${state.color === c.name ? 'is-active' : ''}"
+                style="background:${c.hex}" data-f-color="${PB.esc(c.name)}" title="${PB.esc(c.name)}" aria-label="${PB.esc(c.name)}"></button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        ${sizes.length > 1 ? `
+        <div class="filter-group">
+          <div class="filter-group-title">Size / Option</div>
+          <div class="filter-chips">
+            ${sizes.slice(0, 8).map(sz => `<button type="button" class="chip ${state.size === sz ? 'is-active' : ''}" data-f-size="${PB.esc(sz)}">${PB.esc(sz)}</button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="filter-group">
+          <div class="filter-group-title">Rating</div>
+          <div class="filter-chips">
+            ${[0, 4.5, 4.8].map(r => `<button type="button" class="chip ${state.minRating === r ? 'is-active' : ''}" data-f-rating="${r}">${r === 0 ? 'All' : r + '★+'}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="filter-group-title" style="margin:0">Availability</div>
+              <span class="text-xs muted">In stock only (${inStockCnt})</span>
+            </div>
+            <label class="toggle" aria-label="In stock only">
+              <input type="checkbox" data-f-instock ${state.inStockOnly ? 'checked' : ''}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyAndRender(useSkeleton) {
+      const html = buildFilterHtml();
+      if (desktopFilterHost) desktopFilterHost.innerHTML = html;
+      if (mobileFilterHost) mobileFilterHost.innerHTML = html;
+
+      let list = basePool.slice();
+      if (!fixedCategory && state.category !== 'all') list = list.filter(p => p.category === state.category);
+      if (state.brand !== 'all') list = list.filter(p => p.brand === state.brand);
+      if (state.priceBand !== 'all') {
+        const b = priceBands.find(x => x.id === state.priceBand);
+        if (b) list = list.filter(b.test);
+      }
+      if (state.color !== 'all') list = list.filter(p => (p.colors || []).some(c => c.name === state.color));
+      if (state.size !== 'all') list = list.filter(p => (p.sizes || []).includes(state.size));
+      if (state.minRating > 0) list = list.filter(p => p.rating >= state.minRating);
+      if (state.inStockOnly) list = list.filter(p => p.inStock);
+      if (state.q.trim()) {
+        const q = state.q.trim().toLowerCase();
+        list = list.filter(p => [p.name, p.brand, p.category, p.meta, (p.tags || []).join(' ')].join(' ').toLowerCase().includes(q));
+      }
+
+      if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else if (state.sort === 'newest') list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || b.reviewsCount - a.reviewsCount);
+      else if (state.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      else list.sort((a, b) => b.reviewsCount - a.reviewsCount);
+
+      if (countEl) countEl.textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
+
+      // Active filter pills
+      if (activeChipsHost) {
+        const pills = [];
+        if (state.q.trim()) pills.push({ key: 'q', label: `“${state.q.trim()}”` });
+        if (!fixedCategory && state.category !== 'all') pills.push({ key: 'category', label: state.category });
+        if (state.brand !== 'all') pills.push({ key: 'brand', label: state.brand });
+        if (state.priceBand !== 'all') pills.push({ key: 'priceBand', label: priceBands.find(x => x.id === state.priceBand).label });
+        if (state.color !== 'all') pills.push({ key: 'color', label: state.color });
+        if (state.size !== 'all') pills.push({ key: 'size', label: 'Size ' + state.size });
+        if (state.minRating > 0) pills.push({ key: 'minRating', label: state.minRating + '★+' });
+        if (state.inStockOnly) pills.push({ key: 'inStockOnly', label: 'In stock' });
+        activeChipsHost.innerHTML = pills.map(pl => `
+          <button type="button" class="chip is-active" data-clear-pill="${pl.key}">${PB.esc(pl.label)} ×</button>
+        `).join('');
+      }
+
+      const paint = () => {
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1">
+              <div class="empty-state-icon">${PB.icon('search')}</div>
+              <strong>No matching products</strong>
+              <p class="text-sm muted">Try adjusting your filters or clearing your search query.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-filter-reset>Reset Filters</button>
+            </div>`;
+        } else {
+          grid.innerHTML = list.map(PB.productCardHtml).join('');
+        }
+        PB.observeReveals();
+      };
+
+      if (useSkeleton) {
+        grid.innerHTML = PB.skeletonGridHtml(Math.min(8, Math.max(4, list.length || 4)));
+        setTimeout(paint, 160);
+      } else {
+        paint();
+      }
+    }
+
+    function resetAll() {
+      state.q = '';
+      state.category = fixedCategory || 'all';
+      state.brand = 'all';
+      state.priceBand = 'all';
+      state.color = 'all';
+      state.size = 'all';
+      state.minRating = 0;
+      state.inStockOnly = false;
+      if (searchInp) searchInp.value = '';
+      applyAndRender(true);
+    }
+
+    function handleFilterClick(e) {
+      if (e.target.closest('[data-filter-reset]')) { resetAll(); return; }
+      const cBtn = e.target.closest('[data-f-cat]');
+      if (cBtn) { state.category = cBtn.dataset.fCat; applyAndRender(true); return; }
+      const bBtn = e.target.closest('[data-f-brand]');
+      if (bBtn) { state.brand = bBtn.dataset.fBrand; applyAndRender(true); return; }
+      const pBtn = e.target.closest('[data-f-price]');
+      if (pBtn) { state.priceBand = state.priceBand === pBtn.dataset.fPrice ? 'all' : pBtn.dataset.fPrice; applyAndRender(true); return; }
+      const colBtn = e.target.closest('[data-f-color]');
+      if (colBtn) { state.color = state.color === colBtn.dataset.fColor ? 'all' : colBtn.dataset.fColor; applyAndRender(true); return; }
+      const szBtn = e.target.closest('[data-f-size]');
+      if (szBtn) { state.size = state.size === szBtn.dataset.fSize ? 'all' : szBtn.dataset.fSize; applyAndRender(true); return; }
+      const rBtn = e.target.closest('[data-f-rating]');
+      if (rBtn) { state.minRating = Number(rBtn.dataset.fRating); applyAndRender(true); return; }
+      const pill = e.target.closest('[data-clear-pill]');
+      if (pill) {
+        const k = pill.dataset.clearPill;
+        if (k === 'q') { state.q = ''; if (searchInp) searchInp.value = ''; }
+        else if (k === 'minRating') state.minRating = 0;
+        else if (k === 'inStockOnly') state.inStockOnly = false;
+        else state[k] = 'all';
+        applyAndRender(true);
+      }
+    }
+
+    document.addEventListener('click', handleFilterClick);
+    document.addEventListener('change', e => {
+      if (e.target.matches('[data-f-instock]')) {
+        state.inStockOnly = e.target.checked;
+        applyAndRender(true);
+      }
+    });
+    if (sortSel) sortSel.addEventListener('change', () => { state.sort = sortSel.value; applyAndRender(true); });
+    if (searchInp) searchInp.addEventListener('input', () => { state.q = searchInp.value; applyAndRender(false); });
+
+    // Mobile Filter Drawer
+    const openBtn = PB.qs('[data-open-filters]');
+    const closeDrawer = () => {
+      if (!filterDrawer) return;
+      filterDrawer.classList.remove('is-open');
+      filterBackdrop.classList.remove('is-open');
+      document.body.classList.remove('modal-open');
+    };
+    if (openBtn && filterDrawer) {
+      openBtn.addEventListener('click', () => {
+        filterDrawer.classList.add('is-open');
+        filterBackdrop.classList.add('is-open');
+        document.body.classList.add('modal-open');
+      });
+      PB.qsa('[data-close-filters]').forEach(b => b.addEventListener('click', closeDrawer));
+      if (filterBackdrop) filterBackdrop.addEventListener('click', closeDrawer);
+    }
+
+    applyAndRender(false);
+  }
+
+  /* ==================== 4. CATEGORIES HUB ==================== */
+  function initCategories() {
+    const host = PB.qs('#categories-hub-grid');
+    if (!host) return;
+    const all = PB.store.getAllProducts();
+    host.innerHTML = PB.DATA.categories.map(c => {
+      const items = all.filter(p => p.category === c.id);
+      const minP = items.length ? Math.min(...items.map(i => i.price)) : 0;
+      return `
+        <article class="card reveal" style="display:flex;flex-direction:column;gap:1rem">
+          <a href="${PB.pageUrl(c.page)}" style="display:block;border-radius:var(--radius-md);overflow:hidden;aspect-ratio:16/10;background:var(--color-grey-100)">
+            <img src="${PB.asset(c.image)}" alt="${PB.esc(c.name)}" style="width:100%;height:100%;object-fit:cover;object-position:center top" loading="lazy">
+          </a>
+          <div style="flex:1;display:flex;flex-direction:column;gap:0.5rem">
+            <div class="flex items-center justify-between gap-2">
+              <span class="badge badge-blue">${items.length} products</span>
+              <span class="text-xs muted">From ${PB.formatPrice(minP)}</span>
+            </div>
+            <h2 style="font-family:var(--font-display);font-size:1.25rem;font-weight:700">${PB.esc(c.name)}</h2>
+            <p class="text-sm muted" style="flex:1">${PB.esc(c.subtitle)}</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${c.highlights.map(h => `<span class="badge badge-grey">${PB.esc(h)}</span>`).join('')}
+            </div>
+            <a href="${PB.pageUrl(c.page)}" class="btn btn-primary btn-sm mt-2" style="width:fit-content;margin-top:0.65rem">Explore ${PB.esc(c.shortName)} ${PB.icon('arrowRight')}</a>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  /* ==================== 5. PRODUCT DETAILS (STANDARD vs OUTFIT AI ENTRY!) ==================== */
+  function initProduct() {
+    const id = PB.getParam('id') || 'prod-elec-01';
+    const prod = PB.store.getProductById(id) || PB.store.getAllProducts()[0];
+    if (!prod) return;
+
+    const catObj = PB.DATA.categories.find(c => c.id === prod.category) || PB.DATA.categories[0];
+    const disc = PB.discountPercent(prod.price, prod.mrp);
+    let selColor = prod.colors && prod.colors[0] ? prod.colors[0].name : 'Default';
+    let selSize = prod.sizes && prod.sizes[0] ? prod.sizes[0] : 'Standard';
+    let qty = 1;
+    const gallery = prod.gallery && prod.gallery.length ? prod.gallery : [prod.image];
+
+    document.title = `${prod.name} — PrimeBazaar`;
+
+    const crumb = PB.qs('#pdp-breadcrumb');
+    if (crumb) {
+      crumb.innerHTML = `
+        <a href="../index.html">Home</a><span class="sep">/</span>
+        <a href="${catObj.page}">${PB.esc(catObj.name)}</a><span class="sep">/</span>
+        <span class="current">${PB.esc(prod.name)}</span>
+      `;
+    }
+
+    // STRICT RULE: Render AI Fitting Room box ONLY if prod.isOutfit === true!
+    const aiFittingBox = prod.isOutfit === true
+      ? `<div class="pdp-ai-entry">
+          <div>
+            <h4>${PB.icon('hanger')} Try this outfit in AI Fitting Room</h4>
+            <p>Preview fit parameters, shades &amp; hanger pairings (interactive UI prototype).</p>
+          </div>
+          <a href="fitting-room.html?id=${encodeURIComponent(prod.id)}" class="btn btn-primary btn-sm">Open Fitting Room ${PB.icon('arrowRight')}</a>
+        </div>`
+      : '';
+
+    const mainHost = PB.qs('#pdp-main');
+    mainHost.innerHTML = `
+      <div class="pdp-gallery">
+        <div class="pdp-main-img-wrap" id="pdp-zoom-wrap" title="Click to toggle zoom">
+          <img id="pdp-main-img" src="${PB.asset(gallery[0])}" alt="${PB.esc(prod.name)}">
+        </div>
+        <div class="pdp-thumbs">
+          ${gallery.map((src, i) => `
+            <button type="button" class="pdp-thumb ${i === 0 ? 'is-active' : ''}" data-pdp-thumb="${i}" aria-label="View image ${i + 1}">
+              <img src="${PB.asset(src)}" alt="${PB.esc(prod.name)} view ${i + 1}">
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="pdp-info">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> ${PB.esc(prod.brand)} · ${PB.esc(catObj.shortName)}</span>
+          <span class="text-xs muted">SKU: ${PB.esc(prod.sku)}</span>
+        </div>
+
+        <h1 class="display-md">${PB.esc(prod.name)}</h1>
+
+        <div class="flex items-center flex-wrap gap-3">
+          ${PB.starsHtml(prod.rating)}
+          <span class="text-sm" style="font-weight:600">${prod.rating.toFixed(1)}</span>
+          <a href="#reviews-section" class="text-sm muted" style="text-decoration:underline">${prod.reviewsCount} reviews</a>
+          <span class="badge ${prod.inStock ? 'badge-success' : 'badge-danger'}">${prod.inStock ? 'In Stock' : 'Out of Stock'}</span>
+        </div>
+
+        <div class="pdp-price-row">
+          <span class="pdp-price price-data">${PB.formatPrice(prod.price)}</span>
+          ${disc > 0 ? `<span class="pdp-mrp price-data">${PB.formatPrice(prod.mrp)}</span><span class="badge badge-blue">Save ${disc}%</span>` : ''}
+        </div>
+
+        <p class="muted" style="line-height:1.68">${PB.esc(prod.description)}</p>
+
+        ${aiFittingBox}
+
+        ${prod.colors && prod.colors.length ? `
+        <div>
+          <div class="pdp-option-label"><span>Colour</span><span class="muted" id="pdp-color-val">${PB.esc(selColor)}</span></div>
+          <div class="swatch-row">
+            ${prod.colors.map((c, i) => `
+              <button type="button" class="swatch-dot ${i === 0 ? 'is-active' : ''}" style="background:${c.hex};width:32px;height:32px"
+                data-pdp-color="${PB.esc(c.name)}" aria-label="${PB.esc(c.name)}" title="${PB.esc(c.name)}"></button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        ${prod.sizes && prod.sizes.length ? `
+        <div>
+          <div class="pdp-option-label"><span>Option / Size</span><span class="muted" id="pdp-size-val">${PB.esc(selSize)}</span></div>
+          <div class="size-pill-row">
+            ${prod.sizes.map((s, i) => `<button type="button" class="size-pill ${i === 0 ? 'is-active' : ''}" data-pdp-size="${PB.esc(s)}">${PB.esc(s)}</button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="flex items-center gap-3">
+          <span class="text-xs" style="font-weight:600">Quantity</span>
+          <div class="qty-control" style="height:42px">
+            <button type="button" id="pdp-qty-dec" aria-label="Decrease quantity">−</button>
+            <span id="pdp-qty-val">1</span>
+            <button type="button" id="pdp-qty-inc" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="icon-btn ${PB.store.isWishlisted(prod.id) ? 'is-active' : ''}" data-wish-toggle="${PB.esc(prod.id)}" aria-label="Save to wishlist">
+            ${PB.icon('heart')}
+          </button>
+        </div>
+
+        <div class="pdp-cta-group">
+          <button type="button" class="btn btn-primary btn-lg" id="pdp-add-cart" ${prod.inStock ? '' : 'disabled'}>
+            ${PB.icon('bag')} ${prod.inStock ? 'Add to Bag' : 'Out of Stock'}
+          </button>
+          <button type="button" class="btn btn-blue btn-lg" id="pdp-buy-now" ${prod.inStock ? '' : 'disabled'}>
+            Buy Now ${PB.icon('arrowRight')}
+          </button>
+        </div>
+
+        <div class="card-soft pdp-trust-strip">
+          <div class="pdp-trust-item">${PB.icon('truck')}<span>Free delivery &gt; ₹1,499</span></div>
+          <div class="pdp-trust-item">${PB.icon('rotate')}<span>Easy 14–30 day returns</span></div>
+          <div class="pdp-trust-item">${PB.icon('shield')}<span>Quality assured</span></div>
+        </div>
+      </div>
+    `;
+
+    // Gallery switching & click-zoom
+    const mainImg = PB.qs('#pdp-main-img');
+    const zoomWrap = PB.qs('#pdp-zoom-wrap');
+    PB.qsa('[data-pdp-thumb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        PB.qsa('[data-pdp-thumb]').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        mainImg.src = PB.asset(gallery[+btn.dataset.pdpThumb]);
+      });
+    });
+    let zoomed = false;
+    zoomWrap.addEventListener('click', () => {
+      zoomed = !zoomed;
+      zoomWrap.classList.toggle('is-zoomed', zoomed);
+      mainImg.style.transform = zoomed ? 'scale(1.65)' : 'scale(1)';
+    });
+    zoomWrap.addEventListener('mousemove', e => {
+      if (!zoomed) return;
+      const r = zoomWrap.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 100;
+      const y = ((e.clientY - r.top) / r.height) * 100;
+      mainImg.style.transformOrigin = `${x}% ${y}%`;
+    });
+
+    // Options
+    PB.qsa('[data-pdp-color]').forEach(btn => btn.addEventListener('click', () => {
+      selColor = btn.dataset.pdpColor;
+      PB.qs('#pdp-color-val').textContent = selColor;
+      PB.qsa('[data-pdp-color]').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+    }));
+    PB.qsa('[data-pdp-size]').forEach(btn => btn.addEventListener('click', () => {
+      selSize = btn.dataset.pdpSize;
+      PB.qs('#pdp-size-val').textContent = selSize;
+      PB.qsa('[data-pdp-size]').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+    }));
+    PB.qs('#pdp-qty-inc').addEventListener('click', () => { qty = Math.min(10, qty + 1); PB.qs('#pdp-qty-val').textContent = qty; });
+    PB.qs('#pdp-qty-dec').addEventListener('click', () => { qty = Math.max(1, qty - 1); PB.qs('#pdp-qty-val').textContent = qty; });
+    PB.qs('#pdp-add-cart').addEventListener('click', () => {
+      if (PB.store.addToCart(prod.id, { color: selColor, size: selSize, qty })) PB.openMiniCart();
+    });
+    PB.qs('#pdp-buy-now').addEventListener('click', () => {
+      if (PB.store.addToCart(prod.id, { color: selColor, size: selSize, qty, silent: true })) {
+        window.location.href = 'checkout.html';
+      }
+    });
+
+    // Specifications
+    const specHost = PB.qs('#pdp-specs');
+    if (specHost) {
+      specHost.innerHTML = Object.entries(prod.specs || {}).map(([k, v]) => `<tr><th>${PB.esc(k)}</th><td>${PB.esc(v)}</td></tr>`).join('');
+    }
+
+    // Reviews
+    const revHost = PB.qs('#pdp-reviews-list');
+    function paintReviews() {
+      const revs = PB.store.getReviewsForProduct(prod.id);
+      if (!revs.length) {
+        revHost.innerHTML = `<div class="notice-banner">${PB.icon('star')}<span>No written reviews yet — share the first impression below!</span></div>`;
+        return;
+      }
+      revHost.innerHTML = revs.map(r => testimonialCardHtml(r)).join('');
+    }
+    paintReviews();
+
+    const revForm = PB.qs('#pdp-review-form');
+    if (revForm) {
+      revForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const author = PB.qs('#rev-author').value.trim();
+        const title = PB.qs('#rev-title').value.trim();
+        const text = PB.qs('#rev-text').value.trim();
+        const rating = Number(PB.qs('#rev-rating').value) || 5;
+        if (!author || !title || !text) {
+          PB.toast('Please fill out name, headline and review.', 'error');
+          return;
+        }
+        PB.store.addReview({ productId: prod.id, author, title, text, rating, city: 'Verified Buyer (Demo)' });
+        revForm.reset();
+        paintReviews();
+        PB.toast('Thank you! Your review has been posted locally.');
+      });
+    }
+
+    // Related Products
+    const relHost = PB.qs('#pdp-related');
+    if (relHost) {
+      const rel = PB.store.getAllProducts().filter(p => p.id !== prod.id && (p.category === prod.category || p.featured)).slice(0, 4);
+      relHost.innerHTML = rel.map(PB.productCardHtml).join('');
+    }
+  }
+
+  /* ==================== 6. SHOPPING CART ==================== */
+  function initCart() {
+    const itemsHost = PB.qs('#cart-items-list');
+    const summaryHost = PB.qs('#cart-summary-card');
+    const recHost = PB.qs('#cart-recommendations');
+
+    function render() {
+      const { items, subtotal, mrpTotal, productDiscount, couponDiscount, appliedCoupon, shipping, total } = PB.store.getCartTotals();
+      if (!items.length) {
+        itemsHost.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">${PB.icon('bag')}</div>
+            <h2 style="font-family:var(--font-display);font-size:1.35rem">Your shopping bag is empty</h2>
+            <p class="text-sm muted">Explore curated outfits, tech, beauty, home and daily essentials.</p>
+            <a href="shop.html" class="btn btn-primary mt-2">Start Shopping</a>
+          </div>`;
+        summaryHost.innerHTML = `<div class="text-sm muted">Add products to calculate shipping, coupons and order totals.</div>`;
+        return;
+      }
+
+      const freeShipGap = Math.max(0, 1499 - (subtotal - couponDiscount));
+      const progressPct = Math.min(100, Math.round(((subtotal - couponDiscount) / 1499) * 100));
+
+      itemsHost.innerHTML = `
+        <div class="notice-banner mb-4">
+          ${PB.icon('truck')}
+          <div style="flex:1">
+            ${freeShipGap === 0 ? '<strong>Unlocked!</strong> You qualify for free standard shipping.' : `Add <strong>${PB.formatPrice(freeShipGap)}</strong> more to unlock free standard shipping.`}
+            <div class="price-bar-track mt-2" style="margin-top:0.45rem;background:var(--color-white)">
+              <div class="price-bar-fill" style="width:${progressPct}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex-col gap-3" style="display:flex;flex-direction:column;gap:0.9rem">
+          ${items.map(item => `
+            <div class="cart-item-card">
+              <a href="product.html?id=${encodeURIComponent(item.id)}">
+                <img class="cart-item-img" src="${PB.asset(item.product.image)}" alt="${PB.esc(item.product.name)}">
+              </a>
+              <div style="min-width:0">
+                <a href="product.html?id=${encodeURIComponent(item.id)}" style="font-family:var(--font-display);font-weight:700;font-size:1rem">${PB.esc(item.product.name)}</a>
+                <div class="text-xs muted mt-2" style="margin-top:0.2rem">${PB.esc(item.product.brand)} · ${PB.esc(item.color)} · ${PB.esc(item.size)}</div>
+                <div class="flex items-center flex-wrap gap-3 mt-2" style="margin-top:0.65rem">
+                  <div class="qty-control">
+                    <button type="button" data-c-dec="${item.idx}" aria-label="Decrease">−</button>
+                    <span>${item.qty}</span>
+                    <button type="button" data-c-inc="${item.idx}" aria-label="Increase">+</button>
+                  </div>
+                  <button type="button" class="text-xs muted" data-c-save="${item.idx}" style="text-decoration:underline">Save to Wishlist</button>
+                  <button type="button" class="text-xs" data-c-del="${item.idx}" style="color:var(--color-danger)">Remove</button>
+                </div>
+              </div>
+              <div class="cart-item-end text-right">
+                <div class="price-data" style="font-size:1.08rem">${PB.formatPrice(item.lineTotal)}</div>
+                ${item.lineMrp > item.lineTotal ? `<div class="product-mrp">${PB.formatPrice(item.lineMrp)}</div>` : ''}
+                <div class="text-xs muted">${PB.formatPrice(item.product.price)} each</div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+
+      summaryHost.innerHTML = `
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:0.85rem">Order Summary</h2>
+        <div class="summary-row"><span>MRP Total</span><strong>${PB.formatPrice(mrpTotal)}</strong></div>
+        <div class="summary-row"><span>Catalog Savings</span><strong style="color:var(--color-success)">−${PB.formatPrice(productDiscount)}</strong></div>
+        <div class="summary-row"><span>Bag Subtotal</span><strong>${PB.formatPrice(subtotal)}</strong></div>
+        ${appliedCoupon ? `<div class="summary-row"><span>Coupon (${PB.esc(appliedCoupon.code)}) <button type="button" id="cart-remove-coupon" class="text-xs" style="color:var(--color-danger);margin-left:4px">Remove</button></span><strong style="color:var(--color-success)">−${PB.formatPrice(couponDiscount)}</strong></div>` : ''}
+        <div class="summary-row"><span>Estimated Shipping</span><strong>${shipping === 0 ? 'Free' : PB.formatPrice(shipping)}</strong></div>
+        <div class="summary-row total"><span>Total Payable</span><span>${PB.formatPrice(total)}</span></div>
+
+        <form id="cart-coupon-form" class="mt-4">
+          <label for="coupon-inp" class="text-xs" style="font-weight:600;display:block;margin-bottom:0.4rem">Have a Coupon Code?</label>
+          <div class="flex gap-2">
+            <input id="coupon-inp" class="input" placeholder="e.g. PRIME10" value="${appliedCoupon ? PB.esc(appliedCoupon.code) : ''}" style="text-transform:uppercase">
+            <button type="submit" class="btn btn-soft">Apply</button>
+          </div>
+          <p id="coupon-msg" class="text-xs mt-2 muted">Try: <strong>PRIME10</strong>, <strong>WELCOME200</strong>, <strong>STYLE15</strong></p>
+        </form>
+
+        <a href="checkout.html" class="btn btn-primary btn-lg btn-block mt-6">Proceed to Checkout ${PB.icon('arrowRight')}</a>
+        <p class="text-xs muted text-center mt-2">Estimated delivery: 3–5 business days · Demo checkout</p>
+      `;
+
+      PB.qsa('[data-c-inc]').forEach(b => b.addEventListener('click', () => { PB.store.updateCartQty(+b.dataset.cInc, 1); render(); }));
+      PB.qsa('[data-c-dec]').forEach(b => b.addEventListener('click', () => { PB.store.updateCartQty(+b.dataset.cDec, -1); render(); }));
+      PB.qsa('[data-c-del]').forEach(b => b.addEventListener('click', () => { PB.store.removeCartItem(+b.dataset.cDel); render(); }));
+      PB.qsa('[data-c-save]').forEach(b => b.addEventListener('click', () => {
+        const it = PB.store.getState().cart[+b.dataset.cSave];
+        if (it && !PB.store.isWishlisted(it.id)) PB.store.toggleWishlist(it.id);
+        PB.store.removeCartItem(+b.dataset.cSave);
+        render();
+      }));
+
+      const remBtn = PB.qs('#cart-remove-coupon');
+      if (remBtn) remBtn.addEventListener('click', () => { PB.store.removeCoupon(); render(); });
+
+      const cForm = PB.qs('#cart-coupon-form');
+      if (cForm) cForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const res = PB.store.applyCoupon(PB.qs('#coupon-inp').value);
+        const msg = PB.qs('#coupon-msg');
+        if (res.ok) { PB.toast(res.message); render(); }
+        else { msg.textContent = res.message; msg.style.color = 'var(--color-danger)'; }
+      });
+    }
+
+    if (recHost) {
+      recHost.innerHTML = PB.store.getAllProducts().filter(p => p.featured).slice(0, 4).map(PB.productCardHtml).join('');
+    }
+    render();
+  }
+
+  /* ==================== 7. CHECKOUT & PAYMENTS ==================== */
+  function initCheckout() {
+    const totalsHost = PB.qs('#co-summary');
+    const form = PB.qs('#checkout-form');
+    const addrPicks = PB.qs('#co-saved-addrs');
+    const { items } = PB.store.getCartTotals();
+
+    if (!items.length) {
+      PB.qs('#co-layout').innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state-icon">${PB.icon('bag')}</div>
+          <strong>Your bag is empty</strong>
+          <p class="text-sm muted">Add items to your bag before checking out.</p>
+          <a href="shop.html" class="btn btn-primary btn-sm">Browse Shop</a>
+        </div>`;
+      return;
+    }
+
+    let deliveryType = 'standard';
+    let paymentMethod = 'UPI';
+
+    const st = PB.store.getState();
+    if (st.user) {
+      PB.qs('#co-name').value = st.user.name || '';
+      PB.qs('#co-email').value = st.user.email || '';
+      PB.qs('#co-phone').value = st.user.phone || '';
+    }
+    if (addrPicks && st.addresses.length) {
+      addrPicks.innerHTML = st.addresses.map(a => `
+        <button type="button" class="chip" data-pick-addr="${a.id}">${PB.icon('mapPin')} ${PB.esc(a.label)}: ${PB.esc(a.city)}</button>
+      `).join('');
+      PB.qsa('[data-pick-addr]').forEach(btn => btn.addEventListener('click', () => {
+        const a = st.addresses.find(x => x.id === btn.dataset.pickAddr);
+        if (!a) return;
+        PB.qs('#co-name').value = a.name;
+        PB.qs('#co-phone').value = a.phone;
+        PB.qs('#co-address').value = a.line1;
+        PB.qs('#co-city').value = a.city;
+        PB.qs('#co-state').value = a.state;
+        PB.qs('#co-pin').value = a.pin;
+        PB.toast(`Filled ${a.label} address.`);
+      }));
+    }
+
+    function paintSummary() {
+      const t = PB.store.getCartTotals();
+      const shipCost = deliveryType === 'express' ? 149 : t.shipping;
+      const grand = Math.max(0, t.subtotal - t.couponDiscount + shipCost);
+      totalsHost.innerHTML = `
+        <h2 style="font-family:var(--font-display);font-size:1.18rem;font-weight:700;margin-bottom:0.85rem">Order Review (${t.items.length})</h2>
+        <div class="flex-col gap-2 mb-4" style="display:flex;flex-direction:column;gap:0.65rem;max-height:240px;overflow-y:auto">
+          ${t.items.map(i => `
+            <div class="flex items-center gap-3">
+              <img src="${PB.asset(i.product.image)}" alt="" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--color-grey-100)">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${PB.esc(i.product.name)}</div>
+                <div class="text-xs muted">Qty ${i.qty} · ${PB.esc(i.size)}</div>
+              </div>
+              <strong class="price-data text-sm">${PB.formatPrice(i.lineTotal)}</strong>
+            </div>`).join('')}
+        </div>
+        <hr class="divider">
+        <div class="summary-row"><span>Subtotal</span><strong>${PB.formatPrice(t.subtotal)}</strong></div>
+        ${t.couponDiscount > 0 ? `<div class="summary-row"><span>Coupon (${PB.esc(t.appliedCoupon.code)})</span><strong style="color:var(--color-success)">−${PB.formatPrice(t.couponDiscount)}</strong></div>` : ''}
+        <div class="summary-row"><span>Delivery (${deliveryType === 'express' ? 'Express 1–2d' : 'Standard'})</span><strong>${shipCost === 0 ? 'Free' : PB.formatPrice(shipCost)}</strong></div>
+        <div class="summary-row total"><span>Total Payable</span><span>${PB.formatPrice(grand)}</span></div>
+      `;
+    }
+
+    PB.qsa('[data-delivery-opt]').forEach(el => {
+      el.addEventListener('click', () => {
+        deliveryType = el.dataset.deliveryOpt;
+        PB.qsa('[data-delivery-opt]').forEach(x => x.classList.toggle('is-selected', x === el));
+        el.querySelector('input').checked = true;
+        paintSummary();
+      });
+    });
+
+    const payDetailBox = PB.qs('#co-payment-detail');
+    function paintPayDetail() {
+      if (paymentMethod === 'UPI') {
+        payDetailBox.innerHTML = `<div class="field"><label for="co-upi">UPI ID (Demo)</label><input id="co-upi" class="input" placeholder="name@upi"><span class="field-hint">Simulated payment step — no actual UPI request is triggered.</span></div>`;
+      } else if (paymentMethod === 'Card') {
+        payDetailBox.innerHTML = `<div class="notice-banner warning">${PB.icon('shield')}<span><strong>Security Notice (NFR-05):</strong> Do not enter real card numbers. In production, card inputs are hosted inside a certified payment gateway iframe and never stored on the frontend.</span></div>`;
+      } else if (paymentMethod === 'Net Banking') {
+        payDetailBox.innerHTML = `<div class="field"><label for="co-bank">Select Bank (Demo)</label><select id="co-bank" class="select"><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option></select></div>`;
+      } else {
+        payDetailBox.innerHTML = `<div class="notice-banner">${PB.icon('package')}<span>Pay upon delivery at your doorstep (available on eligible PIN codes).</span></div>`;
+      }
+    }
+
+    PB.qsa('[data-pay-opt]').forEach(el => {
+      el.addEventListener('click', () => {
+        paymentMethod = el.dataset.payOpt;
+        PB.qsa('[data-pay-opt]').forEach(x => x.classList.toggle('is-selected', x === el));
+        el.querySelector('input').checked = true;
+        paintPayDetail();
+      });
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      const checks = [
+        ['co-name', v => v.length >= 2, 'Please enter full name.'],
+        ['co-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter a valid email.'],
+        ['co-phone', v => v.replace(/\D/g, '').length >= 10, 'Enter a 10+ digit phone number.'],
+        ['co-address', v => v.length >= 6, 'Enter street address.'],
+        ['co-city', v => v.length >= 2, 'Enter city.'],
+        ['co-state', v => v.length >= 2, 'Enter state.'],
+        ['co-pin', v => /^\d{6}$/.test(v), 'Enter 6-digit PIN code.']
+      ];
+      checks.forEach(([id, test, msg]) => {
+        const inp = PB.qs('#' + id);
+        const err = PB.qs('#' + id + '-err');
+        const ok = test(inp.value.trim());
+        inp.classList.toggle('is-error', !ok);
+        inp.classList.toggle('is-valid', ok);
+        if (err) err.textContent = ok ? '' : msg;
+        if (!ok) valid = false;
+      });
+      if (!valid) {
+        PB.toast('Please fix the highlighted checkout fields.', 'error');
+        return;
+      }
+      const t = PB.store.getCartTotals();
+      const shippingCost = deliveryType === 'express' ? 149 : t.shipping;
+      const order = PB.store.placeOrder({
+        name: PB.qs('#co-name').value.trim(),
+        email: PB.qs('#co-email').value.trim(),
+        phone: PB.qs('#co-phone').value.trim(),
+        address: `${PB.qs('#co-address').value.trim()}, ${PB.qs('#co-city').value.trim()}, ${PB.qs('#co-state').value.trim()} ${PB.qs('#co-pin').value.trim()}`,
+        deliveryType: deliveryType === 'express' ? 'Express (1–2 days)' : 'Standard (3–5 days)',
+        paymentMethod,
+        shippingCost
+      });
+      window.location.href = `order-confirmation.html?order=${encodeURIComponent(order.id)}`;
+    });
+
+    paintPayDetail();
+    paintSummary();
+  }
+
+  /* ==================== ORDER CONFIRMATION / INVOICE ==================== */
+  function initOrderConfirmation() {
+    const id = PB.getParam('order') || PB.store.getState().lastOrderId || PB.store.getState().orders[0]?.id;
+    const order = PB.store.getOrder(id);
+    const host = PB.qs('#invoice-host');
+    if (!order) {
+      host.innerHTML = `<div class="empty-state"><strong>No order found</strong><a href="shop.html" class="btn btn-primary btn-sm">Continue Shopping</a></div>`;
+      return;
+    }
+    host.innerHTML = `
+      <div class="text-center mb-6">
+        <div class="empty-state-icon" style="margin-inline:auto;background:var(--color-success-bg);color:var(--color-success)">${PB.icon('check')}</div>
+        <h1 class="display-md mt-4" style="margin-top:1rem">Order Confirmed <span class="heading-accent">(Demo)</span></h1>
+        <p class="muted text-sm mt-2">Thank you for shopping with PrimeBazaar! Order <strong>${PB.esc(order.id)}</strong> has been recorded locally for this demonstration.</p>
+      </div>
+      <div class="notice-banner mb-6">${PB.icon('info')}<span>Automated order confirmation emails require a live backend email service. You can print or save this invoice below.</span></div>
+      <div class="flex justify-between flex-wrap gap-4 mb-6">
+        <div>
+          <div class="text-xs muted">Billed / Shipped To</div>
+          <strong>${PB.esc(order.customerName || PB.store.getState().user.name)}</strong>
+          <div class="text-sm muted">${PB.esc(order.address)}</div>
+        </div>
+        <div>
+          <div class="text-xs muted">Invoice Details</div>
+          <div><strong>ID:</strong> ${PB.esc(order.id)}</div>
+          <div class="text-sm"><strong>Date:</strong> ${PB.esc(order.date)}</div>
+          <div class="text-sm"><strong>Payment:</strong> ${PB.esc(order.paymentMethod)}</div>
+        </div>
+      </div>
+      <div class="data-table-wrap mb-6">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Variant</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${order.items.map(i => {
+              const pr = PB.store.getProductById(i.id);
+              const name = i.name || (pr ? pr.name : i.id);
+              return `<tr><td><strong>${PB.esc(name)}</strong></td><td>${PB.esc(i.color)} / ${PB.esc(i.size)}</td><td>${i.qty}</td><td>${PB.formatPrice(i.price)}</td><td class="price-data">${PB.formatPrice(i.price * i.qty)}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="max-width:300px;margin-left:auto">
+        <div class="summary-row"><span>Subtotal</span><strong>${PB.formatPrice(order.subtotal)}</strong></div>
+        <div class="summary-row"><span>Discount</span><strong>−${PB.formatPrice(order.discount || 0)}</strong></div>
+        <div class="summary-row"><span>Shipping</span><strong>${order.shipping === 0 ? 'Free' : PB.formatPrice(order.shipping)}</strong></div>
+        <div class="summary-row total"><span>Total Paid (Demo)</span><span>${PB.formatPrice(order.total)}</span></div>
+      </div>
+      <div class="flex flex-wrap justify-between gap-3 mt-6 no-print">
+        <button type="button" class="btn btn-outline" onclick="window.print()">${PB.icon('printer')} Print Invoice</button>
+        <div class="flex gap-2">
+          <a href="account.html#orders" class="btn btn-soft">Track in My Account</a>
+          <a href="shop.html" class="btn btn-primary">Continue Shopping</a>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== 8. ACCOUNT / CUSTOMER DASHBOARD ==================== */
+  function initAccount() {
+    const content = PB.qs('#acc-content');
+    let tab = location.hash ? location.hash.slice(1) : 'overview';
+
+    function render() {
+      const st = PB.store.getState();
+      PB.qsa('[data-acc-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.accTab === tab));
+
+      if (!st.user.isLoggedIn && tab !== 'orders') {
+        content.innerHTML = `
+          <div class="card" style="max-width:520px">
+            <span class="badge badge-blue mb-2">Demo Authentication UI</span>
+            <h2 class="display-md mt-2">Sign in to PrimeBazaar</h2>
+            <p class="text-sm muted mt-2">Use any email below to explore profile editing, saved addresses, order tracking and returns (stored in your browser only).</p>
+            <form id="acc-login-form" class="flex-col gap-3 mt-4" style="display:flex;flex-direction:column;gap:0.9rem">
+              <div class="field"><label>Full Name</label><input id="acc-in-name" class="input" value="${PB.esc(st.user.name)}"></div>
+              <div class="field"><label>Email Address</label><input id="acc-in-email" type="email" class="input" value="${PB.esc(st.user.email)}"></div>
+              <button type="submit" class="btn btn-primary">Sign In (Demo Mode)</button>
+            </form>
+          </div>`;
+        PB.qs('#acc-login-form').addEventListener('submit', e => {
+          e.preventDefault();
+          PB.store.loginDemo(PB.qs('#acc-in-email').value.trim(), PB.qs('#acc-in-name').value.trim());
+          PB.toast('Signed in to demo customer account.');
+          render();
+        });
+        return;
+      }
+
+      if (tab === 'overview') {
+        content.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+            <div><h2 class="display-md">Hello, ${PB.esc(st.user.name.split(' ')[0])}</h2><span class="text-sm muted">${PB.esc(st.user.email)} · ${PB.esc(st.user.tier)}</span></div>
+            <button type="button" class="btn btn-outline btn-sm" id="acc-logout">${PB.icon('logout')} Sign Out</button>
+          </div>
+          <div class="kpi-grid mb-6">
+            <div class="kpi-card"><span class="text-xs muted">Total Orders</span><strong>${st.orders.length}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Wishlist Items</span><strong>${st.wishlist.length}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Saved Addresses</span><strong>${st.addresses.length}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Support Tickets</span><strong>${st.supportTickets.length}</strong></div>
+          </div>
+          <div class="card"><h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.65rem">Recent Order</h3>${orderCardHtml(st.orders[0])}</div>`;
+        PB.qs('#acc-logout').addEventListener('click', () => { PB.store.logoutDemo(); render(); });
+      } else if (tab === 'profile') {
+        content.innerHTML = `
+          <div class="card" style="max-width:620px">
+            <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Personal Profile</h2>
+            <form id="acc-prof-form" class="form-grid">
+              <div class="field"><label>Full Name</label><input id="pf-name" class="input" value="${PB.esc(st.user.name)}"></div>
+              <div class="field"><label>Phone</label><input id="pf-phone" class="input" value="${PB.esc(st.user.phone)}"></div>
+              <div class="field span-2"><label>Email</label><input id="pf-email" type="email" class="input" value="${PB.esc(st.user.email)}"></div>
+              <div class="span-2"><button type="submit" class="btn btn-primary">Save Changes</button></div>
+            </form>
+          </div>`;
+        PB.qs('#acc-prof-form').addEventListener('submit', e => {
+          e.preventDefault();
+          PB.store.updateProfile({ name: PB.qs('#pf-name').value.trim(), phone: PB.qs('#pf-phone').value.trim(), email: PB.qs('#pf-email').value.trim() });
+          PB.toast('Profile updated locally.');
+        });
+      } else if (tab === 'addresses') {
+        content.innerHTML = `
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Saved Delivery Addresses</h2>
+          <div class="product-grid cols-3" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:1.5rem">
+            ${st.addresses.map(a => `
+              <div class="card">
+                <div class="flex justify-between items-center mb-2"><strong>${PB.esc(a.label)}</strong>${a.isDefault ? '<span class="badge badge-blue">Default</span>' : ''}</div>
+                <div class="text-sm">${PB.esc(a.name)}</div>
+                <div class="text-xs muted mt-2">${PB.esc(a.line1)}, ${PB.esc(a.city)}, ${PB.esc(a.state)} ${PB.esc(a.pin)}</div>
+                <div class="text-xs muted">${PB.esc(a.phone)}</div>
+                <button type="button" class="btn btn-danger-outline btn-sm mt-4" data-del-addr="${a.id}">Delete</button>
+              </div>`).join('')}
+          </div>
+          <div class="card" style="max-width:620px">
+            <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.85rem">Add New Address</h3>
+            <form id="acc-addr-form" class="form-grid">
+              <div class="field"><label>Label</label><input id="ad-label" class="input" placeholder="Home / Work" required></div>
+              <div class="field"><label>Recipient Name</label><input id="ad-name" class="input" required></div>
+              <div class="field span-2"><label>Street Address</label><input id="ad-line" class="input" required></div>
+              <div class="field"><label>City</label><input id="ad-city" class="input" required></div>
+              <div class="field"><label>PIN Code</label><input id="ad-pin" class="input" pattern="\\d{6}" placeholder="600001" required></div>
+              <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Add Address</button></div>
+            </form>
+          </div>`;
+        PB.qsa('[data-del-addr]').forEach(b => b.addEventListener('click', () => { PB.store.deleteAddress(b.dataset.delAddr); render(); }));
+        PB.qs('#acc-addr-form').addEventListener('submit', e => {
+          e.preventDefault();
+          PB.store.addAddress({ label: PB.qs('#ad-label').value, name: PB.qs('#ad-name').value, phone: st.user.phone, line1: PB.qs('#ad-line').value, city: PB.qs('#ad-city').value, state: 'Tamil Nadu', pin: PB.qs('#ad-pin').value, isDefault: false });
+          PB.toast('Address saved.');
+          render();
+        });
+      } else if (tab === 'orders') {
+        content.innerHTML = `<h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Order History &amp; Tracking</h2>
+          <div class="flex-col gap-4" style="display:flex;flex-direction:column;gap:1rem">${st.orders.map(orderCardHtml).join('')}</div>`;
+        PB.qsa('[data-cancel-order]').forEach(b => b.addEventListener('click', () => {
+          PB.store.updateOrderStatus(b.dataset.cancelOrder, 'Cancellation Requested (Demo)', 1);
+          PB.toast('Cancellation request logged (demo).');
+          render();
+        }));
+      } else if (tab === 'wishlist') {
+        const items = st.wishlist.map(id => PB.store.getProductById(id)).filter(Boolean);
+        content.innerHTML = `<h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Saved Wishlist (${items.length})</h2>
+          ${items.length ? `<div class="product-grid cols-3">${items.map(PB.productCardHtml).join('')}</div>` : '<div class="empty-state"><strong>No saved items yet</strong></div>'}`;
+        PB.observeReveals();
+      } else if (tab === 'support') {
+        content.innerHTML = `
+          <div class="card" style="max-width:640px">
+            <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.85rem">Returns &amp; Support Requests</h2>
+            <form id="acc-sup-form" class="flex-col gap-3" style="display:flex;flex-direction:column;gap:0.8rem">
+              <div class="field"><label>Order ID (Optional)</label><input id="sup-ord" class="input" placeholder="PB-2026-8412"></div>
+              <div class="field"><label>Request Type</label><select id="sup-type" class="select"><option>Size Exchange</option><option>Return / Refund</option><option>Warranty Claim</option><option>Delivery Enquiry</option></select></div>
+              <div class="field"><label>Details</label><textarea id="sup-msg" class="textarea" required placeholder="Describe your request..."></textarea></div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:fit-content">Submit Request (Demo)</button>
+            </form>
+            ${st.supportTickets.length ? `<hr class="divider"><h3 class="text-sm" style="font-weight:700;margin-bottom:0.5rem">Submitted Requests</h3>${st.supportTickets.map(t => `<div class="notice-banner mb-2" style="margin-bottom:0.5rem"><strong>${t.id}</strong> · ${PB.esc(t.type)} (${PB.esc(t.status)}) — ${PB.esc(t.message)}</div>`).join('')}` : ''}
+          </div>`;
+        PB.qs('#acc-sup-form').addEventListener('submit', e => {
+          e.preventDefault();
+          PB.store.addSupportTicket({ orderId: PB.qs('#sup-ord').value, type: PB.qs('#sup-type').value, message: PB.qs('#sup-msg').value });
+          PB.toast('Support ticket created (demo).');
+          render();
+        });
+      }
+    }
+
+    function orderCardHtml(o) {
+      if (!o) return '<span class="muted text-sm">No orders yet.</span>';
+      const steps = ['Order Placed', 'Packed', 'Shipped', 'Delivered'];
+      return `
+        <div class="card">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div><strong style="font-family:var(--font-display)">${PB.esc(o.id)}</strong><span class="text-xs muted" style="margin-left:0.5rem">${PB.esc(o.date)}</span></div>
+            <span class="badge ${o.step >= 4 ? 'badge-success' : 'badge-blue'}">${PB.esc(o.status)}</span>
+          </div>
+          <div class="text-sm muted mt-2">${o.items.length} item(s) · ${PB.esc(o.paymentMethod)} · <strong style="color:var(--color-black)">${PB.formatPrice(o.total)}</strong></div>
+          <div class="track-steps">${steps.map((s, i) => `<div class="track-step ${i + 1 <= (o.step || 1) ? 'is-done' : ''}">${s}</div>`).join('')}</div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <a href="order-confirmation.html?order=${encodeURIComponent(o.id)}" class="btn btn-outline btn-sm">View Invoice</a>
+            ${o.step < 4 ? `<button type="button" class="btn btn-danger-outline btn-sm" data-cancel-order="${o.id}">Request Cancel</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    PB.qsa('[data-acc-tab]').forEach(btn => btn.addEventListener('click', () => { tab = btn.dataset.accTab; render(); }));
+    render();
+  }
+
+  /* ==================== 9. WISHLIST ==================== */
+  function initWishlist() {
+    const host = PB.qs('#wishlist-grid');
+    const recHost = PB.qs('#wishlist-recs');
+    function render() {
+      const ids = PB.store.getState().wishlist;
+      const items = ids.map(id => PB.store.getProductById(id)).filter(Boolean);
+      if (!items.length) {
+        host.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">${PB.icon('heart')}</div><strong>Your wishlist is empty</strong><p class="text-sm muted">Tap the heart icon on any product to save it here.</p><a href="shop.html" class="btn btn-primary btn-sm">Discover Products</a></div>`;
+        return;
+      }
+      host.innerHTML = items.map(p => `
+        <article class="product-card reveal">
+          <button type="button" class="product-wish-btn is-active" data-wl-rem="${p.id}" aria-label="Remove">${PB.icon('close')}</button>
+          <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-media"><img src="${PB.asset(p.image)}" alt="${PB.esc(p.name)}"></a>
+          <div class="product-body">
+            <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-title">${PB.esc(p.name)}</a>
+            <div class="product-price-wrap mt-2"><span class="product-price">${PB.formatPrice(p.price)}</span><span class="product-stock ${p.inStock ? 'in' : ''}">${p.inStock ? 'In stock' : 'Out of stock'}</span></div>
+            <button type="button" class="btn btn-primary btn-sm btn-block mt-4" data-wl-move="${p.id}" ${p.inStock ? '' : 'disabled'}>Move to Bag</button>
+          </div>
+        </article>`).join('');
+      PB.qsa('[data-wl-move]').forEach(b => b.addEventListener('click', () => { PB.store.moveWishlistToCart(b.dataset.wlMove); render(); }));
+      PB.qsa('[data-wl-rem]').forEach(b => b.addEventListener('click', () => { PB.store.toggleWishlist(b.dataset.wlRem); render(); }));
+      PB.observeReveals();
+    }
+    if (recHost) recHost.innerHTML = PB.store.getAllProducts().filter(p => p.featured).slice(0, 4).map(PB.productCardHtml).join('');
+    render();
+  }
+
+  /* ==================== 10. OFFERS & DEALS ==================== */
+  function initOffers() {
+    const dealHost = PB.qs('#offers-deals-grid');
+    if (dealHost) {
+      const deals = PB.store.getAllProducts().filter(p => PB.discountPercent(p.price, p.mrp) >= 22).slice(0, 8);
+      dealHost.innerHTML = deals.map(PB.productCardHtml).join('');
+    }
+    const cHost = PB.qs('#offers-coupons-grid');
+    if (cHost) {
+      const allCoupons = PB.DATA.coupons.concat(PB.store.getState().adminAddedOffers || []);
+      cHost.innerHTML = allCoupons.map(c => `
+        <div class="coupon-card">
+          <div>
+            <div class="coupon-code">${PB.esc(c.code)}</div>
+            <div class="text-sm muted mt-2" style="margin-top:0.2rem">${PB.esc(c.desc)}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-copy-code="${PB.esc(c.code)}">${PB.icon('copy')} Copy</button>
+        </div>`).join('');
+      PB.qsa('[data-copy-code]').forEach(b => b.addEventListener('click', () => {
+        navigator.clipboard?.writeText(b.dataset.copyCode).catch(() => {});
+        PB.toast(`Copied coupon ${b.dataset.copyCode}!`);
+      }));
+    }
+    // Live Flash Deal Countdown (8 hours rolling window)
+    const end = Date.now() + 8 * 3600 * 1000 + 24 * 60 * 1000;
+    function tick() {
+      const diff = Math.max(0, end - Date.now());
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      const hEl = PB.qs('#cd-h'), mEl = PB.qs('#cd-m'), sEl = PB.qs('#cd-s');
+      if (hEl) hEl.textContent = h;
+      if (mEl) mEl.textContent = m;
+      if (sEl) sEl.textContent = s;
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* ==================== 11. BLOG / GUIDES ==================== */
+  function initBlog() {
+    const host = PB.qs('#blog-grid');
+    let cat = 'All';
+    const cats = ['All'].concat(Array.from(new Set(PB.DATA.blogs.map(b => b.category))));
+    const tabHost = PB.qs('#blog-tabs');
+    if (tabHost) {
+      tabHost.innerHTML = cats.map(c => `<button type="button" class="chip ${c === 'All' ? 'is-active' : ''}" data-blog-cat="${PB.esc(c)}">${PB.esc(c)}</button>`).join('');
+      tabHost.addEventListener('click', e => {
+        const b = e.target.closest('[data-blog-cat]');
+        if (!b) return;
+        cat = b.dataset.blogCat;
+        PB.qsa('[data-blog-cat]').forEach(x => x.classList.toggle('is-active', x === b));
+        render();
+      });
+    }
+    function render() {
+      const list = PB.DATA.blogs.filter(b => cat === 'All' || b.category === cat);
+      host.innerHTML = list.map(b => `
+        <article class="blog-card reveal">
+          <a href="blog-detail.html?id=${encodeURIComponent(b.id)}"><img class="blog-card-img" src="${PB.asset(b.image)}" alt="${PB.esc(b.title)}" loading="lazy"></a>
+          <div class="blog-card-body">
+            <div class="flex items-center justify-between"><span class="badge badge-blue">${PB.esc(b.category)}</span><span class="text-xs muted">${PB.esc(b.readTime)}</span></div>
+            <a href="blog-detail.html?id=${encodeURIComponent(b.id)}" style="font-family:var(--font-display);font-size:1.08rem;font-weight:700;line-height:1.3">${PB.esc(b.title)}</a>
+            <p class="text-sm muted" style="flex:1">${PB.esc(b.excerpt)}</p>
+            <div class="flex justify-between items-center text-xs muted mt-2"><span>By ${PB.esc(b.author)}</span><span>${PB.esc(b.date)}</span></div>
+          </div>
+        </article>`).join('');
+      PB.observeReveals();
+    }
+    render();
+  }
+
+  function initBlogDetail() {
+    const id = PB.getParam('id') || PB.DATA.blogs[0].id;
+    const b = PB.DATA.blogs.find(x => x.id === id) || PB.DATA.blogs[0];
+    document.title = `${b.title} — PrimeBazaar Guides`;
+    PB.qs('#bd-content').innerHTML = `
+      <span class="badge badge-blue mb-2">${PB.esc(b.category)}</span>
+      <h1 class="display-lg mt-2">${PB.esc(b.title)}</h1>
+      <div class="flex flex-wrap gap-3 text-sm muted mt-4 mb-6"><span>By <strong>${PB.esc(b.author)}</strong></span><span>·</span><span>${PB.esc(b.date)}</span><span>·</span><span>${PB.esc(b.readTime)}</span></div>
+      <img src="${PB.asset(b.image)}" alt="${PB.esc(b.title)}" style="width:100%;max-height:460px;object-fit:cover;border-radius:var(--radius-xl);margin-bottom:2rem">
+      <div style="display:flex;flex-direction:column;gap:1.15rem;font-size:1.03rem;line-height:1.8;color:var(--color-black);max-width:72ch">
+        ${b.content.map(p => `<p>${PB.esc(p)}</p>`).join('')}
+      </div>
+    `;
+    const more = PB.qs('#bd-more');
+    if (more) {
+      more.innerHTML = PB.DATA.blogs.filter(x => x.id !== b.id).slice(0, 3).map(x => `
+        <a href="blog-detail.html?id=${encodeURIComponent(x.id)}" class="blog-card">
+          <img class="blog-card-img" src="${PB.asset(x.image)}" alt="${PB.esc(x.title)}">
+          <div class="blog-card-body"><span class="badge badge-blue" style="width:fit-content">${PB.esc(x.category)}</span><strong>${PB.esc(x.title)}</strong></div>
+        </a>`).join('');
+    }
+  }
+
+  /* ==================== 12. CUSTOMER REVIEWS ==================== */
+  function initReviews() {
+    const car = PB.qs('#rev-carousel-track');
+    const allHost = PB.qs('#all-reviews-grid');
+    const form = PB.qs('#global-review-form');
+    const prodSel = PB.qs('#gr-product');
+    if (prodSel) {
+      prodSel.innerHTML = PB.store.getAllProducts().slice(0, 20).map(p => `<option value="${p.id}">${PB.esc(p.name)}</option>`).join('');
+    }
+    function renderAll() {
+      const merged = (PB.store.getState().customReviews || []).concat(PB.DATA.reviews);
+      if (car) { car.innerHTML = merged.map(testimonialCardHtml).join(''); PB.initCarousel('rev-carousel'); }
+      if (allHost) allHost.innerHTML = merged.map(testimonialCardHtml).join('');
+    }
+    if (form) form.addEventListener('submit', e => {
+      e.preventDefault();
+      PB.store.addReview({
+        productId: prodSel.value,
+        author: PB.qs('#gr-name').value.trim(),
+        city: PB.qs('#gr-city').value.trim() || 'India',
+        rating: Number(PB.qs('#gr-rating').value) || 5,
+        title: PB.qs('#gr-title').value.trim(),
+        text: PB.qs('#gr-text').value.trim()
+      });
+      form.reset();
+      renderAll();
+      PB.toast('Review submitted locally!');
+    });
+    renderAll();
+  }
+
+  /* ==================== 13. SUPPORT / FAQ ==================== */
+  function initSupport() {
+    const host = PB.qs('#faq-list');
+    const search = PB.qs('#faq-search');
+    function render(q) {
+      const query = (q || '').trim().toLowerCase();
+      const filtered = PB.DATA.faqs.filter(f => !query || (f.q + ' ' + f.a + ' ' + f.group).toLowerCase().includes(query));
+      if (!filtered.length) {
+        host.innerHTML = `<div class="empty-state"><strong>No FAQs match "${PB.esc(q)}"</strong></div>`;
+        return;
+      }
+      host.innerHTML = filtered.map((f, idx) => `
+        <div class="accordion-item ${idx === 0 ? 'is-open' : ''}">
+          <button type="button" class="accordion-trigger" aria-expanded="${idx === 0}">
+            <span><span class="badge badge-blue" style="margin-right:0.5rem">${PB.esc(f.group)}</span>${PB.esc(f.q)}</span>
+            ${PB.icon('chevronDown')}
+          </button>
+          <div class="accordion-panel" style="${idx === 0 ? 'max-height:240px' : ''}"><div class="accordion-content">${PB.esc(f.a)}</div></div>
+        </div>`).join('');
+      PB.bindAccordions(host);
+    }
+    if (search) search.addEventListener('input', e => render(e.target.value));
+    const supForm = PB.qs('#support-ticket-form');
+    if (supForm) supForm.addEventListener('submit', e => {
+      e.preventDefault();
+      PB.store.addSupportTicket({ type: PB.qs('#st-topic').value, orderId: PB.qs('#st-order').value, message: PB.qs('#st-msg').value });
+      supForm.reset();
+      PB.toast('Support request saved (demo mode).');
+    });
+    render('');
+  }
+
+  /* ==================== 14. CONTACT ==================== */
+  function initContact() {
+    const form = PB.qs('#contact-form');
+    if (!form) return;
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = PB.qs('#ct-name').value.trim();
+      const email = PB.qs('#ct-email').value.trim();
+      const msg = PB.qs('#ct-msg').value.trim();
+      let ok = true;
+      if (name.length < 2) { PB.qs('#ct-name').classList.add('is-error'); ok = false; } else PB.qs('#ct-name').classList.remove('is-error');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { PB.qs('#ct-email').classList.add('is-error'); ok = false; } else PB.qs('#ct-email').classList.remove('is-error');
+      if (msg.length < 10) { PB.qs('#ct-msg').classList.add('is-error'); ok = false; } else PB.qs('#ct-msg').classList.remove('is-error');
+      if (!ok) { PB.toast('Please complete name, valid email and a message (10+ chars).', 'error'); return; }
+      PB.store.addEnquiry({ name, email, subject: PB.qs('#ct-subj').value.trim() || 'General Enquiry', message: msg });
+      form.reset();
+      PB.toast('Enquiry sent! Saved locally for this demo.');
+      PB.qs('#ct-status').innerHTML = `<div class="notice-banner success mt-4">${PB.icon('check')}<span>Thank you, <strong>${PB.esc(name)}</strong>! Our support desk received your demo enquiry.</span></div>`;
+    });
+  }
+
+  /* ==================== ADMIN DASHBOARD (DEMO ROLE-RESTRICTED) ==================== */
+  function initAdmin() {
+    const root = PB.qs('#admin-root');
+    let tab = 'overview';
+
+    function render() {
+      const st = PB.store.getState();
+      if (!st.adminLoggedIn) {
+        root.innerHTML = `
+          <div class="card" style="max-width:460px;margin:2rem auto">
+            <span class="badge badge-blue">Role-Restricted Console (Demo UI)</span>
+            <h1 class="display-md mt-2">Admin Sign In</h1>
+            <p class="text-sm muted mt-2">Demo credentials: <strong>admin@primebazaar.demo</strong> / <strong>PrimeDemo2026</strong></p>
+            <form id="adm-login" class="flex-col gap-3 mt-4" style="display:flex;flex-direction:column;gap:0.85rem">
+              <div class="field"><label>Admin Email</label><input id="adm-email" class="input" value="admin@primebazaar.demo"></div>
+              <div class="field"><label>Passcode</label><input id="adm-pass" type="password" class="input" value="PrimeDemo2026"></div>
+              <button type="submit" class="btn btn-primary">${PB.icon('lock')} Enter Admin Console</button>
+            </form>
+          </div>`;
+        PB.qs('#adm-login').addEventListener('submit', e => {
+          e.preventDefault();
+          if (PB.qs('#adm-pass').value === 'PrimeDemo2026') { PB.store.setAdminLoggedIn(true); render(); }
+          else PB.toast('Invalid demo passcode.', 'error');
+        });
+        return;
+      }
+
+      const products = PB.store.getAllProducts();
+      const revenue = st.orders.reduce((s, o) => s + o.total, 0);
+
+      root.innerHTML = `
+        <div class="dashboard-layout">
+          <nav class="dash-nav">
+            ${[['overview', 'dashboard', 'Overview'], ['products', 'package', 'Products'], ['orders', 'truck', 'Orders'], ['offers', 'tag', 'Offers'], ['customers', 'user', 'Customers']].map(([k, ic, label]) => `
+              <button type="button" class="dash-nav-btn ${tab === k ? 'is-active' : ''}" data-adm-tab="${k}">${PB.icon(ic)} ${label}</button>`).join('')}
+            <button type="button" class="dash-nav-btn" id="adm-logout">${PB.icon('logout')} Lock Console</button>
+          </nav>
+          <div id="adm-panel"></div>
+        </div>`;
+
+      const panel = PB.qs('#adm-panel');
+      if (tab === 'overview') {
+        panel.innerHTML = `
+          <div class="notice-banner mb-4">${PB.icon('info')}<span><strong>Demo Admin Mode:</strong> Changes persist locally in your browser via <code>localStorage</code> and update the live storefront immediately.</span></div>
+          <div class="kpi-grid mb-6">
+            <div class="kpi-card"><span class="text-xs muted">Gross Order Value</span><strong>${PB.formatPrice(revenue)}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Active Products</span><strong>${products.length}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Total Orders</span><strong>${st.orders.length}</strong></div>
+            <div class="kpi-card"><span class="text-xs muted">Enquiries</span><strong>${st.enquiries.length + st.supportTickets.length}</strong></div>
+          </div>
+          <div class="card"><h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.65rem">Recent Storefront Orders</h3>
+            <div class="data-table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Date</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody>${st.orders.map(o => `<tr><td><strong>${o.id}</strong></td><td>${o.date}</td><td>${PB.esc(o.paymentMethod)}</td><td class="price-data">${PB.formatPrice(o.total)}</td><td><span class="badge badge-blue">${PB.esc(o.status)}</span></td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>`;
+      } else if (tab === 'products') {
+        panel.innerHTML = `
+          <h2 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;margin-bottom:1rem">Product Management (${products.length})</h2>
+          <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Product</th><th>Category</th><th>Fitting Room</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+            <tbody>${products.map(p => `<tr>
+              <td><strong>${PB.esc(p.name)}</strong><div class="text-xs muted">${p.sku}</div></td>
+              <td>${PB.esc(p.category)}</td>
+              <td>${p.isOutfit ? '<span class="badge badge-blue">Enabled</span>' : '<span class="badge badge-grey">Off</span>'}</td>
+              <td class="price-data">${PB.formatPrice(p.price)}</td>
+              <td><span class="badge ${p.inStock ? 'badge-success' : 'badge-danger'}">${p.inStock ? 'In Stock' : 'Out'}</span></td>
+              <td><button type="button" class="btn btn-outline btn-sm" data-adm-stock="${p.id}">Toggle Stock</button></td>
+            </tr>`).join('')}</tbody>
+          </table></div>`;
+        PB.qsa('[data-adm-stock]').forEach(b => b.addEventListener('click', () => {
+          const p = PB.store.getProductById(b.dataset.admStock);
+          PB.store.adminSaveProductOverride(p.id, { inStock: !p.inStock });
+          PB.toast(`Stock updated for ${p.name}.`);
+          render();
+        }));
+      } else if (tab === 'orders') {
+        panel.innerHTML = `
+          <h2 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;margin-bottom:1rem">Orders &amp; Dispatch</h2>
+          <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody>${st.orders.map(o => `<tr>
+              <td><strong>${o.id}</strong><div class="text-xs muted">${o.date}</div></td>
+              <td>${PB.esc(o.customerName || st.user.name)}</td>
+              <td class="price-data">${PB.formatPrice(o.total)}</td>
+              <td><span class="badge badge-blue">${PB.esc(o.status)}</span></td>
+              <td><select class="select" style="min-height:34px;font-size:0.78rem" data-adm-status="${o.id}">
+                <option value="1|Placed (Demo)" ${o.step === 1 ? 'selected' : ''}>Placed</option>
+                <option value="2|Packed" ${o.step === 2 ? 'selected' : ''}>Packed</option>
+                <option value="3|Shipped" ${o.step === 3 ? 'selected' : ''}>Shipped</option>
+                <option value="4|Delivered" ${o.step === 4 ? 'selected' : ''}>Delivered</option>
+              </select></td>
+            </tr>`).join('')}</tbody>
+          </table></div>`;
+        PB.qsa('[data-adm-status]').forEach(sel => sel.addEventListener('change', () => {
+          const [step, status] = sel.value.split('|');
+          PB.store.updateOrderStatus(sel.dataset.admStatus, status, +step);
+          PB.toast(`Order updated to ${status}.`);
+          render();
+        }));
+      } else if (tab === 'offers') {
+        const all = PB.DATA.coupons.concat(st.adminAddedOffers || []);
+        panel.innerHTML = `
+          <div class="card mb-6" style="max-width:560px">
+            <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.8rem">Create Live Coupon (Demo)</h3>
+            <form id="adm-offer-form" class="form-grid">
+              <div class="field"><label>Code</label><input id="ao-code" class="input" placeholder="FEST25" required></div>
+              <div class="field"><label>Flat Discount (₹)</label><input id="ao-val" type="number" class="input" value="250" required></div>
+              <div class="field span-2"><label>Minimum Order (₹)</label><input id="ao-min" type="number" class="input" value="1500" required></div>
+              <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Add Offer</button></div>
+            </form>
+          </div>
+          <div class="grid gap-3">${all.map(c => `<div class="coupon-card mb-2" style="margin-bottom:0.65rem"><div><strong class="coupon-code">${PB.esc(c.code)}</strong><div class="text-xs muted">${PB.esc(c.desc)}</div></div><span class="badge badge-success">Active</span></div>`).join('')}</div>`;
+        PB.qs('#adm-offer-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const code = PB.qs('#ao-code').value.trim().toUpperCase();
+          const value = Number(PB.qs('#ao-val').value) || 200;
+          const minOrder = Number(PB.qs('#ao-min').value) || 1000;
+          PB.store.adminAddOffer({ code, type: 'flat', value, minOrder, desc: `Flat ₹${value} off orders above ₹${minOrder}.` });
+          PB.toast(`Coupon ${code} published!`);
+          render();
+        });
+      } else if (tab === 'customers') {
+        panel.innerHTML = `
+          <h2 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;margin-bottom:1rem">Customer Directory &amp; Messages</h2>
+          <div class="data-table-wrap mb-4"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>Tier</th></tr></thead>
+            <tbody><tr><td><strong>${PB.esc(st.user.name)}</strong></td><td>${PB.esc(st.user.email)}</td><td>${st.orders.length}</td><td><span class="badge badge-blue">Demo Member</span></td></tr>
+            <tr><td><strong>Priya Sundaram</strong></td><td>priya.s@example.com</td><td>4</td><td><span class="badge badge-grey">Standard</span></td></tr>
+            <tr><td><strong>Vikram Deshmukh</strong></td><td>vikram.d@example.com</td><td>3</td><td><span class="badge badge-grey">Standard</span></td></tr></tbody></table></div>
+          ${st.enquiries.length ? `<div class="card"><h3 class="text-sm" style="font-weight:700;margin-bottom:0.5rem">Contact Enquiries (${st.enquiries.length})</h3>${st.enquiries.map(en => `<div class="text-sm muted mb-2"><strong>${PB.esc(en.name)}:</strong> ${PB.esc(en.message)}</div>`).join('')}</div>` : ''}
+        `;
+      }
+
+      PB.qsa('[data-adm-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.admTab; render(); }));
+      PB.qs('#adm-logout').addEventListener('click', () => { PB.store.setAdminLoggedIn(false); render(); });
+    }
+
+    render();
+  }
+})();

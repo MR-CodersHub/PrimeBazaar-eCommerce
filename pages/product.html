@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="product" data-nav="shop">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+
+  <main id="main-content">
+    <!-- Section 1: Breadcrumb & Main Product Detail Workspace (Standard layout; AI Fitting Room entry ONLY injected for outfits) -->
+    <section class="section-sm section-white">
+      <div class="container">
+        <nav class="breadcrumb" id="pdp-breadcrumb" aria-label="Breadcrumb"></nav>
+        <div class="pdp-grid" id="pdp-main"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Specifications & Details -->
+    <section class="section section-soft">
+      <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem">
+        <div class="card reveal">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Specifications</h2>
+          <table class="specs-table" id="pdp-specs"></table>
+        </div>
+        <div class="card reveal">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:1rem">Shipping, Returns &amp; Care</h2>
+          <div class="accordion">
+            <div class="accordion-item is-open">
+              <button type="button" class="accordion-trigger" aria-expanded="true">Delivery &amp; Packaging <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <div class="accordion-panel" style="max-height:180px"><div class="accordion-content">Free standard shipping on orders over ₹1,499 (3–5 business days). Express next-day shipping is available during checkout on supported PIN codes.</div></div>
+            </div>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">Returns &amp; Exchanges <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <div class="accordion-panel"><div class="accordion-content">Easy 30-day size exchanges on fashion apparel and 14-day returns on electronics, home and unopened beauty essentials directly via My Account.</div></div>
+            </div>
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">Demo Build Notice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <div class="accordion-panel"><div class="accordion-content">Checkout, inventory and order tracking run locally in your browser via <code>localStorage</code> for review and demonstration.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Ratings & Customer Reviews -->
+    <section class="section section-white" id="reviews-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-stack">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Reviews</span>
+            <h2 class="section-title">Customer ratings &amp; feedback</h2>
+          </div>
+        </div>
+        <div class="blog-grid mb-6" id="pdp-reviews-list" style="margin-bottom:2rem"></div>
+        <div class="card-soft" style="max-width:680px">
+          <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.85rem">Write a Review</h3>
+          <form id="pdp-review-form" class="form-grid">
+            <div class="field"><label for="rev-author">Your Name *</label><input id="rev-author" class="input" required placeholder="e.g. Rohan S."></div>
+            <div class="field"><label for="rev-rating">Rating</label><select id="rev-rating" class="select"><option value="5">5 Stars — Excellent</option><option value="4">4 Stars — Very Good</option><option value="3">3 Stars — Good</option><option value="2">2 Stars — Fair</option><option value="1">1 Star — Needs Work</option></select></div>
+            <div class="field span-2"><label for="rev-title">Headline *</label><input id="rev-title" class="input" required placeholder="Short summary of your experience"></div>
+            <div class="field span-2"><label for="rev-text">Review *</label><textarea id="rev-text" class="textarea" required placeholder="Share details about quality, fit, battery or finish..."></textarea></div>
+            <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Submit Review</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Related & Recommended Products -->
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-stack">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Recommended</span>
+            <h2 class="section-title">You may also like</h2>
+          </div>
+          <a href="shop.html" class="btn btn-outline btn-sm">Shop All →</a>
+        </div>
+        <div class="product-grid" id="pdp-related"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../assets/js/icons.js" defer></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/store.js" defer></script>
+  <script src="../assets/js/components.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

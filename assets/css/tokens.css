@@ -1,0 +1,122 @@
+/* ==========================================================================
+   PrimeBazaar Design Tokens
+   - Typography inspired by Reference 1 (bold geometric display + light contrast + clean body)
+   - Layout rhythm inspired by Reference 2 (pill nav, category hero, filter sidebar, rounded cards)
+   - Color theme strictly inspired by Reference 3 (soft powder blue, crisp white, near black, soft grey)
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Image 3 / SRS Section 8.2) */
+  --color-white: #FFFFFF;
+  --color-canvas: #F9FBFC;
+  --color-black: #17191C;
+  --color-black-hover: #262A30;
+  --color-grey-50: #F7F9FA;
+  --color-grey-100: #F1F3F5;
+  --color-grey-200: #E4E8EC;
+  --color-grey-300: #D2D8DF;
+  --color-muted: #6B737A;
+  --color-muted-light: #8F98A1;
+
+  /* Soft Blue Accent System (Image 3) */
+  --color-blue-50: #F1F6F9;
+  --color-blue-100: #E3EDF3;
+  --color-blue-200: #CFE0EA;
+  --color-blue: #AFC9D8;         /* Primary brand accent */
+  --color-blue-hover: #9BB9CB;
+  --color-blue-deep: #58798C;    /* Links, focus, selected controls */
+  --color-blue-dark: #3B5666;    /* High-contrast blue text */
+
+  /* Semantic Status (kept restrained to harmonize with soft-blue palette) */
+  --color-success: #2C6E58;
+  --color-success-bg: #E7F3EE;
+  --color-warning: #8A621C;
+  --color-warning-bg: #FBF4E4;
+  --color-danger: #A63A44;
+  --color-danger-bg: #FBECEF;
+  --color-info: #3B5666;
+  --color-info-bg: #E3EDF3;
+
+  /* Typography (Image 1) */
+  --font-display: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --fs-display-xl: clamp(2.4rem, 4.8vw, 4.1rem);
+  --fs-display-lg: clamp(2rem, 3.6vw, 3.1rem);
+  --fs-display-md: clamp(1.55rem, 2.5vw, 2.15rem);
+  --fs-h3: 1.25rem;
+  --fs-h4: 1.05rem;
+  --fs-body: 0.95rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.78rem;
+  --fs-2xs: 0.7rem;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  --ls-tight: -0.035em;
+  --ls-snug: -0.02em;
+  --ls-normal: -0.005em;
+  --ls-wide: 0.06em;
+
+  --lh-tight: 1.08;
+  --lh-snug: 1.22;
+  --lh-body: 1.6;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radii (Image 2 rounded card & pill system) */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(23, 25, 28, 0.04);
+  --shadow-sm: 0 4px 16px rgba(23, 25, 28, 0.05);
+  --shadow-md: 0 10px 30px rgba(23, 25, 28, 0.08);
+  --shadow-lg: 0 22px 60px rgba(23, 25, 28, 0.12);
+  --shadow-blue: 0 12px 30px rgba(88, 121, 140, 0.18);
+
+  /* Layout */
+  --container-max: 1360px;
+  --container-pad: clamp(1rem, 3vw, 2.25rem);
+  --header-height: 76px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 460ms;
+
+  /* Subtle woven soft-blue band texture inspired by Image 3 */
+  --blue-band-bg:
+    radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(135deg, #B8D0DE 0%, #AFC9D8 52%, #A4C0D1 100%);
+  --blue-band-size: 16px 16px, 100% 100%;
+
+  /* Z-index layers */
+  --z-header: 90;
+  --z-sticky: 70;
+  --z-drawer: 120;
+  --z-modal: 150;
+  --z-toast: 200;
+}

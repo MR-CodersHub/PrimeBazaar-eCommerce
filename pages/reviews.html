@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Reviews &amp; Testimonials — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="reviews">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <!-- Section 1: Summary Rating Hero -->
+    <section class="page-hero">
+      <div class="container flex justify-between items-center flex-wrap gap-6">
+        <div>
+          <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Customer Reviews</span></nav>
+          <h1 class="display-xl">Customer Reviews <span class="heading-light">trusted feedback.</span></h1>
+          <p class="hero-lead mt-2">Verified demo buyer stories, product ratings and community impressions across every category.</p>
+        </div>
+        <div class="card" style="min-width:260px">
+          <div style="font-family:var(--font-display);font-size:2.6rem;font-weight:800;line-height:1">4.8<span class="text-sm muted" style="font-weight:500"> / 5.0</span></div>
+          <p class="text-xs muted mt-2">Based on 3,000+ demo catalog ratings</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Animated Testimonial Carousel -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Featured experiences</h2>
+          <div class="carousel-controls">
+            <button type="button" class="icon-btn" data-car-prev aria-label="Previous">←</button>
+            <button type="button" class="icon-btn" data-car-pause aria-label="Pause">❚❚</button>
+            <button type="button" class="icon-btn" data-car-next aria-label="Next">→</button>
+          </div>
+        </div>
+        <div class="carousel-wrap" id="rev-carousel">
+          <div class="carousel-track" id="rev-carousel-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: All Reviews Grid -->
+    <section class="section section-soft">
+      <div class="container">
+        <h2 class="section-title mb-6">All customer stories</h2>
+        <div class="blog-grid" id="all-reviews-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Submit Review -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="card-soft" style="max-width:680px">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.85rem">Share Your Experience</h2>
+          <form id="global-review-form" class="form-grid">
+            <div class="field"><label for="gr-name">Name *</label><input id="gr-name" class="input" required></div>
+            <div class="field"><label for="gr-city">City</label><input id="gr-city" class="input" placeholder="e.g. Chennai"></div>
+            <div class="field"><label for="gr-product">Product</label><select id="gr-product" class="select"></select></div>
+            <div class="field"><label for="gr-rating">Rating</label><select id="gr-rating" class="select"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select></div>
+            <div class="field span-2"><label for="gr-title">Headline *</label><input id="gr-title" class="input" required></div>
+            <div class="field span-2"><label for="gr-text">Review *</label><textarea id="gr-text" class="textarea" required></textarea></div>
+            <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Publish Review (Demo)</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

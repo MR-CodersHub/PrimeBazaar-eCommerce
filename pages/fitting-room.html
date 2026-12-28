@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Fitting Room (Outfits Only) — PrimeBazaar</title>
+  <meta name="description" content="Interactive AI Fitting Room UI prototype strictly for PrimeBazaar fashion and outfit products.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="fitting-room" data-nav="categories">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+
+  <main id="main-content" class="fitting-page-bg">
+    <!-- Reference 4 Interactive Shell adapted to PrimeBazaar Soft-Blue Theme & Outfits ONLY -->
+    <div class="container">
+      <div class="fitting-shell">
+        <!-- Top Bar -->
+        <div class="fitting-topbar">
+          <div>
+            <a id="fr-back-link" href="category-fashion.html" class="text-sm muted" style="display:inline-flex;align-items:center;gap:0.3rem;font-weight:600">← Back to Product</a>
+            <h1 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;margin-top:0.15rem">AI Fitting room <span class="badge badge-blue" style="vertical-align:middle;margin-left:0.35rem">Outfits Only · Prototype</span></h1>
+          </div>
+          <div class="brand-logo" style="font-size:1.1rem">
+            <span>PrimeBazaar<span class="brand-dot">.</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="bag-pill" data-open-cart>
+              <span>Bag</span>
+              <span class="bag-pill-count" data-cart-count>0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fitting-workspace">
+          <!-- Left / Center Stage + Bottom Hanger Rail -->
+          <div class="fitting-stage-col">
+            <div class="fitting-stage">
+              <div class="fitting-loading-overlay" id="fr-loading">
+                <div class="spinner"></div>
+                <span class="text-sm" id="fr-loading-text" style="font-weight:600">Updating preview...</span>
+              </div>
+
+              <!-- Zoom Controls -->
+              <div class="fitting-stage-controls">
+                <button type="button" class="icon-btn" id="fr-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="icon-btn" id="fr-zoom-out" aria-label="Zoom out">−</button>
+              </div>
+
+              <!-- Fabric Detail Zoom Loupe Circle (Image 4 Signature) -->
+              <div class="fitting-loupe" title="Active garment fabric close-up">
+                <img id="fr-loupe-img" src="../assets/images/extra-knit.jpg" alt="Fabric weave close-up">
+                <div class="fitting-loupe-label" id="fr-loupe-label">Fabric Detail</div>
+              </div>
+
+              <!-- Model / Outfit Preview Canvas -->
+              <div class="fitting-model-wrap">
+                <img id="fr-model-img" class="fitting-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Outfit fitting preview">
+                <div id="fr-hotspots"></div>
+              </div>
+
+              <!-- Rotate / View Arrows -->
+              <div class="fitting-angle-bar">
+                <button type="button" id="fr-angle-prev" aria-label="Previous view">↺</button>
+                <span id="fr-angle-label">Front Look</span>
+                <button type="button" id="fr-angle-next" aria-label="Next view">↻</button>
+              </div>
+            </div>
+
+            <!-- Prototype Transparency & Privacy-Consented Local Photo Preview -->
+            <div class="notice-banner" id="fr-stage-notice"></div>
+
+            <!-- Optional Consent-Gated Local Photo Preview -->
+            <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.9rem 1.1rem">
+              <label class="check-row" style="font-size:0.78rem;flex:1;min-width:220px">
+                <input type="checkbox" id="fr-privacy-consent">
+                <span><strong>Optional local preview:</strong> I consent to displaying my photo strictly inside this browser (never uploaded; no server AI processing).</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer">
+                  Upload Photo
+                  <input type="file" id="fr-photo-input" accept="image/*" hidden disabled>
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm" id="fr-reset-photo" style="display:none">Reset Model</button>
+              </div>
+            </div>
+
+            <!-- Bottom "On a hanger" Carousel (Image 4 Signature — Fashion Outfits ONLY!) -->
+            <div class="hanger-panel">
+              <div class="hanger-head">
+                <strong style="font-family:var(--font-display);font-size:0.98rem">On a hanger <span class="text-xs muted">(Fashion outfits only)</span></strong>
+                <div class="shop-search-inline" style="height:36px;min-width:200px">
+                  <input type="search" id="fr-hanger-search" placeholder="Filter outfits..." aria-label="Filter outfits on hanger">
+                </div>
+              </div>
+              <div class="hanger-rail" id="fr-hanger-rail"></div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: "Your parameters" + "You are wearing" -->
+          <div class="fitting-side-col">
+            <div class="fitting-card">
+              <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700">Your parameters</h2>
+              <p class="text-xs muted" style="margin-top:0.2rem">Enter measurements to calculate a recommended size.</p>
+              <form id="fr-params-form">
+                <div class="param-grid">
+                  <div class="param-field"><label for="fr-chest">Chest (cm)</label><input id="fr-chest" type="number" min="60" max="140" value="88"></div>
+                  <div class="param-field"><label for="fr-waist">Waist (cm)</label><input id="fr-waist" type="number" min="50" max="130" value="68"></div>
+                  <div class="param-field"><label for="fr-hips">Hips (cm)</label><input id="fr-hips" type="number" min="65" max="150" value="94"></div>
+                  <div class="param-field"><label for="fr-height">Height (cm)</label><input id="fr-height" type="number" min="135" max="215" value="168"></div>
+                </div>
+                <button type="submit" class="btn btn-blue btn-block">Confirm &amp; Recommend Size</button>
+                <div class="notice-banner success mt-2" id="fr-fit-result" style="display:none;margin-top:0.65rem"></div>
+              </form>
+            </div>
+
+            <div class="fitting-card">
+              <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin-bottom:0.8rem">You are wearing</h2>
+              <div id="fr-worn-list" style="display:flex;flex-direction:column;gap:0.75rem"></div>
+              <button type="button" class="btn btn-primary btn-lg btn-block mt-4" id="fr-add-bag" style="margin-top:1rem">Add Outfit to Bag</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Informational Section (meets 3-4 section standard) -->
+      <section class="section-sm">
+        <div class="values-grid">
+          <div class="card">
+            <h3 style="font-family:var(--font-display);font-weight:700">Fashion Outfits Exclusively</h3>
+            <p class="text-sm muted mt-2">Per SRS FR-21, non-fashion categories (electronics, beauty, home, grocery and non-outfit sports gear) never display this tool.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-family:var(--font-display);font-weight:700">Privacy-First Architecture</h3>
+            <p class="text-sm muted mt-2">Photos stay client-side only with explicit consent. Production AI try-on requires an approved third-party API and privacy notice.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-family:var(--font-display);font-weight:700">Easy 30-Day Exchanges</h3>
+            <p class="text-sm muted mt-2">Still deciding between two sizes? Eligible outfits include complimentary exchanges via My Account.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../assets/js/icons.js" defer></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/store.js" defer></script>
+  <script src="../assets/js/components.js" defer></script>
+  <script src="../assets/js/fitting-room.js" defer></script>
+</body>
+</html>

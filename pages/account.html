@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="account">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">My Account</span></nav>
+        <h1 class="display-lg">Customer Dashboard <span class="heading-light">orders, profile &amp; support.</span></h1>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container dashboard-layout">
+        <nav class="dash-nav" aria-label="Account sections">
+          <button type="button" class="dash-nav-btn is-active" data-acc-tab="overview">Overview</button>
+          <button type="button" class="dash-nav-btn" data-acc-tab="profile">Profile</button>
+          <button type="button" class="dash-nav-btn" data-acc-tab="addresses">Addresses</button>
+          <button type="button" class="dash-nav-btn" data-acc-tab="orders">Orders &amp; Tracking</button>
+          <button type="button" class="dash-nav-btn" data-acc-tab="wishlist">Wishlist</button>
+          <button type="button" class="dash-nav-btn" data-acc-tab="support">Returns / Support</button>
+        </nav>
+        <div id="acc-content"></div>
+      </div>
+    </section>
+
+    <section class="section-sm section-white">
+      <div class="container values-grid">
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Saved Addresses</h3><p class="text-sm muted mt-2">Pre-fill shipping details faster during checkout.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Order Tracking UI</h3><p class="text-sm muted mt-2">Follow 4-stage progress updates linked directly to your demo Admin Console.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Privacy Notice</h3><p class="text-sm muted mt-2">Account edits run purely in your browser — no external database is connected yet.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

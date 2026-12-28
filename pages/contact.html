@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="contact">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <!-- Section 1: Header -->
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Contact Us</span></nav>
+        <h1 class="display-xl">Contact PrimeBazaar <span class="heading-light">we are here to help.</span></h1>
+        <p class="hero-lead mt-2">Questions about sizing, orders, warranty or partnerships? Reach our desk directly or send an enquiry below.</p>
+      </div>
+    </section>
+
+    <!-- Section 2: Contact Info Cards -->
+    <section class="section-sm section-white">
+      <div class="container values-grid">
+        <div class="card"><span class="badge badge-blue">Email</span><h3 style="font-family:var(--font-display);font-weight:700;margin-top:0.5rem">support@primebazaar.example</h3><p class="text-xs muted mt-2">Response window: Mon–Sat, 9 AM – 7 PM IST</p></div>
+        <div class="card"><span class="badge badge-blue">Phone &amp; WhatsApp</span><h3 style="font-family:var(--font-display);font-weight:700;margin-top:0.5rem">+91 44 4000 1200</h3><p class="text-xs muted mt-2">WhatsApp placeholder ready to configure live link</p></div>
+        <div class="card"><span class="badge badge-blue">Studio Office</span><h3 style="font-family:var(--font-display);font-weight:700;margin-top:0.5rem">Chennai, Tamil Nadu</h3><p class="text-xs muted mt-2">18 Cathedral Road, Gopalapuram, 600086</p></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Enquiry Form + Map Area -->
+    <section class="section section-soft">
+      <div class="container split-summary-layout">
+        <div class="card">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:0.9rem">Send an Enquiry</h2>
+          <form id="contact-form" class="form-grid" novalidate>
+            <div class="field"><label for="ct-name">Full Name <span class="req">*</span></label><input id="ct-name" class="input" required></div>
+            <div class="field"><label for="ct-email">Email Address <span class="req">*</span></label><input id="ct-email" type="email" class="input" required></div>
+            <div class="field span-2"><label for="ct-subj">Subject</label><input id="ct-subj" class="input" placeholder="Order query, bulk purchase or feedback"></div>
+            <div class="field span-2"><label for="ct-msg">Message <span class="req">*</span></label><textarea id="ct-msg" class="textarea" required placeholder="Tell us how we can assist (10+ characters)..."></textarea></div>
+            <div class="span-2"><button type="submit" class="btn btn-primary btn-lg">Send Message</button></div>
+          </form>
+          <div id="ct-status"></div>
+        </div>
+
+        <div class="flex-col gap-4" style="display:flex;flex-direction:column;gap:1rem">
+          <div class="map-placeholder">
+            <iframe title="PrimeBazaar Office Location Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Cathedral+Road+Chennai&t=&z=14&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+          <div class="notice-banner"><span>Live Google Maps &amp; WhatsApp API links require active keys/accounts when deploying to production.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Quick FAQ Shortcut -->
+    <section class="section-sm section-white">
+      <div class="container flex justify-between items-center flex-wrap gap-3">
+        <div><h2 style="font-family:var(--font-display);font-weight:700">Looking for an instant answer?</h2><p class="text-sm muted">Check shipping thresholds, coupons and return rules inside our Help Center.</p></div>
+        <a href="support.html" class="btn btn-outline btn-sm">Browse FAQs →</a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

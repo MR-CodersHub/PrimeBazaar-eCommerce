@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="cart">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <!-- Section 1: Header -->
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Shopping Cart</span></nav>
+        <h1 class="display-lg">Your Shopping Bag <span class="heading-light">ready to check out.</span></h1>
+      </div>
+    </section>
+
+    <!-- Section 2: Cart Items & Order Summary / Coupons -->
+    <section class="section section-soft">
+      <div class="container split-summary-layout">
+        <div id="cart-items-list"></div>
+        <aside class="summary-card" id="cart-summary-card"></aside>
+      </div>
+    </section>
+
+    <!-- Section 3: Recommended Add-ons -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-stack">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Complete Your Order</span>
+            <h2 class="section-title">Popular pairings</h2>
+          </div>
+          <a href="offers.html" class="btn btn-outline btn-sm">View Coupons →</a>
+        </div>
+        <div class="product-grid" id="cart-recommendations"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Security & Delivery Info -->
+    <section class="section-sm section-blue-tint">
+      <div class="container values-grid">
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Free Shipping Threshold</h3><p class="text-sm muted mt-2">Orders above ₹1,499 ship free across standard delivery zones.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Transparent Coupons</h3><p class="text-sm muted mt-2">Try codes PRIME10, WELCOME200, STYLE15 or FREESHIP right inside your bag.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Demo Checkout Safety</h3><p class="text-sm muted mt-2">No real charges or raw card storage in this frontend prototype.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

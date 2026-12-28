@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electronics &amp; Gadgets — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="category" data-category="electronics" data-nav="categories">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container page-hero-grid">
+        <div>
+          <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Electronics &amp; Gadgets</span></nav>
+          <h1 class="display-xl">Electronics &amp; Gadgets <span class="heading-light">quietly powerful.</span></h1>
+          <p class="hero-lead mt-2">Wireless ANC audio, minimalist smart wearables, creator tablets and calm aluminum desk peripherals backed by verified specs.</p>
+        </div>
+        <div class="page-hero-visual">
+          <img class="page-hero-img" src="../assets/images/prod-elec-headphones.jpg" alt="Wireless ANC Headphones">
+          <a href="product.html?id=prod-elec-02" class="hero-quick-pill"><img src="../assets/images/prod-elec-smartwatch.jpg" alt="Pulse Smartwatch"><div><strong style="font-size:0.85rem;display:block">Pulse Smartwatch</strong><span class="text-xs muted price-data">₹6,499 · Mist Blue</span></div></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="shop-layout">
+          <aside class="shop-sidebar-desktop"><div class="filter-card" id="filter-sidebar-desktop"></div></aside>
+          <div>
+            <div class="shop-toolbar">
+              <div class="flex items-center gap-3"><button type="button" class="btn btn-outline btn-sm mobile-filter-trigger" data-open-filters>Filters</button><span class="text-sm muted" id="cat-result-count" style="font-weight:600">Loading...</span></div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <div class="shop-search-inline"><input type="search" id="cat-search" placeholder="Search audio, watches, tablets..."></div>
+                <select id="cat-sort" class="select" style="width:auto;min-height:42px;border-radius:var(--radius-pill)">
+                  <option value="popular">Sort: Popularity</option><option value="newest">Latest Arrivals</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
+            <div class="active-filters" id="cat-active-filters"></div>
+            <div class="product-grid cols-3" id="cat-product-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container values-grid">
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">1-Year Official Warranty</h3><p class="text-sm muted mt-2">Every device ships with itemized digital invoice coverage for warranty claims.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Insured Express Dispatch</h3><p class="text-sm muted mt-2">Shock-padded protective boxes ensure audio and screens arrive pristine.</p></div>
+        <div class="card"><h3 style="font-family:var(--font-display);font-weight:700">Standard Product Details</h3><p class="text-sm muted mt-2">Full technical spec sheets, zoomable galleries and verified buyer reviews.</p></div>
+      </div>
+    </section>
+
+    <section class="section-sm section-blue-band">
+      <div class="container flex justify-between items-center flex-wrap gap-3">
+        <strong>Comparing over-ear headphones vs. earbuds?</strong>
+        <a href="blog-detail.html?id=blog-2" class="btn btn-primary btn-sm">Read Audio Buying Guide</a>
+      </div>
+    </section>
+  </main>
+  <div class="drawer-backdrop" id="filter-drawer-backdrop"></div>
+  <aside class="drawer drawer-left" id="filter-drawer"><div class="drawer-head"><span class="drawer-title">Filter Electronics</span><button type="button" class="icon-btn" data-close-filters>×</button></div><div class="drawer-body" id="filter-drawer-body"></div><div class="drawer-foot"><button type="button" class="btn btn-primary btn-block" data-close-filters>Show Results</button></div></aside>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>

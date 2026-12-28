@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout &amp; Payments — PrimeBazaar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body data-page="checkout">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header id="site-header"></header>
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="cart.html">Cart</a><span class="sep">/</span><span class="current">Checkout &amp; Payments</span></nav>
+        <h1 class="display-lg">Checkout &amp; Payments <span class="heading-light">demo flow.</span></h1>
+        <p class="text-sm muted mt-2">Simulated checkout UI — live payment settlement requires approved gateway credentials (SRS FR-12 / NFR-05).</p>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container split-summary-layout" id="co-layout">
+        <form id="checkout-form" style="display:flex;flex-direction:column;gap:1.5rem" novalidate>
+          <!-- Section 1: Customer & Delivery Address -->
+          <div class="card">
+            <div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+              <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700">1. Customer &amp; Delivery Address</h2>
+              <div class="flex flex-wrap gap-2" id="co-saved-addrs"></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="co-name">Full Name <span class="req">*</span></label><input id="co-name" class="input" required><span class="field-error" id="co-name-err"></span></div>
+              <div class="field"><label for="co-phone">Phone Number <span class="req">*</span></label><input id="co-phone" class="input" placeholder="+91 98400 12345" required><span class="field-error" id="co-phone-err"></span></div>
+              <div class="field span-2"><label for="co-email">Email Address <span class="req">*</span></label><input id="co-email" type="email" class="input" required><span class="field-error" id="co-email-err"></span></div>
+              <div class="field span-2"><label for="co-address">Street Address / Apartment <span class="req">*</span></label><input id="co-address" class="input" placeholder="House / Flat, Street, Area" required><span class="field-error" id="co-address-err"></span></div>
+              <div class="field"><label for="co-city">City <span class="req">*</span></label><input id="co-city" class="input" required><span class="field-error" id="co-city-err"></span></div>
+              <div class="field"><label for="co-state">State <span class="req">*</span></label><input id="co-state" class="input" value="Tamil Nadu" required><span class="field-error" id="co-state-err"></span></div>
+              <div class="field"><label for="co-pin">6-Digit PIN Code <span class="req">*</span></label><input id="co-pin" class="input" maxlength="6" placeholder="600086" required><span class="field-error" id="co-pin-err"></span></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Delivery Options -->
+          <div class="card">
+            <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:0.9rem">2. Shipping Method</h2>
+            <div class="flex-col gap-3" style="display:flex;flex-direction:column;gap:0.75rem">
+              <label class="pay-option is-selected" data-delivery-opt="standard">
+                <input type="radio" name="delivery" checked>
+                <div style="flex:1"><strong>Standard Delivery (3–5 business days)</strong><div class="text-xs muted">Free above ₹1,499 · Otherwise ₹99</div></div>
+              </label>
+              <label class="pay-option" data-delivery-opt="express">
+                <input type="radio" name="delivery">
+                <div style="flex:1"><strong>Express Priority (1–2 business days)</strong><div class="text-xs muted">Flat ₹149 across supported metro PIN codes</div></div>
+                <strong>₹149</strong>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section 3: Payment Methods (Simulated UI) -->
+          <div class="card">
+            <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:0.9rem">3. Payment Method (Demo UI)</h2>
+            <div class="form-grid mb-4" style="margin-bottom:1rem">
+              <label class="pay-option is-selected" data-pay-opt="UPI"><input type="radio" name="pay" checked><strong>UPI</strong></label>
+              <label class="pay-option" data-pay-opt="Card"><input type="radio" name="pay"><strong>Credit / Debit Card</strong></label>
+              <label class="pay-option" data-pay-opt="Net Banking"><input type="radio" name="pay"><strong>Net Banking</strong></label>
+              <label class="pay-option" data-pay-opt="Cash on Delivery"><input type="radio" name="pay"><strong>Cash on Delivery</strong></label>
+            </div>
+            <div id="co-payment-detail"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Place Order (Demo Confirmation)</button>
+        </form>
+
+        <!-- Section 4: Sticky Order Review -->
+        <aside class="summary-card" id="co-summary"></aside>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+</body>
+</html>
