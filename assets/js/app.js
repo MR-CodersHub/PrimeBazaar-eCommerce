@@ -121,7 +121,9 @@
       { id: 'over10000', label: 'Over ₹10k', test: p => p.price > 10000 }
     ];
 
-    const brands = Array.from(new Set(basePool.map(p => p.brand))).sort();
+    const brandFreq = {};
+    basePool.forEach(p => { brandFreq[p.brand] = (brandFreq[p.brand] || 0) + 1; });
+    const brands = Object.keys(brandFreq).sort((a, b) => brandFreq[b] - brandFreq[a] || a.localeCompare(b)).slice(0, 12);
     const colors = [];
     const seenHex = new Set();
     basePool.forEach(p => (p.colors || []).forEach(c => {

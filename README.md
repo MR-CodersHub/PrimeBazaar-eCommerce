@@ -46,7 +46,7 @@ PrimeBazaar/
 └── assets/
     ├── css/ (tokens.css, base.css, components.css, pages.css)
     ├── js/  (icons.js, data.js, store.js, components.js, fitting-room.js, app.js)
-    └── images/ (39 locally stored verified studio images)
+    └── images/ (39 core studio images + 144 unique catalog images = 180 unique products)
 ```
 
 ## Running Locally
