@@ -1,23 +1,23 @@
 /* ==========================================================================
-   PrimeBazaar AI Fitting Room Controller (Reference 4 Layout, Soft-Blue Theme)
-   - Dedicated Boy & Girl articulated studio mannequins ("bommai")
-   - Garment layers change independently; color swatches ONLY change the
-     active garment's fabric colour (NEVER tinting skin, hair or backdrop!)
-   - Changing Size (XS-XL) or body parameters visibly resizes the garment
-     on the mannequin with live fit ease & tension/drape feedback.
-   - STRICT RULE: Available ONLY for eligible fashion & clothing outfit products.
+   PrimeBazaar AI Fitting Room Controller — Faithful Reference 4 ("RUSH") UI
+   - Photorealistic studio model & clean isolated original outfit cutouts
+   - ZERO cartoon SVG mannequins, ZERO tinting of human skin/hair/backdrop
+   - Soft-blue PrimeBazaar palette (Image 3) & Image 1 typography
+   - Outfits only: redirects non-outfit product IDs back to product.html
    ========================================================================== */
 (function () {
   'use strict';
 
   document.addEventListener('DOMContentLoaded', () => {
     if (document.body.dataset.page !== 'fitting-room') return;
-    PB.initShell();
+    PB.ensureOverlays();
+    PB.syncHeaderCounts();
+    PB.store.subscribe(() => PB.syncHeaderCounts());
 
     const requestedId = PB.getParam('id');
     const outfits = PB.store.getOutfits();
 
-    // GUARD: Redirect non-outfit products back to standard product.html!
+    // GUARD: Strictly fashion outfits only
     if (requestedId) {
       const target = PB.store.getProductById(requestedId);
       if (target && !target.isOutfit) {
@@ -26,394 +26,292 @@
       }
     }
 
-    const frState = PB.store.getState().fittingRoom || {};
-    let gender = frState.gender === 'male' ? 'male' : 'female';
-    let hangerFilter = 'all'; // all | female | male | unisex
-    let hangerQuery = '';
-    let viewMode = 'mannequin'; // mannequin | photo
-    let showGuides = true;
-    let zoomLevel = 1;
-    let userPhotoUrl = null;
-    let consentChecked = false;
+    // Map of clean studio transparent-PNG cutouts for isolated hanger & stage rendering
+    const CUTOUT_FILES = {
+      'prod-fashion-03': 'assets/images/cutouts/prod-fashion-03.png',
+      'prod-fashion-08': 'assets/images/cutouts/prod-fashion-08.png',
+      'prod-fsh-10': 'assets/images/cutouts/prod-fsh-10.png',
+      'prod-fsh-11': 'assets/images/cutouts/prod-fsh-11.png',
+      'prod-fsh-12': 'assets/images/cutouts/prod-fsh-12.png',
+      'prod-fsh-13': 'assets/images/cutouts/prod-fsh-13.png',
+      'prod-fsh-14': 'assets/images/cutouts/prod-fsh-14.png',
+      'prod-fsh-15': 'assets/images/cutouts/prod-fsh-15.png',
+      'prod-fsh-16': 'assets/images/cutouts/prod-fsh-16.png',
+      'prod-fsh-17': 'assets/images/cutouts/prod-fsh-17.png',
+      'prod-fsh-18': 'assets/images/cutouts/prod-fsh-18.png',
+      'prod-fsh-19': 'assets/images/cutouts/prod-fsh-19.png',
+      'prod-fsh-20': 'assets/images/cutouts/prod-fsh-20.png',
+      'prod-fsh-21': 'assets/images/cutouts/prod-fsh-21.png',
+      'prod-fsh-22': 'assets/images/cutouts/prod-fsh-22.png',
+      'prod-fsh-23': 'assets/images/cutouts/prod-fsh-23.png',
+      'prod-fsh-24': 'assets/images/cutouts/prod-fsh-24.png',
+      'prod-fsh-25': 'assets/images/cutouts/prod-fsh-25.png',
+      'prod-fsh-26': 'assets/images/cutouts/prod-fsh-26.png',
+      'prod-fsh-27': 'assets/images/cutouts/prod-fsh-27.png',
+      'prod-fsh-28': 'assets/images/cutouts/prod-fsh-28.png',
+      'prod-fsh-29': 'assets/images/cutouts/prod-fsh-29.png',
+      'prod-fsh-30': 'assets/images/cutouts/prod-fsh-30.png'
+    };
 
-    let params = Object.assign({}, PB.Mannequin.DEFAULT_PARAMS[gender], frState.params || {});
+    const frState = PB.store.getState().fittingRoom || {};
+    let params = Object.assign({ chest: 88, waist: 68, hips: 94, height: 168 }, frState.params || {});
     let selections = Object.assign({}, frState.selections || {});
 
-    // Pick initial worn stack cleanly matching requestedId (prefer real cutout outfit when opening blank!)
+    // Default to our photorealistic full-body Girl lookbook model (model-fitting-alt.jpg = prod-fashion-01)
     let wornIds = (frState.wornIds || []).filter(id => outfits.some(o => o.id === id));
-    if (requestedId) {
-      const reqProd = outfits.find(o => o.id === requestedId);
-      if (reqProd) {
-        if (reqProd.gender === 'male') gender = 'male';
-        else if (reqProd.gender === 'female') gender = 'female';
-        wornIds = placeInSlots(wornIds, reqProd);
-      }
-    } else if (!wornIds.some(id => PB.Mannequin.hasRealCutout(id))) {
-      const defaultId = gender === 'male' ? 'prod-fsh-10' : 'prod-fsh-15';
-      if (outfits.some(o => o.id === defaultId)) wornIds = [defaultId];
+    if (requestedId && outfits.some(o => o.id === requestedId)) {
+      wornIds = [requestedId].concat(wornIds.filter(id => id !== requestedId)).slice(0, 3);
+    } else if (!wornIds.length) {
+      wornIds = ['prod-fashion-01', 'prod-fashion-09', 'prod-fsh-15'].filter(id => outfits.some(o => o.id === id));
     }
-    if (!wornIds.length && outfits.length) {
-      wornIds = [outfits.find(o => PB.Mannequin.hasRealCutout(o.id))?.id || outfits[0].id];
-    }
-    let selectedId = (requestedId && wornIds.includes(requestedId)) ? requestedId : wornIds[0];
+    let selectedId = requestedId && wornIds.includes(requestedId) ? requestedId : wornIds[0];
 
-    // DOM Elements
-    const stageWrap = PB.qs('#fr-mannequin-host');
+    let zoomLevel = 1;
+    let viewIdx = 0; // 0 = primary view, 1 = studio look/model alt, 2 = detail crop
+    let userPhotoUrl = null;
+    let consentChecked = false;
+    let hangerQuery = '';
+
     const modelImg = PB.qs('#fr-model-img');
     const loupeImg = PB.qs('#fr-loupe-img');
-    const loupeLabel = PB.qs('#fr-loupe-label');
-    const loupeSwatch = PB.qs('#fr-loupe-swatch');
-    const angleLabel = PB.qs('#fr-angle-label');
-    const loadingOverlay = PB.qs('#fr-loading');
+    const hotspotsEl = PB.qs('#fr-hotspots');
     const hangerRail = PB.qs('#fr-hanger-rail');
-    const wornList = PB.qs('#fr-worn-list');
+    const searchInput = PB.qs('#fr-hanger-search');
+    const wornThumbs = PB.qs('#fr-worn-thumbs');
+    const wornDetail = PB.qs('#fr-worn-detail');
     const addBagBtn = PB.qs('#fr-add-bag');
-    const fitBadge = PB.qs('#fr-fit-result');
-    const stageNotice = PB.qs('#fr-stage-notice');
-    const stageFitPill = PB.qs('#fr-stage-fit-pill');
+    const fitNote = PB.qs('#fr-fit-note');
     const backLink = PB.qs('#fr-back-link');
-    const guidesBtn = PB.qs('#fr-toggle-guides');
+    const loadingEl = PB.qs('#fr-loading');
+    const stageNotice = PB.qs('#fr-stage-notice');
 
-    function placeInSlots(currentIds, prod) {
-      const slot = prod.garmentSlot || 'top';
-      let next = currentIds.filter(id => {
-        if (id === prod.id) return false;
-        const p = outfits.find(o => o.id === id);
-        if (!p) return false;
-        const ps = p.garmentSlot || 'top';
-        // Full/Dress replaces everything on that body
-        if (slot === 'full' || slot === 'dress') return false;
-        // Top or Bottom clears any full/dress and replaces same slot
-        if (ps === 'full' || ps === 'dress') return false;
-        if (ps === slot) return false;
-        return true;
+    function thumbFor(prod) {
+      return CUTOUT_FILES[prod.id] || prod.image;
+    }
+
+    function recommendSize(p, prod) {
+      const chest = Number(p.chest) || 88;
+      const isMale = prod && prod.gender === 'male';
+      const order = ['XS', 'S', 'M', 'L', 'XL'];
+      const chart = isMale ? [90, 96, 102, 109, 117] : [81, 87, 93, 100, 108];
+      let best = 'M', diff = 999;
+      order.forEach((sz, idx) => {
+        if (prod && prod.sizes && prod.sizes.length && !prod.sizes.includes(sz)) return;
+        const d = Math.abs(chart[idx] - (chest + 3));
+        if (d < diff) { diff = d; best = sz; }
       });
-      next.unshift(prod.id);
-      return next;
+      return best;
     }
 
     function ensureSelection(prod) {
       if (!selections[prod.id]) {
         selections[prod.id] = {
           color: (prod.colors && prod.colors[0]) ? prod.colors[0].name : 'Default',
-          size: PB.Mannequin.recommendSize(gender, params, prod.sizes)
+          size: recommendSize(params, prod)
         };
-      } else {
-        // Validate color still exists after catalog enrichment
-        const validCol = (prod.colors || []).some(c => c.name === selections[prod.id].color);
-        if (!validCol && prod.colors && prod.colors[0]) {
-          selections[prod.id].color = prod.colors[0].name;
-        }
+      } else if (prod.colors && prod.colors.length && !prod.colors.some(c => c.name === selections[prod.id].color)) {
+        selections[prod.id].color = prod.colors[0].name;
       }
       return selections[prod.id];
     }
 
-    function getActiveProduct() {
+    function hexToRgb(hex) {
+      const c = String(hex || '#AFC9D8').replace('#', '');
+      const full = c.length === 3 ? c.split('').map(x => x + x).join('') : c.padEnd(6, '0').slice(0, 6);
+      const n = parseInt(full, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h, s, l };
+    }
+
+    // Applies isolated color tint ONLY to transparent garment PNG cutouts (never to human photos!)
+    function cutoutTint(prod, colorObj) {
+      if (!CUTOUT_FILES[prod.id] || !prod.colors || !prod.colors[0] || !colorObj) return 'none';
+      if (colorObj.name === prod.colors[0].name) return 'none';
+      const b = hexToRgb(prod.colors[0].hex), t = hexToRgb(colorObj.hex);
+      const bh = rgbToHsl(b.r, b.g, b.b), th = rgbToHsl(t.r, t.g, t.b);
+      if (th.s < 0.08 && th.l < 0.28) return 'grayscale(0.95) brightness(0.62) contrast(1.15)';
+      if (th.s < 0.08 && th.l > 0.78) return 'grayscale(0.8) brightness(1.18)';
+      if (bh.s < 0.14) return `sepia(0.5) hue-rotate(${Math.round(th.h - 38)}deg) saturate(${Math.min(2.3, 1.1 + th.s).toFixed(2)}) brightness(${Math.max(0.6, Math.min(1.2, 0.65 + th.l * 0.55)).toFixed(2)})`;
+      return `hue-rotate(${Math.round(((th.h - bh.h + 540) % 360) - 180)}deg) saturate(${Math.max(0.68, Math.min(1.5, 0.85 + (th.s - bh.s) * 0.8)).toFixed(2)}) brightness(${Math.max(0.68, Math.min(1.24, 0.96 + (th.l - bh.l) * 0.5)).toFixed(2)})`;
+    }
+
+    function sizeScale(prod, size) {
+      const order = { XS: 0.92, S: 0.96, M: 1.0, L: 1.05, XL: 1.10 };
+      // Only resize isolated garment cutouts subtly (keep full human portraits naturally framed!)
+      return CUTOUT_FILES[prod.id] ? (order[size] || 1.0) : 1.0;
+    }
+
+    function getActive() {
       return outfits.find(o => o.id === selectedId) || outfits.find(o => wornIds.includes(o.id)) || outfits[0];
     }
 
-    function triggerLoading(text) {
-      loadingOverlay.classList.add('is-visible');
-      const txt = PB.qs('#fr-loading-text');
-      if (txt) txt.textContent = text || 'Updating fit on mannequin...';
-      setTimeout(() => loadingOverlay.classList.remove('is-visible'), 200);
+    function flashLoading(msg) {
+      loadingEl.classList.add('is-visible');
+      const t = PB.qs('#fr-loading-text');
+      if (t) t.textContent = msg || 'Updating preview...';
+      setTimeout(() => loadingEl.classList.remove('is-visible'), 220);
     }
 
     function persist() {
-      PB.store.saveFittingRoom({ gender, params, wornIds, selectedId, selections });
-    }
-
-    function getSlotItems() {
-      const result = { topItem: null, bottomItem: null, dressItem: null, fullItem: null };
-      wornIds.forEach(id => {
-        const prod = outfits.find(o => o.id === id);
-        if (!prod) return;
-        const sel = ensureSelection(prod);
-        const colorObj = (prod.colors || []).find(c => c.name === sel.color) || (prod.colors && prod.colors[0]) || { name: 'Default', hex: '#AFC9D8' };
-        const entry = { product: prod, colorObj, size: sel.size };
-        const slot = prod.garmentSlot || 'top';
-        if (slot === 'full') result.fullItem = entry;
-        else if (slot === 'dress') result.dressItem = entry;
-        else if (slot === 'bottom') result.bottomItem = entry;
-        else result.topItem = entry;
-      });
-      return result;
-    }
-
-    function switchGender(newGender, keepCompatible) {
-      gender = newGender === 'male' ? 'male' : 'female';
-      // Gently reset baseline parameters when switching Boy <-> Girl so proportions fit naturally
-      params = Object.assign({}, PB.Mannequin.DEFAULT_PARAMS[gender]);
-      renderParams();
-
-      if (!keepCompatible) {
-        // Keep unisex items or items matching the new gender; otherwise pick a clean starter outfit!
-        const compatible = wornIds.filter(id => {
-          const p = outfits.find(o => o.id === id);
-          return p && (p.gender === gender || p.gender === 'unisex');
-        });
-        if (compatible.length) {
-          wornIds = compatible;
-        } else {
-          const starter = outfits.find(o => o.gender === gender && PB.Mannequin.hasRealCutout(o.id))
-            || outfits.find(o => o.gender === gender)
-            || outfits.find(o => o.gender === 'unisex')
-            || outfits[0];
-          wornIds = starter ? [starter.id] : [];
-        }
-        selectedId = wornIds[0] || null;
-        // Recompute recommended sizes for the new mannequin proportions
-        wornIds.forEach(id => {
-          const p = outfits.find(o => o.id === id);
-          if (p) selections[id] = Object.assign({}, ensureSelection(p), { size: PB.Mannequin.recommendSize(gender, params, p.sizes) });
-        });
-      }
-
-      PB.qsa('[data-fr-gender]').forEach(btn => {
-        btn.classList.toggle('is-active', btn.dataset.frGender === gender);
-      });
-      persist();
-      renderHanger();
-      renderWorn();
-      renderStage();
+      PB.store.saveFittingRoom({ params, wornIds, selectedId, selections });
     }
 
     function renderStage() {
-      const active = getActiveProduct();
+      const active = getActive();
       if (!active) return;
       const sel = ensureSelection(active);
-      const colorObj = (active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0]) || { name: 'Default', hex: '#AFC9D8' };
-      const slots = getSlotItems();
-      const fit = PB.Mannequin.computeFitMetrics(gender, params, sel.size, active.garmentSlot);
-
+      const colorObj = (active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0]);
       if (backLink) backLink.href = `product.html?id=${encodeURIComponent(active.id)}`;
 
-      // Sync gender buttons visually
-      PB.qsa('[data-fr-gender]').forEach(btn => {
-        btn.classList.toggle('is-active', btn.dataset.frGender === gender);
-      });
-
-      // Top-right Fabric Loupe ALWAYS displays real garment photo + isolated garment color dot
+      // Update circular fabric detail loupe
       loupeImg.src = PB.asset(active.fabricImage || active.image);
-      loupeLabel.textContent = sel.color ? sel.color.split(' ')[0] : 'Fabric';
-      if (loupeSwatch) loupeSwatch.style.background = colorObj.hex;
-
-      // Floating Fit Pill on canvas (shows both body & garment scale context!)
-      if (stageFitPill) {
-        const gLabel = gender === 'male' ? 'Boy Model' : 'Girl Model';
-        stageFitPill.className = `fr-stage-fit-pill tone-${fit.tone}`;
-        stageFitPill.innerHTML = `<strong>${gLabel}</strong> · Size <strong>${sel.size}</strong> (${fit.garmentChestCm}cm) · ${fit.label}`;
-      }
 
       if (userPhotoUrl && consentChecked) {
-        stageWrap.style.display = 'none';
-        modelImg.style.display = 'block';
         modelImg.src = userPhotoUrl;
-        modelImg.style.filter = 'drop-shadow(0 18px 24px rgba(23,25,28,0.14))';
+        modelImg.className = 'rush-model-img is-photo';
+        modelImg.style.filter = 'none';
         modelImg.style.transform = `scale(${zoomLevel})`;
-        angleLabel.textContent = 'Local Photo Preview';
-        stageNotice.innerHTML = `${PB.icon('shield')} <span>Local preview only — photo never leaves your browser. Prototype does not perform real AI garment warping.</span>`;
+        hotspotsEl.innerHTML = '';
+        stageNotice.innerHTML = `<strong>Local preview only:</strong> Photo stays strictly inside your browser (never uploaded). No real AI warping is performed.`;
         return;
       }
 
-      const activeHasCutout = PB.Mannequin.hasRealCutout(active.id);
-      const effectiveMode = (viewMode === 'photo' || !activeHasCutout) ? 'photo' : 'mannequin';
+      const isCutout = Boolean(CUTOUT_FILES[active.id]);
+      const views = isCutout
+        ? [
+            { src: CUTOUT_FILES[active.id], mode: 'cutout' },
+            { src: active.image, mode: 'photo' },
+            { src: active.gender === 'female' ? 'assets/images/model-fitting-alt.jpg' : active.image, mode: 'photo' }
+          ]
+        : [
+            { src: active.id === 'prod-fashion-01' ? 'assets/images/model-fitting-alt.jpg' : active.image, mode: 'photo' },
+            { src: active.id === 'prod-fashion-01' ? 'assets/images/models/girl-studio-2.jpg' : active.image, mode: 'photo' },
+            { src: active.gallery && active.gallery[1] ? active.gallery[1] : active.image, mode: 'photo' }
+          ];
 
-      if (effectiveMode === 'photo') {
-        stageWrap.style.display = 'none';
-        modelImg.style.display = 'block';
-        modelImg.src = PB.asset(active.image);
-        modelImg.style.filter = 'drop-shadow(0 16px 24px rgba(23,25,28,0.12))';
-        const imgScale = +(zoomLevel * (activeHasCutout ? 1 : clampScale(fit.sx))).toFixed(3);
-        modelImg.style.transform = `scale(${imgScale})`;
-        angleLabel.textContent = activeHasCutout ? 'Catalog Photo' : 'Original Outfit Photo';
-        stageNotice.innerHTML = activeHasCutout
-          ? `${PB.icon('info')} <span>Showing original product photo (unmodified). Switch to <strong>Mannequin Fit</strong> to preview this exact dress on the ${gender === 'male' ? 'Boy' : 'Girl'} model.</span>`
-          : `${PB.icon('info')} <span>Showing original lifestyle/flat-lay photo for <strong>${PB.esc(active.name)}</strong> (no transparent cutout for flat-lay scenes; skin/backdrop kept natural). Pick any <strong>Boy / Girl</strong> outfit cutout on the hanger to dress the mannequin.</span>`;
+      const view = views[viewIdx % views.length];
+      modelImg.src = PB.asset(view.src);
+
+      if (view.mode === 'cutout') {
+        modelImg.className = 'rush-model-img is-cutout';
+        modelImg.style.filter = cutoutTint(active, colorObj);
+        modelImg.style.transform = `scale(${(zoomLevel * sizeScale(active, sel.size)).toFixed(3)})`;
+        hotspotsEl.innerHTML = '';
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Original garment cutout preview (colour updates garment only). Full photorealistic AI body try-on requires a live VTON API.`;
       } else {
-        modelImg.style.display = 'none';
-        stageWrap.style.display = 'flex';
-        stageWrap.style.transform = `scale(${zoomLevel})`;
-
-        // IN-PLACE DOM UPDATE so CSS transitions animate body & garment resizing smoothly!
-        const renderKey = `${gender}|${wornIds.join(',')}|${showGuides ? 1 : 0}`;
-        const existingSvg = PB.qs('.pb-mannequin-svg', stageWrap);
-        if (!existingSvg || stageWrap.dataset.renderKey !== renderKey) {
-          stageWrap.innerHTML = PB.Mannequin.renderSvg({
-            gender,
-            params,
-            showGuides,
-            topItem: slots.topItem,
-            bottomItem: slots.bottomItem,
-            dressItem: slots.dressItem,
-            fullItem: slots.fullItem
-          });
-          stageWrap.dataset.renderKey = renderKey;
+        modelImg.className = 'rush-model-img is-photo';
+        // Never tint human model skin/hair/backdrop!
+        modelImg.style.filter = 'none';
+        modelImg.style.transform = `scale(${zoomLevel})`;
+        // Show subtle translucent hotspot dots on our signature full-body studio look
+        if (view.src.includes('model-fitting-alt.jpg') && active.hotspots) {
+          hotspotsEl.innerHTML = active.hotspots.map(h => `
+            <button type="button" class="rush-hotspot" style="left:${h.x}%;top:${h.y}%" data-hs="${PB.esc(h.targetId)}" title="${PB.esc(h.label)}" aria-label="Inspect ${PB.esc(h.label)}"></button>
+          `).join('');
         } else {
-          // Smoothly update mannequin body scale in-place!
-          const fig = PB.qs('#pb-mannequin-figure', stageWrap);
-          if (fig) {
-            fig.style.transform = `scale(${fit.bodySX},${fit.bodySY})`;
-          }
-          // Smoothly update each worn garment's size transform & isolated colour filter in-place!
-          const activeList = [slots.fullItem, slots.dressItem, slots.bottomItem, slots.topItem].filter(Boolean);
-          activeList.forEach(entry => {
-            const gEl = PB.qs(`[data-garment-id="${CSS.escape(entry.product.id)}"]`, stageWrap);
-            if (!gEl) return;
-            const gFit = PB.Mannequin.computeFitMetrics(gender, params, entry.size, entry.product.garmentSlot);
-            gEl.style.transform = `scale(${gFit.sx},${gFit.sy})`;
-            const imgEl = PB.qs('image', gEl);
-            if (imgEl) {
-              const baseColor = entry.product.colors && entry.product.colors[0] ? entry.product.colors[0] : null;
-              const isFirst = !baseColor || !entry.colorObj || entry.colorObj.name === baseColor.name;
-              imgEl.style.filter = PB.Mannequin.buildGarmentOnlyFilter(baseColor ? baseColor.hex : '#AFC9D8', entry.colorObj ? entry.colorObj.hex : '', isFirst);
-            }
-          });
-          // Update measurement guide text labels live!
-          const tc = PB.qs('#pb-txt-chest', stageWrap);
-          const tw = PB.qs('#pb-txt-waist', stageWrap);
-          const th = PB.qs('#pb-txt-hips', stageWrap);
-          const tH = PB.qs('#pb-txt-height', stageWrap);
-          if (tc) tc.textContent = `Chest ${params.chest}cm`;
-          if (tw) tw.textContent = `Waist ${params.waist}cm`;
-          if (th) th.textContent = `Hips ${params.hips}cm`;
-          if (tH) tH.textContent = `${params.height} cm`;
-          // Update tension / loose indicator overlay live!
-          const tl = PB.qs('#pb-tension-layer', stageWrap);
-          if (tl) {
-            const gy = active.garmentSlot === 'bottom' ? 276 : 178;
-            tl.innerHTML = fit.isTight
-              ? `<line x1="120" y1="${gy}" x2="240" y2="${gy}" stroke="#A63A44" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.8"/><text x="246" y="${gy + 4}" font-size="10" font-weight="700" fill="#A63A44">SNUG</text>`
-              : (fit.isOversized
-                ? `<line x1="92" y1="${gy}" x2="268" y2="${gy}" stroke="#58798C" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.8"/><text x="272" y="${gy + 4}" font-size="10" font-weight="700" fill="#58798C">LOOSE</text>`
-                : '');
-          }
+          hotspotsEl.innerHTML = '';
         }
-        angleLabel.textContent = `Original Outfit on ${gender === 'male' ? 'Boy' : 'Girl'} Model`;
-        stageNotice.innerHTML = `${PB.icon('info')} <span><strong>Real Original Cutout:</strong> This exact garment photo is fitted directly onto the ${gender === 'male' ? 'Boy' : 'Girl'} mannequin. Colour swatches tint <strong>garment fabric only</strong>; changing <strong>Size XS–XL</strong> or measurements animates size live.</span>`;
-      }
-
-      function clampScale(sx) {
-        return Math.max(0.84, Math.min(1.18, sx));
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Studio outfit preview (skin &amp; colours kept natural). Production AI garment try-on requires an approved API integration.`;
       }
     }
 
     function renderHanger() {
       const q = hangerQuery.trim().toLowerCase();
-      const filtered = outfits.filter(o => {
-        if (hangerFilter !== 'all' && o.gender !== hangerFilter) return false;
-        if (q && ![o.name, o.brand, o.garmentSlot, o.gender, (o.tags || []).join(' ')].join(' ').toLowerCase().includes(q)) return false;
-        return true;
-      });
-      if (!filtered.length) {
-        hangerRail.innerHTML = `<div class="text-xs muted" style="padding:1rem">No matching outfit pieces found on the hanger.</div>`;
-        return;
-      }
-      hangerRail.innerHTML = filtered.map(o => {
-        const isWorn = wornIds.includes(o.id);
-        const tag = o.gender === 'male' ? 'Boy' : (o.gender === 'female' ? 'Girl' : 'All');
-        const imgSrc = PB.Mannequin.hasRealCutout(o.id) ? PB.Mannequin.REAL_CUTOUTS[o.id].file : o.image;
-        return `
-          <button type="button" class="hanger-item ${isWorn ? 'is-worn' : ''}" data-hanger-id="${PB.esc(o.id)}" title="${PB.esc(o.name)} (${tag})">
-            <em class="hanger-gender-tag tag-${o.gender}">${tag}</em>
-            <img src="${PB.asset(imgSrc)}" alt="${PB.esc(o.name)}" loading="lazy" style="object-fit:contain;padding:2px">
-            <span>${PB.esc(o.name.split(' ')[0])}</span>
-          </button>`;
-      }).join('');
+      // Put photorealistic studio looks first, then all real transparent cutouts
+      const sorted = outfits.slice().sort((a, b) => {
+        const score = x => x.id === 'prod-fashion-01' ? 0 : (x.id === 'prod-fashion-09' ? 1 : (CUTOUT_FILES[x.id] ? 2 : 3));
+        return score(a) - score(b);
+      }).filter(o => !q || [o.name, o.brand, o.gender, o.garmentSlot].join(' ').toLowerCase().includes(q));
+
+      hangerRail.innerHTML = sorted.map(o => `
+        <button type="button" class="rush-hanger-item ${o.id === selectedId ? 'is-active' : ''}" data-hanger="${PB.esc(o.id)}" title="${PB.esc(o.name)}">
+          <img src="${PB.asset(thumbFor(o))}" alt="${PB.esc(o.name)}" loading="lazy">
+        </button>
+      `).join('');
     }
 
-    function renderWorn() {
-      if (!wornIds.length) {
-        wornList.innerHTML = `<div class="notice-banner">${PB.icon('hanger')}<span>Select any outfit from <strong>On a hanger</strong> below to dress the mannequin.</span></div>`;
-        addBagBtn.disabled = true;
-        addBagBtn.textContent = 'Add Outfit to Bag (0)';
-        return;
-      }
-      addBagBtn.disabled = false;
+    function renderWearing() {
       const wornProds = wornIds.map(id => outfits.find(o => o.id === id)).filter(Boolean);
       const total = wornProds.reduce((s, p) => s + p.price, 0);
-      addBagBtn.textContent = `Add Outfit to Bag (${wornProds.length}) · ${PB.formatPrice(total)}`;
+      addBagBtn.disabled = wornProds.length === 0;
+      addBagBtn.textContent = `Add to bag (${wornProds.length})` + (wornProds.length ? ` · ${PB.formatPrice(total)}` : '');
 
-      wornList.innerHTML = wornProds.map(p => {
-        const sel = ensureSelection(p);
-        const isActive = p.id === selectedId;
-        const fit = PB.Mannequin.computeFitMetrics(gender, params, sel.size, p.garmentSlot);
-        const gText = p.gender === 'male' ? 'Boy' : (p.gender === 'female' ? 'Girl' : 'Unisex');
+      if (!wornProds.length) {
+        wornThumbs.innerHTML = '';
+        wornDetail.innerHTML = `<p class="text-xs muted">Select an outfit from <strong>On a hanger</strong> to inspect details.</p>`;
+        return;
+      }
 
-        const swatches = (p.colors || []).map(c => `
-          <button type="button" class="swatch-dot ${sel.color === c.name ? 'is-active' : ''}"
-            style="background:${c.hex}"
-            data-fr-color="${PB.esc(c.name)}" data-fr-prod="${PB.esc(p.id)}"
-            title="${PB.esc(c.name)}" aria-label="Color ${PB.esc(c.name)}"></button>
-        `).join('');
+      wornThumbs.innerHTML = wornProds.map(p => `
+        <div class="rush-worn-thumb ${p.id === selectedId ? 'is-active' : ''}" data-pick-worn="${PB.esc(p.id)}">
+          <img src="${PB.asset(thumbFor(p))}" alt="${PB.esc(p.name)}">
+          ${p.id === selectedId ? `<button type="button" class="rush-thumb-x" data-rem-worn="${PB.esc(p.id)}" aria-label="Remove ${PB.esc(p.name)}">×</button>` : ''}
+        </div>
+      `).join('');
 
-        const sizes = (p.sizes || ['XS', 'S', 'M', 'L', 'XL']).map(sz => `
-          <button type="button" class="size-pill ${sel.size === sz ? 'is-active' : ''}"
-            style="min-width:38px;height:34px;font-size:0.74rem"
-            data-fr-size="${PB.esc(sz)}" data-fr-prod="${PB.esc(p.id)}">${PB.esc(sz)}</button>
-        `).join('');
+      const active = getActive();
+      const sel = ensureSelection(active);
+      const swatches = (active.colors || []).map(c => `
+        <button type="button" class="rush-swatch ${sel.color === c.name ? 'is-active' : ''}"
+          data-color="${PB.esc(c.name)}" title="${PB.esc(c.name)}" aria-label="${PB.esc(c.name)}">
+          <span style="background:${c.hex}"></span>
+        </button>
+      `).join('');
 
-        return `
-          <div class="worn-item-row ${isActive ? 'is-active' : ''}" data-select-worn="${PB.esc(p.id)}">
-            <div class="worn-thumb-wrap">
-              <img src="${PB.asset(p.image)}" alt="${PB.esc(p.name)}">
-              <button type="button" class="worn-remove" data-remove-worn="${PB.esc(p.id)}" aria-label="Remove ${PB.esc(p.name)}">×</button>
-            </div>
-            <div style="flex:1;min-width:0">
-              <div class="flex justify-between items-start gap-2">
-                <strong style="font-size:0.86rem;line-height:1.25">${PB.esc(p.name)}</strong>
-                <span class="badge badge-grey" style="flex-shrink:0">${gText}</span>
-              </div>
-              <div class="flex items-center justify-between" style="margin-top:0.2rem">
-                <span class="price-data text-sm">${PB.formatPrice(p.price)}</span>
-                <span class="text-xs muted">${PB.esc(p.sku)}</span>
-              </div>
-              ${isActive ? `
-                <div style="margin-top:0.65rem">
-                  <div class="text-xs muted" style="margin-bottom:0.35rem">Garment colour: <strong style="color:var(--color-black)">${PB.esc(sel.color)}</strong></div>
-                  <div class="swatch-row">${swatches}</div>
-                </div>
-                <div style="margin-top:0.7rem">
-                  <div class="flex justify-between items-center" style="margin-bottom:0.35rem">
-                    <span class="text-xs muted">Size: <strong style="color:var(--color-black)">${PB.esc(sel.size)}</strong></span>
-                    <span class="badge badge-${fit.tone}">${fit.label}</span>
-                  </div>
-                  <div class="size-pill-row">${sizes}</div>
-                  <!-- Live Fit Gauge Bar -->
-                  <div class="fit-gauge-wrap">
-                    <div class="fit-gauge-track">
-                      <span class="fit-gauge-marker tone-${fit.tone}" style="left:${fit.gaugePct}%"></span>
-                    </div>
-                    <div class="fit-gauge-labels"><span>Tight</span><span>Perfect</span><span>Oversized</span></div>
-                    <p class="text-xs muted" style="margin-top:0.25rem">${PB.esc(fit.tip)}</p>
-                  </div>
-                </div>
-                <div class="accordion" style="margin-top:0.75rem;gap:0.4rem">
-                  <div class="accordion-item">
-                    <button type="button" class="accordion-trigger" style="padding:0.55rem 0.75rem;font-size:0.78rem" aria-expanded="false">
-                      Materials, care and source ${PB.icon('chevronDown')}
-                    </button>
-                    <div class="accordion-panel"><div class="accordion-content" style="padding:0 0.75rem 0.7rem;font-size:0.76rem">${PB.esc(p.materialsNote || p.description)}</div></div>
-                  </div>
-                  <div class="accordion-item">
-                    <button type="button" class="accordion-trigger" style="padding:0.55rem 0.75rem;font-size:0.78rem" aria-expanded="false">
-                      In-store availability ${PB.icon('chevronDown')}
-                    </button>
-                    <div class="accordion-panel"><div class="accordion-content" style="padding:0 0.75rem 0.7rem;font-size:0.76rem">${PB.esc(p.storeAvailability || 'Available online.')}</div></div>
-                  </div>
-                  <div class="accordion-item">
-                    <button type="button" class="accordion-trigger" style="padding:0.55rem 0.75rem;font-size:0.78rem" aria-expanded="false">
-                      Deliveries and returns ${PB.icon('chevronDown')}
-                    </button>
-                    <div class="accordion-panel"><div class="accordion-content" style="padding:0 0.75rem 0.7rem;font-size:0.76rem">${PB.esc(p.deliveryNote || 'Free 30-day size exchanges.')}</div></div>
-                  </div>
-                </div>
-              ` : `<div class="text-xs muted" style="margin-top:0.35rem">${PB.esc(sel.color)} · Size ${PB.esc(sel.size)} (${fit.label}) · Click to edit</div>`}
-            </div>
-          </div>`;
-      }).join('');
+      const sizes = (active.sizes || ['XS', 'S', 'M', 'L', 'XL']).map(sz => `
+        <button type="button" class="rush-size ${sel.size === sz ? 'is-active' : ''}" data-size="${PB.esc(sz)}">${PB.esc(sz)}</button>
+      `).join('');
 
-      PB.bindAccordions(wornList);
+      wornDetail.innerHTML = `
+        <div class="rush-prod-head">
+          <strong>${PB.esc(active.name)}</strong>
+          <div class="rush-prod-meta">
+            <span class="price-data">${PB.formatPrice(active.price)}</span>
+            <span class="muted">Ref. ${PB.esc(active.sku)}</span>
+          </div>
+        </div>
+
+        <div class="rush-opt-block">
+          <div class="rush-opt-label">Color</div>
+          <div class="rush-swatch-row">${swatches}</div>
+          <div class="rush-color-name">${PB.esc(sel.color)}</div>
+        </div>
+
+        <div class="rush-opt-block">
+          <div class="rush-opt-label">Size</div>
+          <div class="rush-size-row">${sizes}</div>
+        </div>
+
+        <div class="rush-accordions">
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger rush-acc-btn" aria-expanded="false">Materials, care and source ${PB.icon('chevronDown')}</button>
+            <div class="accordion-panel"><div class="accordion-content rush-acc-body">${PB.esc(active.materialsNote || active.description)}</div></div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger rush-acc-btn" aria-expanded="false">In-store availability ${PB.icon('chevronDown')}</button>
+            <div class="accordion-panel"><div class="accordion-content rush-acc-body">${PB.esc(active.storeAvailability || 'Available online.')}</div></div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger rush-acc-btn" aria-expanded="false">Deliveries and returns ${PB.icon('chevronDown')}</button>
+            <div class="accordion-panel"><div class="accordion-content rush-acc-body">${PB.esc(active.deliveryNote || 'Free 30-day size exchanges.')}</div></div>
+          </div>
+        </div>
+      `;
+      PB.bindAccordions(wornDetail);
     }
 
     function renderParams() {
@@ -424,225 +322,153 @@
     }
 
     /* ---------- Events ---------- */
-    // Boy / Girl Mannequin Toggle
-    PB.qsa('[data-fr-gender]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const nextG = btn.dataset.frGender;
-        if (nextG === gender) return;
-        viewMode = 'mannequin';
-        triggerLoading(`Switching to ${nextG === 'male' ? 'Boy' : 'Girl'} mannequin...`);
-        switchGender(nextG, false);
-      });
-    });
-
-    // Hanger Gender Filter Chips
-    PB.qsa('[data-hanger-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        hangerFilter = btn.dataset.hangerFilter;
-        PB.qsa('[data-hanger-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
-        renderHanger();
-      });
-    });
-
-    // Live parameter listeners — typing / stepping Chest, Waist, Hips, Height resizes mannequin IMMEDIATELY!
-    ['fr-chest', 'fr-waist', 'fr-hips', 'fr-height'].forEach(id => {
-      const inp = PB.qs('#' + id);
-      if (!inp) return;
-      inp.addEventListener('input', () => {
-        const key = id.replace('fr-', '');
-        const val = Number(inp.value);
-        if (!val || isNaN(val)) return;
-        const bounds = { chest: [65, 138], waist: [52, 128], hips: [70, 148], height: [140, 212] }[key];
-        params[key] = Math.max(bounds[0], Math.min(bounds[1], val));
-        persist();
-        renderWorn();
-        renderStage();
-      });
-    });
-
-    // Parameters Form — also auto-recommends & applies matching size when Confirmed!
     PB.qs('#fr-params-form').addEventListener('submit', e => {
       e.preventDefault();
       params = {
-        chest: Math.max(65, Math.min(138, Number(PB.qs('#fr-chest').value) || PB.Mannequin.DEFAULT_PARAMS[gender].chest)),
-        waist: Math.max(52, Math.min(128, Number(PB.qs('#fr-waist').value) || PB.Mannequin.DEFAULT_PARAMS[gender].waist)),
-        hips: Math.max(70, Math.min(148, Number(PB.qs('#fr-hips').value) || PB.Mannequin.DEFAULT_PARAMS[gender].hips)),
-        height: Math.max(140, Math.min(212, Number(PB.qs('#fr-height').value) || PB.Mannequin.DEFAULT_PARAMS[gender].height))
+        chest: Math.max(65, Math.min(138, Number(PB.qs('#fr-chest').value) || 88)),
+        waist: Math.max(52, Math.min(128, Number(PB.qs('#fr-waist').value) || 68)),
+        hips: Math.max(70, Math.min(148, Number(PB.qs('#fr-hips').value) || 94)),
+        height: Math.max(140, Math.min(212, Number(PB.qs('#fr-height').value) || 168))
       };
-      const active = getActiveProduct();
-      const rec = PB.Mannequin.recommendSize(gender, params, active && active.sizes);
+      const active = getActive();
+      const rec = recommendSize(params, active);
       wornIds.forEach(id => {
-        const pr = outfits.find(o => o.id === id);
-        if (pr) selections[id] = Object.assign({}, ensureSelection(pr), { size: PB.Mannequin.recommendSize(gender, params, pr.sizes) });
+        const p = outfits.find(o => o.id === id);
+        if (p) selections[id] = Object.assign({}, ensureSelection(p), { size: recommendSize(params, p) });
       });
-      fitBadge.innerHTML = `${PB.icon('check')} Mannequin adjusted · Recommended size: <strong>${rec}</strong>`;
-      fitBadge.style.display = 'flex';
+      fitNote.textContent = `Recommended size: ${rec} (applied to worn items)`;
       persist();
-      renderWorn();
+      renderWearing();
       renderStage();
-      PB.toast(`Fit updated for ${gender === 'male' ? 'Boy' : 'Girl'} model — recommended ${rec}.`);
+      PB.toast(`Fit confirmed — recommended size ${rec}.`);
     });
 
-    // Selecting a Dress / Garment from "On a hanger"
     hangerRail.addEventListener('click', e => {
-      const btn = e.target.closest('[data-hanger-id]');
+      const btn = e.target.closest('[data-hanger]');
       if (!btn) return;
-      const prod = outfits.find(o => o.id === btn.dataset.hangerId);
-      if (!prod) return;
-      // AUTO-SWITCH BOMMAI: Boy dress -> Boy bomma, Girl dress -> Girl bomma!
-      if (prod.gender === 'male' && gender !== 'male') {
-        gender = 'male';
-        params = Object.assign({}, PB.Mannequin.DEFAULT_PARAMS.male);
-        renderParams();
-      } else if (prod.gender === 'female' && gender !== 'female') {
-        gender = 'female';
-        params = Object.assign({}, PB.Mannequin.DEFAULT_PARAMS.female);
-        renderParams();
+      const id = btn.dataset.hanger;
+      if (!wornIds.includes(id)) {
+        wornIds.unshift(id);
+        if (wornIds.length > 3) wornIds.pop();
       }
-      wornIds = placeInSlots(wornIds, prod);
-      selectedId = prod.id;
-      viewMode = 'mannequin';
+      selectedId = id;
+      viewIdx = 0;
       persist();
-      triggerLoading(`Dressing ${gender === 'male' ? 'Boy' : 'Girl'} model in ${prod.name.split(' ')[0]}...`);
+      flashLoading('Switching outfit...');
       renderHanger();
-      renderWorn();
+      renderWearing();
       renderStage();
     });
 
-    PB.qs('#fr-hanger-search').addEventListener('input', e => {
-      hangerQuery = e.target.value;
-      renderHanger();
+    PB.qs('#fr-hanger-prev').addEventListener('click', () => { hangerRail.scrollBy({ left: -240, behavior: 'smooth' }); });
+    PB.qs('#fr-hanger-next').addEventListener('click', () => { hangerRail.scrollBy({ left: 240, behavior: 'smooth' }); });
+    PB.qs('#fr-search-toggle').addEventListener('click', () => {
+      searchInput.classList.toggle('is-open');
+      if (searchInput.classList.contains('is-open')) searchInput.focus();
     });
+    searchInput.addEventListener('input', e => { hangerQuery = e.target.value; renderHanger(); });
 
-    // Worn list interactions (Color swatch -> garment only! Size -> visible resize!)
-    wornList.addEventListener('click', e => {
-      const rem = e.target.closest('[data-remove-worn]');
+    wornThumbs.addEventListener('click', e => {
+      const rem = e.target.closest('[data-rem-worn]');
       if (rem) {
         e.stopPropagation();
-        const id = rem.dataset.removeWorn;
+        const id = rem.dataset.remWorn;
         wornIds = wornIds.filter(x => x !== id);
         if (selectedId === id) selectedId = wornIds[0] || null;
         persist();
-        renderWorn();
         renderHanger();
+        renderWearing();
         renderStage();
         return;
       }
-      const colorBtn = e.target.closest('[data-fr-color]');
-      if (colorBtn) {
-        e.stopPropagation();
-        const pid = colorBtn.dataset.frProd;
-        const p = outfits.find(o => o.id === pid);
-        if (p) {
-          selections[pid] = Object.assign({}, ensureSelection(p), { color: colorBtn.dataset.frColor });
-          persist();
-          renderWorn();
-          renderStage(); // Instant isolated garment color change — ZERO body tinting!
-        }
-        return;
-      }
-      const sizeBtn = e.target.closest('[data-fr-size]');
-      if (sizeBtn) {
-        e.stopPropagation();
-        const pid = sizeBtn.dataset.frProd;
-        const p = outfits.find(o => o.id === pid);
-        if (p) {
-          selections[pid] = Object.assign({}, ensureSelection(p), { size: sizeBtn.dataset.frSize });
-          persist();
-          renderWorn();
-          renderStage(); // Instant visible garment resizing on mannequin!
-        }
-        return;
-      }
-      const row = e.target.closest('[data-select-worn]');
-      if (row && !e.target.closest('.accordion')) {
-        selectedId = row.dataset.selectWorn;
+      const pick = e.target.closest('[data-pick-worn]');
+      if (pick) {
+        selectedId = pick.dataset.pickWorn;
+        viewIdx = 0;
         persist();
-        renderWorn();
+        renderHanger();
+        renderWearing();
         renderStage();
       }
     });
 
-    PB.qs('#fr-zoom-in').addEventListener('click', () => {
-      zoomLevel = Math.min(1.42, +(zoomLevel + 0.14).toFixed(2));
-      renderStage();
-    });
-    PB.qs('#fr-zoom-out').addEventListener('click', () => {
-      zoomLevel = Math.max(0.86, +(zoomLevel - 0.14).toFixed(2));
-      renderStage();
-    });
-    PB.qs('#fr-angle-prev').addEventListener('click', () => {
-      viewMode = viewMode === 'mannequin' ? 'photo' : 'mannequin';
-      renderStage();
-    });
-    PB.qs('#fr-angle-next').addEventListener('click', () => {
-      viewMode = viewMode === 'mannequin' ? 'photo' : 'mannequin';
-      renderStage();
-    });
-    if (guidesBtn) {
-      guidesBtn.addEventListener('click', () => {
-        showGuides = !showGuides;
-        guidesBtn.classList.toggle('is-active', showGuides);
+    wornDetail.addEventListener('click', e => {
+      const col = e.target.closest('[data-color]');
+      if (col) {
+        const a = getActive();
+        selections[a.id] = Object.assign({}, ensureSelection(a), { color: col.dataset.color });
+        persist();
+        renderWearing();
         renderStage();
-      });
-    }
+        return;
+      }
+      const sz = e.target.closest('[data-size]');
+      if (sz) {
+        const a = getActive();
+        selections[a.id] = Object.assign({}, ensureSelection(a), { size: sz.dataset.size });
+        persist();
+        renderWearing();
+        renderStage();
+      }
+    });
 
-    // Optional consent-gated local photo preview
+    hotspotsEl.addEventListener('click', e => {
+      const hs = e.target.closest('[data-hs]');
+      if (!hs) return;
+      const tid = hs.dataset.hs;
+      if (outfits.some(o => o.id === tid)) {
+        if (!wornIds.includes(tid)) wornIds = [tid].concat(wornIds).slice(0, 3);
+        selectedId = tid;
+        viewIdx = 0;
+        persist();
+        renderHanger();
+        renderWearing();
+        renderStage();
+      }
+    });
+
+    PB.qs('#fr-zoom-in').addEventListener('click', () => { zoomLevel = Math.min(1.4, +(zoomLevel + 0.12).toFixed(2)); renderStage(); });
+    PB.qs('#fr-zoom-out').addEventListener('click', () => { zoomLevel = Math.max(0.88, +(zoomLevel - 0.12).toFixed(2)); renderStage(); });
+    PB.qs('#fr-angle-prev').addEventListener('click', () => { viewIdx = (viewIdx + 2) % 3; renderStage(); });
+    PB.qs('#fr-angle-next').addEventListener('click', () => { viewIdx = (viewIdx + 1) % 3; renderStage(); });
+
     const consentBox = PB.qs('#fr-privacy-consent');
     const photoInput = PB.qs('#fr-photo-input');
-    const resetPhotoBtn = PB.qs('#fr-reset-photo');
+    const uploadLbl = PB.qs('#fr-upload-lbl');
+    const resetBtn = PB.qs('#fr-reset-photo');
     consentBox.addEventListener('change', () => {
       consentChecked = consentBox.checked;
       photoInput.disabled = !consentChecked;
-      if (!consentChecked) {
-        userPhotoUrl = null;
-        resetPhotoBtn.style.display = 'none';
-      }
+      uploadLbl.style.opacity = consentChecked ? '1' : '0.45';
+      uploadLbl.style.pointerEvents = consentChecked ? 'auto' : 'none';
+      if (!consentChecked) { userPhotoUrl = null; resetBtn.style.display = 'none'; }
       renderStage();
     });
     photoInput.addEventListener('change', e => {
       const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        PB.toast('Please select an image file (JPG/PNG/WebP).', 'error');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        userPhotoUrl = reader.result;
-        resetPhotoBtn.style.display = 'inline-flex';
-        renderStage();
-      };
-      reader.readAsDataURL(file);
+      if (!file || !file.type.startsWith('image/')) return;
+      const r = new FileReader();
+      r.onload = () => { userPhotoUrl = r.result; resetBtn.style.display = 'inline-block'; renderStage(); };
+      r.readAsDataURL(file);
     });
-    resetPhotoBtn.addEventListener('click', () => {
-      userPhotoUrl = null;
-      photoInput.value = '';
-      resetPhotoBtn.style.display = 'none';
-      renderStage();
-    });
+    resetBtn.addEventListener('click', () => { userPhotoUrl = null; photoInput.value = ''; resetBtn.style.display = 'none'; renderStage(); });
 
     addBagBtn.addEventListener('click', () => {
-      let addedCount = 0;
+      let count = 0;
       wornIds.forEach(id => {
         const p = outfits.find(o => o.id === id);
         if (p && p.inStock) {
-          const sel = ensureSelection(p);
-          if (PB.store.addToCart(p.id, { size: sel.size, color: sel.color, silent: true })) addedCount++;
+          const s = ensureSelection(p);
+          if (PB.store.addToCart(p.id, { size: s.size, color: s.color, silent: true })) count++;
         }
       });
-      if (addedCount > 0) {
-        PB.toast(`Added ${addedCount} outfit piece${addedCount > 1 ? 's' : ''} to your bag.`);
-        PB.openMiniCart();
-      } else {
-        PB.toast('Selected items are currently out of stock.', 'error');
-      }
+      if (count) { PB.toast(`Added ${count} item${count > 1 ? 's' : ''} to your bag.`); PB.openMiniCart(); }
+      else PB.toast('Selected items are currently out of stock.', 'error');
     });
 
-    // Initial Paint
     renderParams();
     renderHanger();
-    renderWorn();
+    renderWearing();
     renderStage();
   });
 })();

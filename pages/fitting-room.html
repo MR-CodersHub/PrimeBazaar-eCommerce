@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Fitting Room (Outfits Only) — PrimeBazaar</title>
-  <meta name="description" content="Interactive AI Fitting Room UI prototype with Boy and Girl mannequins, garment-only colour changes and live size draping — strictly for fashion outfits.">
+  <title>AI Fitting room — PrimeBazaar</title>
+  <meta name="description" content="PrimeBazaar AI Fitting room UI prototype exclusively for fashion and clothing outfits.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
@@ -13,169 +13,140 @@
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/pages.css">
 </head>
-<body data-page="fitting-room" data-nav="categories">
+<body data-page="fitting-room" data-nav="categories" class="rush-body">
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="site-header"></header>
 
-  <main id="main-content" class="fitting-page-bg">
-    <div class="container">
-      <div class="fitting-shell">
-        <!-- Top Bar -->
-        <div class="fitting-topbar">
-          <div>
-            <a id="fr-back-link" href="category-fashion.html" class="text-sm muted" style="display:inline-flex;align-items:center;gap:0.3rem;font-weight:600">← Back to Product</a>
-            <h1 style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;margin-top:0.15rem">AI Fitting room <span class="badge badge-blue" style="vertical-align:middle;margin-left:0.35rem">Outfits Only · Prototype</span></h1>
+  <!-- Atmospheric Blurred Backdrop matching Reference 4 presentation -->
+  <div class="rush-backdrop" aria-hidden="true"></div>
+
+  <main id="main-content" class="rush-viewport">
+    <section class="rush-window" aria-label="AI Fitting room">
+      <!-- Single Clean Top Bar: Left (Title + Back) | Center (Brand) | Right (Bag + Account) -->
+      <header class="rush-topbar">
+        <div class="rush-top-left">
+          <h1>AI Fitting room</h1>
+          <a id="fr-back-link" href="category-fashion.html" class="rush-back">‹ Back</a>
+        </div>
+
+        <a href="../index.html" class="rush-brand" aria-label="PrimeBazaar Home">PRIMEBAZAAR</a>
+
+        <div class="rush-top-right">
+          <button type="button" class="rush-bag-btn" data-open-cart aria-label="Open shopping bag">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>Bag (<span data-cart-count>0</span>)</span>
+          </button>
+          <a href="account.html" class="rush-icon-link" aria-label="Customer account">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="rush-grid">
+        <!-- LEFT / CENTER: Photorealistic Model Stage + Overlaid Frosted Hanger Card -->
+        <div class="rush-stage">
+          <div class="fitting-loading-overlay" id="fr-loading">
+            <div class="spinner"></div>
+            <span class="text-xs" id="fr-loading-text" style="font-weight:600">Updating preview...</span>
           </div>
-          <div class="brand-logo" style="font-size:1.1rem">
-            <span>PrimeBazaar<span class="brand-dot">.</span></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="bag-pill" data-open-cart>
-              <span>Bag</span>
-              <span class="bag-pill-count" data-cart-count>0</span>
+
+          <!-- Tiny Floating Zoom Buttons on Left -->
+          <div class="rush-zoom-col">
+            <button type="button" class="rush-round-btn" id="fr-zoom-in" aria-label="Zoom in" title="Zoom in">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <button type="button" class="rush-round-btn" id="fr-zoom-out" aria-label="Zoom out" title="Zoom out">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
             </button>
           </div>
-        </div>
 
-        <div class="fitting-workspace">
-          <!-- Left / Center Mannequin Stage + Bottom Hanger Rail -->
-          <div class="fitting-stage-col">
-            <div class="fitting-stage">
-              <div class="fitting-loading-overlay" id="fr-loading">
-                <div class="spinner"></div>
-                <span class="text-sm" id="fr-loading-text" style="font-weight:600">Updating outfit...</span>
-              </div>
+          <!-- Graceful Curved 360° Rotate Arcs (matching RUSH!) -->
+          <button type="button" class="rush-arc rush-arc-left" id="fr-angle-prev" aria-label="Previous look view">
+            <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M104 38 C 46 32, 16 18, 12 8"/><polyline points="6,15 12,7 19,13"/></svg>
+          </button>
+          <button type="button" class="rush-arc rush-arc-right" id="fr-angle-next" aria-label="Next look view">
+            <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M6 38 C 64 32, 94 18, 98 8"/><polyline points="91,13 98,7 104,15"/></svg>
+          </button>
 
-              <!-- Boy / Girl Mannequin Selector (Top-Left) -->
-              <div class="fr-gender-switch" role="group" aria-label="Choose mannequin model">
-                <button type="button" class="fr-gender-btn is-active" data-fr-gender="female">Girl Model</button>
-                <button type="button" class="fr-gender-btn" data-fr-gender="male">Boy Model</button>
-              </div>
-
-              <!-- Zoom & Measure Guide Controls -->
-              <div class="fitting-stage-controls">
-                <button type="button" class="icon-btn" id="fr-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-                <button type="button" class="icon-btn" id="fr-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-                <button type="button" class="icon-btn is-active" id="fr-toggle-guides" aria-label="Toggle measurement guide lines" title="Measurement lines">cm</button>
-              </div>
-
-              <!-- Active Garment Catalog Photo Loupe + Isolated Garment Color Dot -->
-              <div class="fitting-loupe" title="Original product photo & selected garment colour">
-                <img id="fr-loupe-img" src="../assets/images/model-fitting-alt.jpg" alt="Original product photo">
-                <span class="fr-loupe-swatch" id="fr-loupe-swatch" aria-hidden="true"></span>
-                <div class="fitting-loupe-label" id="fr-loupe-label">Fabric</div>
-              </div>
-
-              <!-- Live Articulated Boy / Girl Mannequin Host (NEVER tinted as a whole!) -->
-              <div class="fr-mannequin-host" id="fr-mannequin-host"></div>
-
-              <!-- Unmodified Catalog Photo / Local Photo Preview (Hidden in Mannequin mode) -->
-              <div class="fitting-model-wrap" style="pointer-events:none">
-                <img id="fr-model-img" class="fitting-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Product photo preview" style="display:none">
-              </div>
-
-              <!-- Floating Fit Readout Pill -->
-              <div class="fr-stage-fit-pill tone-success" id="fr-stage-fit-pill"></div>
-
-              <!-- View Mode Toggle Bar (Mannequin Fit <-> Original Catalog Photo) -->
-              <div class="fitting-angle-bar">
-                <button type="button" id="fr-angle-prev" aria-label="Switch view">↺</button>
-                <span id="fr-angle-label">Mannequin Fit</span>
-                <button type="button" id="fr-angle-next" aria-label="Switch view">↻</button>
-              </div>
-            </div>
-
-            <!-- Transparency Notice -->
-            <div class="notice-banner" id="fr-stage-notice"></div>
-
-            <!-- Optional Consent-Gated Local Photo Preview -->
-            <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding:0.9rem 1.1rem">
-              <label class="check-row" style="font-size:0.78rem;flex:1;min-width:220px">
-                <input type="checkbox" id="fr-privacy-consent">
-                <span><strong>Optional local preview:</strong> I consent to displaying my photo strictly inside this browser (never uploaded; no server AI processing).</span>
-              </label>
-              <div class="flex items-center gap-2">
-                <label class="btn btn-outline btn-sm" style="cursor:pointer">
-                  Upload Photo
-                  <input type="file" id="fr-photo-input" accept="image/*" hidden disabled>
-                </label>
-                <button type="button" class="btn btn-ghost btn-sm" id="fr-reset-photo" style="display:none">Reset Mannequin</button>
-              </div>
-            </div>
-
-            <!-- Bottom "On a hanger" Rail (With All / Girl / Boy / Unisex Filter!) -->
-            <div class="hanger-panel">
-              <div class="hanger-head">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <strong style="font-family:var(--font-display);font-size:0.98rem">On a hanger</strong>
-                  <div class="filter-chips">
-                    <button type="button" class="chip is-active" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="all">All (30)</button>
-                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="female">Girl</button>
-                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="male">Boy</button>
-                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="unisex">Unisex</button>
-                  </div>
-                </div>
-                <div class="shop-search-inline" style="height:36px;min-width:190px">
-                  <input type="search" id="fr-hanger-search" placeholder="Filter outfits..." aria-label="Filter outfits on hanger">
-                </div>
-              </div>
-              <div class="hanger-rail" id="fr-hanger-rail"></div>
-            </div>
+          <!-- Center Photorealistic Studio Model OR Real Original Garment Cutout -->
+          <div class="rush-model-area" id="fr-model-area">
+            <img id="fr-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Outfit fitting preview" class="rush-model-img">
+            <div id="fr-hotspots" class="rush-hotspots"></div>
           </div>
 
-          <!-- Right Sidebar: "Your parameters" + "You are wearing" -->
-          <div class="fitting-side-col">
-            <div class="fitting-card">
-              <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700">Your parameters</h2>
-              <p class="text-xs muted" style="margin-top:0.2rem">Adjust body measurements to reshape the mannequin &amp; compute live ease.</p>
-              <form id="fr-params-form">
-                <div class="param-grid">
-                  <div class="param-field"><label for="fr-chest">Chest (cm)</label><input id="fr-chest" type="number" min="65" max="138" value="88"></div>
-                  <div class="param-field"><label for="fr-waist">Waist (cm)</label><input id="fr-waist" type="number" min="52" max="128" value="68"></div>
-                  <div class="param-field"><label for="fr-hips">Hips (cm)</label><input id="fr-hips" type="number" min="70" max="148" value="94"></div>
-                  <div class="param-field"><label for="fr-height">Height (cm)</label><input id="fr-height" type="number" min="140" max="212" value="168"></div>
-                </div>
-                <button type="submit" class="btn btn-blue btn-block">Confirm &amp; Update Fit</button>
-                <div class="notice-banner success" id="fr-fit-result" style="display:none;margin-top:0.65rem"></div>
-              </form>
-            </div>
+          <!-- Floating Circular Macro Fabric Loupe (matching RUSH!) -->
+          <div class="rush-loupe" title="Fabric detail close-up">
+            <img id="fr-loupe-img" src="../assets/images/extra-knit.jpg" alt="Fabric close-up swatch">
+          </div>
 
-            <div class="fitting-card">
-              <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin-bottom:0.8rem">You are wearing</h2>
-              <div id="fr-worn-list" style="display:flex;flex-direction:column;gap:0.75rem"></div>
-              <button type="button" class="btn btn-primary btn-lg btn-block" id="fr-add-bag" style="margin-top:1rem">Add Outfit to Bag</button>
+          <!-- Bottom Frosted Glass "On a hanger" Bar -->
+          <div class="rush-hanger-card">
+            <div class="rush-hanger-head">
+              <strong>On a hanger</strong>
+              <div class="rush-hanger-tools">
+                <input type="search" id="fr-hanger-search" class="rush-hanger-search" placeholder="Search outfits..." aria-label="Search outfits on hanger">
+                <button type="button" class="rush-search-toggle" id="fr-search-toggle" aria-label="Toggle outfit search">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="rush-hanger-row">
+              <button type="button" class="rush-arrow-btn" id="fr-hanger-prev" aria-label="Scroll left">‹</button>
+              <div class="rush-hanger-rail" id="fr-hanger-rail"></div>
+              <button type="button" class="rush-arrow-btn" id="fr-hanger-next" aria-label="Scroll right">›</button>
             </div>
           </div>
         </div>
+
+        <!-- RIGHT COLUMN: Two Ultra-Clean White Cards (Your parameters + You are wearing) -->
+        <aside class="rush-sidebar">
+          <div class="rush-card">
+            <h2 class="rush-card-title">Your parameters</h2>
+            <form id="fr-params-form">
+              <div class="rush-param-grid">
+                <label class="rush-param-pill"><span>Chest (cm)</span><input id="fr-chest" type="number" min="65" max="138" value="88"></label>
+                <label class="rush-param-pill"><span>Waist (cm)</span><input id="fr-waist" type="number" min="52" max="128" value="68"></label>
+                <label class="rush-param-pill"><span>Hips (cm)</span><input id="fr-hips" type="number" min="70" max="148" value="94"></label>
+                <label class="rush-param-pill"><span>Height (cm)</span><input id="fr-height" type="number" min="140" max="212" value="168"></label>
+              </div>
+              <button type="submit" class="rush-cta-btn">Confirm</button>
+              <p class="rush-fit-note" id="fr-fit-note" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="rush-card rush-wearing-card">
+            <h2 class="rush-card-title">You are wearing</h2>
+            <div class="rush-wearing-layout">
+              <div class="rush-worn-thumbs" id="fr-worn-thumbs"></div>
+              <div class="rush-worn-detail" id="fr-worn-detail"></div>
+            </div>
+            <button type="button" class="rush-cta-btn rush-cta-bag" id="fr-add-bag">Add to bag</button>
+          </div>
+        </aside>
       </div>
 
-      <!-- Info Strip -->
-      <section class="section-sm">
-        <div class="values-grid">
-          <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Boy &amp; Girl Mannequins</h3>
-            <p class="text-sm muted mt-2">Automatically switches between Boy and Girl studio models based on the outfit you pick — or toggle manually anytime for unisex items.</p>
-          </div>
-          <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Garment-Only Colours</h3>
-            <p class="text-sm muted mt-2">Selecting a colour swatch updates only the dress or top fabric — skin tone, hair, shoes and studio background stay completely natural.</p>
-          </div>
-          <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Live Size Draping</h3>
-            <p class="text-sm muted mt-2">Switch between XS, S, M, L and XL to see the outfit visibly tighten, fit or loosen on the mannequin with exact cm ease.</p>
-          </div>
+      <!-- Subtle Bottom Prototype Disclosure & Optional Local Photo Preview -->
+      <div class="rush-footnote">
+        <span id="fr-stage-notice"><strong>UI Prototype:</strong> Outfits only. Real AI try-on warping requires a live try-on API integration.</span>
+        <div class="rush-footnote-actions">
+          <label class="rush-consent-lbl">
+            <input type="checkbox" id="fr-privacy-consent">
+            <span>Preview my photo locally</span>
+          </label>
+          <label class="rush-upload-link" id="fr-upload-lbl" style="opacity:0.45;pointer-events:none">
+            Upload
+            <input type="file" id="fr-photo-input" accept="image/*" hidden disabled>
+          </label>
+          <button type="button" id="fr-reset-photo" class="rush-upload-link" style="display:none">Reset</button>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
-
-  <footer id="site-footer"></footer>
 
   <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
   <script src="../assets/js/components.js" defer></script>
-  <script src="../assets/js/mannequin.js" defer></script>
   <script src="../assets/js/fitting-room.js" defer></script>
 </body>
 </html>
