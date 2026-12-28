@@ -128,9 +128,13 @@
             ${PB.icon('heart')}
             <span class="badge-count is-empty" data-wish-count>0</span>
           </a>
-          <a href="${u('account.html')}" class="icon-btn icon-btn-hide-xs" aria-label="Customer Account">
-            ${PB.icon('user')}
-          </a>
+          <div class="account-menu-wrap" id="account-menu-wrap">
+            <button type="button" class="icon-btn" id="account-menu-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              ${PB.icon('user')}
+              <span class="account-status-dot" id="account-status-dot" style="display:none" aria-hidden="true"></span>
+            </button>
+            <div class="account-dropdown" id="account-dropdown" role="menu" aria-label="Account options"></div>
+          </div>
           <button type="button" class="bag-pill" data-open-cart aria-label="Shopping Bag">
             ${PB.icon('bag')}
             <span class="bag-pill-label">Bag</span>
@@ -142,6 +146,7 @@
 
     PB.ensureOverlays();
     PB.syncHeaderCounts();
+    PB.bindAccountMenu();
 
     window.addEventListener('scroll', () => {
       host.classList.toggle('is-scrolled', window.scrollY > 12);
@@ -192,6 +197,9 @@
               <a href="${u('reviews.html')}">Customer Reviews</a>
               <a href="${u('wishlist.html')}">Wishlist</a>
               <a href="${u('account.html')}">My Account</a>
+              <a href="${u('login.html')}">Login</a>
+              <a href="${u('signup.html')}">Create Account</a>
+              <a href="${u('forgot-password.html')}">Forgot Password</a>
             </div>
           </div>
 
@@ -286,10 +294,12 @@
             <div class="mobile-nav-divider">Categories</div>
             ${PB.DATA.categories.map(c => `<a class="mobile-nav-link" href="${u(c.page)}">${PB.esc(c.name)} ${PB.icon('chevronRight')}</a>`).join('')}
             <div class="mobile-nav-divider">Your Account</div>
-            <a class="mobile-nav-link" href="${u('account.html')}">My Account ${PB.icon('user')}</a>
+            <a class="mobile-nav-link" href="${u('login.html')}">Login ${PB.icon('arrowRight')}</a>
+            <a class="mobile-nav-link" href="${u('signup.html')}">Create Account ${PB.icon('user')}</a>
+            <a class="mobile-nav-link" href="${u('account.html')}">My Account ${PB.icon('dashboard')}</a>
             <a class="mobile-nav-link" href="${u('wishlist.html')}">Wishlist ${PB.icon('heart')}</a>
             <a class="mobile-nav-link" href="${u('cart.html')}">Shopping Cart ${PB.icon('bag')}</a>
-            <a class="mobile-nav-link" href="${u('admin.html')}">Admin Console ${PB.icon('dashboard')}</a>
+            <a class="mobile-nav-link" href="${u('admin.html')}">Admin Console ${PB.icon('settings')}</a>
           </nav>
         </div>
       </aside>
@@ -508,6 +518,80 @@
       el.classList.toggle('is-empty', wishCount === 0);
     });
     PB.renderMiniCart();
+    PB.renderAccountDropdown();
+  };
+
+  /* ---------- Account Menu Dropdown (Login / Sign Up for Guests, Dashboard / Logout when signed in) ---------- */
+  PB.renderAccountDropdown = function () {
+    const drop = PB.qs('#account-dropdown');
+    const dot = PB.qs('#account-status-dot');
+    if (!drop) return;
+    const u = PB.pageUrl;
+    const user = PB.store.getState().user;
+    if (dot) dot.style.display = user.isLoggedIn ? 'block' : 'none';
+
+    if (user.isLoggedIn) {
+      drop.innerHTML = `
+        <div class="account-dropdown-head">
+          <strong>${PB.esc(user.name)}</strong>
+          <span>${PB.esc(user.email)}</span>
+        </div>
+        <a class="account-dropdown-item" href="${u('account.html')}" role="menuitem">${PB.icon('dashboard')} My Account Dashboard</a>
+        <a class="account-dropdown-item" href="${u('account.html')}#orders" role="menuitem">${PB.icon('truck')} Orders &amp; Tracking</a>
+        <a class="account-dropdown-item" href="${u('wishlist.html')}" role="menuitem">${PB.icon('heart')} Wishlist</a>
+        <hr class="divider" style="margin-block:0.35rem">
+        <button type="button" class="account-dropdown-item is-danger" data-header-logout role="menuitem">${PB.icon('logout')} Sign Out</button>
+      `;
+    } else {
+      drop.innerHTML = `
+        <div class="account-dropdown-head">
+          <strong>Welcome to PrimeBazaar</strong>
+          <span>Sign in or create an account (Demo UI)</span>
+        </div>
+        <div class="account-dropdown-actions">
+          <a href="${u('login.html')}" class="btn btn-primary btn-sm btn-block" role="menuitem">Login</a>
+          <a href="${u('signup.html')}" class="btn btn-blue btn-sm btn-block" role="menuitem">Sign Up / Create Account</a>
+        </div>
+        <a class="account-dropdown-item" href="${u('forgot-password.html')}" role="menuitem" style="margin-top:0.2rem;font-size:var(--fs-xs)">${PB.icon('key')} Forgot Password?</a>
+        <a class="account-dropdown-item" href="${u('account.html')}#orders" role="menuitem" style="font-size:var(--fs-xs)">${PB.icon('package')} Orders &amp; Tracking</a>
+      `;
+    }
+  };
+
+  PB.bindAccountMenu = function () {
+    const wrap = PB.qs('#account-menu-wrap');
+    const btn = PB.qs('#account-menu-btn');
+    if (!wrap || !btn) return;
+    PB.renderAccountDropdown();
+
+    function setOpen(open) {
+      wrap.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      setOpen(!wrap.classList.contains('is-open'));
+    });
+
+    wrap.addEventListener('click', e => {
+      if (e.target.closest('[data-header-logout]')) {
+        PB.store.logoutDemo();
+        setOpen(false);
+        PB.toast('Signed out of demo account.');
+        if (document.body.dataset.page === 'account') {
+          window.location.reload();
+        }
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!wrap.contains(e.target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') setOpen(false);
+    });
   };
 
   /* ---------- Reusable Product Card (Image 2 Layout + Outfit-Only AI Link!) ---------- */

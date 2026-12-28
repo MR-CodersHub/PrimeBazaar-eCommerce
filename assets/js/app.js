@@ -20,6 +20,9 @@
       checkout: initCheckout,
       'order-confirmation': initOrderConfirmation,
       account: initAccount,
+      login: initLogin,
+      signup: initSignup,
+      'forgot-password': initForgotPassword,
       wishlist: initWishlist,
       offers: initOffers,
       blog: initBlog,
@@ -918,24 +921,18 @@
       const st = PB.store.getState();
       PB.qsa('[data-acc-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.accTab === tab));
 
-      if (!st.user.isLoggedIn && tab !== 'orders') {
+      if (!st.user.isLoggedIn) {
         content.innerHTML = `
-          <div class="card" style="max-width:520px">
-            <span class="badge badge-blue mb-2">Demo Authentication UI</span>
-            <h2 class="display-md mt-2">Sign in to PrimeBazaar</h2>
-            <p class="text-sm muted mt-2">Use any email below to explore profile editing, saved addresses, order tracking and returns (stored in your browser only).</p>
-            <form id="acc-login-form" class="flex-col gap-3 mt-4" style="display:flex;flex-direction:column;gap:0.9rem">
-              <div class="field"><label>Full Name</label><input id="acc-in-name" class="input" value="${PB.esc(st.user.name)}"></div>
-              <div class="field"><label>Email Address</label><input id="acc-in-email" type="email" class="input" value="${PB.esc(st.user.email)}"></div>
-              <button type="submit" class="btn btn-primary">Sign In (Demo Mode)</button>
-            </form>
+          <div class="card" style="max-width:540px">
+            <span class="badge badge-blue mb-2">Protected Customer View · Demo Mode</span>
+            <h2 class="display-md mt-2">Sign in to view your dashboard</h2>
+            <p class="text-sm muted mt-2">Please log in or create an account to manage your personal profile, saved addresses, order history, returns and support requests.</p>
+            <div class="flex flex-wrap gap-3 mt-6" style="margin-top:1.4rem">
+              <a href="login.html?next=account.html" class="btn btn-primary">Login ${PB.icon('arrowRight')}</a>
+              <a href="signup.html" class="btn btn-blue">Create Account</a>
+            </div>
+            <p class="text-xs muted mt-4">Trouble signing in? <a href="forgot-password.html" class="auth-link">Reset your password</a></p>
           </div>`;
-        PB.qs('#acc-login-form').addEventListener('submit', e => {
-          e.preventDefault();
-          PB.store.loginDemo(PB.qs('#acc-in-email').value.trim(), PB.qs('#acc-in-name').value.trim());
-          PB.toast('Signed in to demo customer account.');
-          render();
-        });
         return;
       }
 
@@ -1401,5 +1398,197 @@
     }
 
     render();
+  }
+
+  /* ==================== AUTHENTICATION PAGES (FRONTEND PROTOTYPE) ==================== */
+  function setFieldState(id, ok, msg) {
+    const inp = PB.qs('#' + id);
+    const err = PB.qs('#' + id + '-err');
+    if (inp) {
+      inp.classList.toggle('is-error', !ok);
+      inp.classList.toggle('is-valid', ok);
+    }
+    if (err) err.textContent = ok ? '' : msg;
+    return ok;
+  }
+
+  function showAuthFeedback(el, kind, html) {
+    if (!el) return;
+    el.className = `notice-banner auth-feedback is-visible ${kind || ''}`;
+    const iconName = kind === 'success' ? 'check' : kind === 'danger' ? 'info' : 'shield';
+    el.innerHTML = `${PB.icon(iconName)}<span>${html}</span>`;
+  }
+
+  function bindPasswordToggles(root) {
+    PB.qsa('[data-toggle-pw]', root || document).forEach(btn => {
+      const target = PB.qs('#' + btn.dataset.togglePw);
+      if (!target) return;
+      btn.innerHTML = PB.icon('eye');
+      btn.addEventListener('click', () => {
+        const showing = target.type === 'text';
+        target.type = showing ? 'password' : 'text';
+        btn.innerHTML = PB.icon(showing ? 'eye' : 'eyeOff');
+        btn.setAttribute('aria-pressed', String(!showing));
+        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+    });
+  }
+
+  function bindGoogleButtons(root, feedbackEl) {
+    PB.qsa('[data-google-auth]', root || document).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.googleAuth === 'signup' ? 'Google Sign-Up' : 'Google Login';
+        showAuthFeedback(
+          feedbackEl,
+          'warning',
+          `<strong>${mode} UI only:</strong> Configure a live Google OAuth 2.0 client ID and backend callback to enable Google authentication.`
+        );
+        PB.toast(`${mode} requires OAuth integration.`);
+      });
+    });
+  }
+
+  function scorePassword(pw) {
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(4, score);
+  }
+
+  function initLogin() {
+    const form = PB.qs('#login-form');
+    const feedback = PB.qs('#login-feedback');
+    bindPasswordToggles(document);
+    bindGoogleButtons(document, feedback);
+
+    // Pre-fill remembered email when returning
+    const st = PB.store.getState();
+    const emailInp = PB.qs('#login-email');
+    if (emailInp && st.user && st.user.rememberMe && st.user.email && !st.user.email.endsWith('.example')) {
+      emailInp.value = st.user.email;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = PB.qs('#login-email').value.trim();
+      const pw = PB.qs('#login-password').value;
+      const remember = PB.qs('#login-remember').checked;
+
+      const okEmail = setFieldState('login-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'Please enter a valid email address.');
+      const okPw = setFieldState('login-password', pw.length >= 6, 'Please enter your password (minimum 6 characters).');
+
+      if (!okEmail || !okPw) {
+        showAuthFeedback(feedback, 'danger', 'Please correct the highlighted fields and try again.');
+        return;
+      }
+
+      const btn = PB.qs('#login-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      const user = PB.store.loginDemo(email, '', remember);
+      showAuthFeedback(
+        feedback,
+        'success',
+        `<strong>Login successful (Demo)!</strong> Welcome back, ${PB.esc(user.name)}. Redirecting to My Account...`
+      );
+      PB.toast(`Welcome back, ${user.name}!`);
+
+      const nextParam = PB.getParam('next');
+      const target = nextParam && /^[a-z0-9_-]+\.html$/i.test(nextParam) ? nextParam : 'account.html';
+      setTimeout(() => { window.location.href = target; }, 700);
+    });
+  }
+
+  function initSignup() {
+    const form = PB.qs('#signup-form');
+    const feedback = PB.qs('#signup-feedback');
+    const pwInp = PB.qs('#su-password');
+    const bars = PB.qsa('#su-pw-bars .pw-strength-bar');
+    const pwLabel = PB.qs('#su-pw-label');
+
+    bindPasswordToggles(document);
+    bindGoogleButtons(document, feedback);
+
+    const strengthLabels = [
+      'Use 8+ chars with letters & numbers.',
+      'Weak — add uppercase, numbers or a symbol.',
+      'Fair — add a number or symbol for stronger security.',
+      'Good — strong password mix.',
+      'Strong — excellent password.'
+    ];
+
+    pwInp.addEventListener('input', () => {
+      const val = pwInp.value;
+      const sc = val ? Math.max(1, scorePassword(val)) : 0;
+      bars.forEach((b, i) => {
+        b.className = 'pw-strength-bar' + (i < sc ? ` lvl-${sc}` : '');
+      });
+      pwLabel.textContent = strengthLabels[val ? sc : 0];
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = PB.qs('#su-name').value.trim();
+      const email = PB.qs('#su-email').value.trim();
+      const phone = PB.qs('#su-phone').value.trim();
+      const pw = PB.qs('#su-password').value;
+      const confirmPw = PB.qs('#su-confirm').value;
+      const terms = PB.qs('#su-terms').checked;
+
+      const okName = setFieldState('su-name', name.length >= 2, 'Please enter your full name.');
+      const okEmail = setFieldState('su-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'Please enter a valid email address.');
+      const digits = phone.replace(/\D/g, '');
+      const okPhone = setFieldState('su-phone', digits.length >= 10 && digits.length <= 15, 'Enter a valid 10–15 digit mobile number.');
+      const okPw = setFieldState('su-password', pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw), 'Use at least 8 characters with letters and numbers.');
+      const okConfirm = setFieldState('su-confirm', confirmPw.length > 0 && confirmPw === pw, 'Passwords do not match.');
+      const termsErr = PB.qs('#su-terms-err');
+      if (termsErr) termsErr.textContent = terms ? '' : 'Please accept the Terms & Conditions to continue.';
+
+      if (!okName || !okEmail || !okPhone || !okPw || !okConfirm || !terms) {
+        showAuthFeedback(feedback, 'danger', 'Please review the highlighted fields before creating your account.');
+        return;
+      }
+
+      const btn = PB.qs('#signup-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      PB.store.registerDemo({ name, email, phone });
+      showAuthFeedback(
+        feedback,
+        'success',
+        `<strong>Account created (Demo)!</strong> Welcome to PrimeBazaar, ${PB.esc(name)}. Redirecting to your dashboard...`
+      );
+      PB.toast(`Welcome to PrimeBazaar, ${name}!`);
+      setTimeout(() => { window.location.href = 'account.html'; }, 750);
+    });
+  }
+
+  function initForgotPassword() {
+    const form = PB.qs('#forgot-form');
+    const feedback = PB.qs('#forgot-feedback');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = PB.qs('#fp-email').value.trim();
+      const okEmail = setFieldState('fp-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'Please enter a valid registered email address.');
+      if (!okEmail) {
+        showAuthFeedback(feedback, 'danger', 'Enter a valid email address to request a reset link.');
+        return;
+      }
+
+      PB.store.requestPasswordReset(email);
+      showAuthFeedback(
+        feedback,
+        'success',
+        `<strong>Reset request confirmed (Demo):</strong> If <strong>${PB.esc(email)}</strong> exists in a live backend, a password reset link would be emailed shortly. No actual email was sent in this prototype.`
+      );
+      PB.toast('Password reset confirmation displayed (demo mode).');
+      form.reset();
+      PB.qs('#fp-email').classList.remove('is-valid');
+    });
   }
 })();

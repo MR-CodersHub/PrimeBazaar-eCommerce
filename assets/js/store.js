@@ -268,12 +268,54 @@
       }
     },
 
-    /* ---------- Account & Orders ---------- */
-    loginDemo(email, name) {
-      state.user.isLoggedIn = true;
-      if (email) state.user.email = email;
-      if (name) state.user.name = name;
+    /* ---------- Account & Orders (Frontend Prototype — no raw passwords stored) ---------- */
+    findRegisteredUser(email) {
+      const clean = (email || '').trim().toLowerCase();
+      return (state.registeredUsers || []).find(u => u.email.toLowerCase() === clean) || null;
+    },
+    registerDemo(payload) {
+      const cleanEmail = (payload.email || '').trim().toLowerCase();
+      const users = state.registeredUsers || [];
+      const existing = users.find(u => u.email.toLowerCase() === cleanEmail);
+      const profile = {
+        name: (payload.name || '').trim(),
+        email: cleanEmail,
+        phone: (payload.phone || '').trim(),
+        tier: 'Prime Member (Demo)',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      if (existing) {
+        Object.assign(existing, profile);
+      } else {
+        users.push(profile);
+      }
+      state.registeredUsers = users;
+      state.user = Object.assign({}, state.user, profile, { isLoggedIn: true, rememberMe: true });
       saveState();
+      return profile;
+    },
+    loginDemo(email, name, rememberMe) {
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const reg = this.findRegisteredUser(cleanEmail);
+      state.user.isLoggedIn = true;
+      state.user.rememberMe = !!rememberMe;
+      if (cleanEmail) state.user.email = cleanEmail;
+      if (name) state.user.name = name;
+      else if (reg && reg.name) state.user.name = reg.name;
+      else if (cleanEmail) {
+        const derived = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+        state.user.name = derived || state.user.name;
+      }
+      if (reg && reg.phone) state.user.phone = reg.phone;
+      saveState();
+      return state.user;
+    },
+    requestPasswordReset(email) {
+      const clean = (email || '').trim().toLowerCase();
+      state.passwordResetRequests = state.passwordResetRequests || [];
+      state.passwordResetRequests.unshift({ email: clean, requestedAt: new Date().toISOString() });
+      saveState();
+      return true;
     },
     logoutDemo() {
       state.user.isLoggedIn = false;

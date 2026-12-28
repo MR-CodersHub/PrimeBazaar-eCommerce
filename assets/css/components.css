@@ -294,6 +294,111 @@
   animation: countBump 340ms var(--ease-spring);
 }
 
+/* Account Icon Popover Dropdown */
+.account-menu-wrap {
+  position: relative;
+}
+
+.account-status-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-success);
+  border: 2px solid var(--color-white);
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 264px;
+  padding: 0.7rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.98);
+  transform-origin: top right;
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  z-index: calc(var(--z-header) + 5);
+}
+
+.account-menu-wrap.is-open .account-dropdown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.account-dropdown-head {
+  padding: 0.55rem 0.7rem 0.7rem;
+  border-bottom: 1px solid var(--color-grey-100);
+  margin-bottom: 0.45rem;
+}
+
+.account-dropdown-head strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--color-black);
+}
+
+.account-dropdown-head span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.62rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-black);
+  text-align: left;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.account-dropdown-item:hover {
+  background: var(--color-blue-50);
+  color: var(--color-blue-dark);
+}
+
+.account-dropdown-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-blue-deep);
+  flex-shrink: 0;
+}
+
+.account-dropdown-item.is-danger {
+  color: var(--color-danger);
+}
+.account-dropdown-item.is-danger svg {
+  color: var(--color-danger);
+}
+.account-dropdown-item.is-danger:hover {
+  background: var(--color-danger-bg);
+}
+
+.account-dropdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.25rem 0.2rem 0.35rem;
+}
+
 .mobile-menu-btn {
   display: none;
 }

@@ -34,7 +34,10 @@ PrimeBazaar/
 │   ├── cart.html                     # 6. Shopping Cart
 │   ├── checkout.html                 # 7. Checkout & Payments (Demo)
 │   ├── order-confirmation.html       # Order Confirmation / Printable Invoice
-│   ├── account.html                  # 8. My Account / Customer Dashboard
+│   ├── account.html                  # 8. My Account / Customer Dashboard (protected view)
+│   ├── login.html                    # Auth: Login (frontend prototype)
+│   ├── signup.html                   # Auth: Sign Up / Registration (frontend prototype)
+│   ├── forgot-password.html          # Auth: Password Recovery (frontend prototype)
 │   ├── wishlist.html                 # 9. Wishlist
 │   ├── offers.html                   # 10. Offers & Deals
 │   ├── blog.html                     # 11. Blog / Shopping Guides
@@ -68,4 +71,5 @@ Then visit `http://localhost:8080`.
 
 - All cart, wishlist, review, account, order, coupon and admin state is persisted locally in browser `localStorage`.
 - Checkout/payment methods (UPI, Cards, Net Banking, COD) are simulated UI flows — **no real payment card numbers are stored or charged**.
+- Authentication pages (`pages/login.html`, `pages/signup.html`, `pages/forgot-password.html`) are clearly labelled **frontend prototypes** ready for backend/OAuth integration. Only profile metadata (`name`, `email`, `phone`, session flag) is stored locally in `localStorage` — **raw passwords are never saved**, and Google Login/Sign-Up UI buttons require OAuth configuration.
 - The AI Fitting Room is a clearly labelled client-side **UI prototype** restricted to Fashion & Clothing outfits (`isOutfit: true`). Optional user photo previews stay strictly in the browser after explicit consent. Production AI try-on, live payment settlement, automated emails, and backend auth require approved provider integrations and credentials.
