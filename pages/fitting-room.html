@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Fitting room — PrimeBazaar</title>
-  <meta name="description" content="PrimeBazaar AI Fitting room UI prototype exclusively for fashion and clothing outfits.">
+  <meta name="description" content="PrimeBazaar AI Fitting room UI prototype with interactive 3D parametric mannequin exclusively for fashion and clothing outfits.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
@@ -43,14 +43,14 @@
 
       <!-- Main 2-Column Workspace -->
       <div class="rush-grid">
-        <!-- LEFT / CENTER: Photorealistic Model Stage + Overlaid Frosted Hanger Card -->
+        <!-- LEFT / CENTER: Interactive 3D Parametric Mannequin OR Studio Lookbook Photo -->
         <div class="rush-stage">
           <div class="fitting-loading-overlay" id="fr-loading">
             <div class="spinner"></div>
             <span class="text-xs" id="fr-loading-text" style="font-weight:600">Updating preview...</span>
           </div>
 
-          <!-- Tiny Floating Zoom Buttons on Left -->
+          <!-- Left Floating Zoom + Discreet Model / 3D Toggle -->
           <div class="rush-zoom-col">
             <button type="button" class="rush-round-btn" id="fr-zoom-in" aria-label="Zoom in" title="Zoom in">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -58,19 +58,24 @@
             <button type="button" class="rush-round-btn" id="fr-zoom-out" aria-label="Zoom out" title="Zoom out">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
             </button>
+            <button type="button" class="rush-mode-btn" id="fr-mode-toggle" title="Switch between studio model photo and 3D mannequin" aria-pressed="false">3D</button>
           </div>
 
           <!-- Graceful Curved 360° Rotate Arcs (matching RUSH!) -->
-          <button type="button" class="rush-arc rush-arc-left" id="fr-angle-prev" aria-label="Previous look view">
+          <button type="button" class="rush-arc rush-arc-left" id="fr-angle-prev" aria-label="Rotate mannequin left">
             <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M104 38 C 46 32, 16 18, 12 8"/><polyline points="6,15 12,7 19,13"/></svg>
           </button>
-          <button type="button" class="rush-arc rush-arc-right" id="fr-angle-next" aria-label="Next look view">
+          <button type="button" class="rush-arc rush-arc-right" id="fr-angle-next" aria-label="Rotate mannequin right">
             <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M6 38 C 64 32, 94 18, 98 8"/><polyline points="91,13 98,7 104,15"/></svg>
           </button>
 
-          <!-- Center Photorealistic Studio Model OR Real Original Garment Cutout -->
+          <!-- Center Stage: Photorealistic Studio Model (default) + Live Garment Layer + 3D Toggle -->
           <div class="rush-model-area" id="fr-model-area">
-            <img id="fr-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Outfit fitting preview" class="rush-model-img">
+            <div id="fr-3d-host" class="rush-3d-host" aria-label="Interactive 3D parametric mannequin preview — drag to rotate" hidden></div>
+            <div id="fr-studio-rig" class="rush-studio-rig">
+              <img id="fr-model-img" src="../assets/images/models/rush-girl-base.jpg" alt="Studio fitting model preview" class="rush-studio-base">
+              <img id="fr-garment-overlay" src="" alt="" class="rush-garment-overlay" hidden>
+            </div>
             <div id="fr-hotspots" class="rush-hotspots"></div>
           </div>
 
@@ -79,7 +84,7 @@
             <img id="fr-loupe-img" src="../assets/images/extra-knit.jpg" alt="Fabric close-up swatch">
           </div>
 
-          <!-- Bottom Frosted Glass "On a hanger" Bar -->
+          <!-- Bottom Frosted Glass "On a hanger" Card -->
           <div class="rush-hanger-card">
             <div class="rush-hanger-head">
               <strong>On a hanger</strong>
@@ -101,13 +106,19 @@
         <!-- RIGHT COLUMN: Two Ultra-Clean White Cards (Your parameters + You are wearing) -->
         <aside class="rush-sidebar">
           <div class="rush-card">
-            <h2 class="rush-card-title">Your parameters</h2>
+            <div class="rush-card-head-row">
+              <h2 class="rush-card-title">Your parameters</h2>
+              <div class="rush-mini-gender" role="group" aria-label="Mannequin model">
+                <button type="button" class="is-active" data-fr-gender="female">Girl</button>
+                <button type="button" data-fr-gender="male">Boy</button>
+              </div>
+            </div>
             <form id="fr-params-form">
               <div class="rush-param-grid">
-                <label class="rush-param-pill"><span>Chest (cm)</span><input id="fr-chest" type="number" min="65" max="138" value="88"></label>
-                <label class="rush-param-pill"><span>Waist (cm)</span><input id="fr-waist" type="number" min="52" max="128" value="68"></label>
-                <label class="rush-param-pill"><span>Hips (cm)</span><input id="fr-hips" type="number" min="70" max="148" value="94"></label>
-                <label class="rush-param-pill"><span>Height (cm)</span><input id="fr-height" type="number" min="140" max="212" value="168"></label>
+                <label class="rush-param-pill"><span>Chest (cm)</span><input id="fr-chest" type="number" min="68" max="136" value="88"></label>
+                <label class="rush-param-pill"><span>Waist (cm)</span><input id="fr-waist" type="number" min="52" max="126" value="68"></label>
+                <label class="rush-param-pill"><span>Hips (cm)</span><input id="fr-hips" type="number" min="72" max="146" value="94"></label>
+                <label class="rush-param-pill"><span>Height (cm)</span><input id="fr-height" type="number" min="142" max="208" value="168"></label>
               </div>
               <button type="submit" class="rush-cta-btn">Confirm</button>
               <p class="rush-fit-note" id="fr-fit-note" aria-live="polite"></p>
@@ -127,7 +138,7 @@
 
       <!-- Subtle Bottom Prototype Disclosure & Optional Local Photo Preview -->
       <div class="rush-footnote">
-        <span id="fr-stage-notice"><strong>UI Prototype:</strong> Outfits only. Real AI try-on warping requires a live try-on API integration.</span>
+        <span id="fr-stage-notice"><strong>UI Prototype:</strong> Interactive 3D parametric mannequin preview. Real AI photo warping requires a live VTON API integration.</span>
         <div class="rush-footnote-actions">
           <label class="rush-consent-lbl">
             <input type="checkbox" id="fr-privacy-consent">
@@ -147,6 +158,8 @@
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
   <script src="../assets/js/components.js" defer></script>
+  <script src="../assets/js/vendor/three.min.js" defer></script>
+  <script src="../assets/js/mannequin-3d.js" defer></script>
   <script src="../assets/js/fitting-room.js" defer></script>
 </body>
 </html>

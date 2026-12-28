@@ -1,8 +1,10 @@
 /* ==========================================================================
    PrimeBazaar AI Fitting Room Controller — Faithful Reference 4 ("RUSH") UI
-   - Photorealistic studio model & clean isolated original outfit cutouts
-   - ZERO cartoon SVG mannequins, ZERO tinting of human skin/hair/backdrop
-   - Soft-blue PrimeBazaar palette (Image 3) & Image 1 typography
+   - Default: Photorealistic matching Girl & Boy studio base models seamlessly
+     blended on cool-grey atelier stage + real transparent garment PNG overlays
+     aligned to shoulder/waist/hip landmarks (garment-only color tint & size fit)
+   - One-click toggle to interactive Three.js 3D parametric Boy/Girl mannequin
+     (vertex-level body morphing + radial XS–XL garment shell ease + 360° drag)
    - Outfits only: redirects non-outfit product IDs back to product.html
    ========================================================================== */
 (function () {
@@ -26,53 +28,49 @@
       }
     }
 
-    // Map of clean studio transparent-PNG cutouts for isolated hanger & stage rendering
-    const CUTOUT_FILES = {
-      'prod-fashion-03': 'assets/images/cutouts/prod-fashion-03.png',
-      'prod-fashion-08': 'assets/images/cutouts/prod-fashion-08.png',
-      'prod-fsh-10': 'assets/images/cutouts/prod-fsh-10.png',
-      'prod-fsh-11': 'assets/images/cutouts/prod-fsh-11.png',
-      'prod-fsh-12': 'assets/images/cutouts/prod-fsh-12.png',
-      'prod-fsh-13': 'assets/images/cutouts/prod-fsh-13.png',
-      'prod-fsh-14': 'assets/images/cutouts/prod-fsh-14.png',
-      'prod-fsh-15': 'assets/images/cutouts/prod-fsh-15.png',
-      'prod-fsh-16': 'assets/images/cutouts/prod-fsh-16.png',
-      'prod-fsh-17': 'assets/images/cutouts/prod-fsh-17.png',
-      'prod-fsh-18': 'assets/images/cutouts/prod-fsh-18.png',
-      'prod-fsh-19': 'assets/images/cutouts/prod-fsh-19.png',
-      'prod-fsh-20': 'assets/images/cutouts/prod-fsh-20.png',
-      'prod-fsh-21': 'assets/images/cutouts/prod-fsh-21.png',
-      'prod-fsh-22': 'assets/images/cutouts/prod-fsh-22.png',
-      'prod-fsh-23': 'assets/images/cutouts/prod-fsh-23.png',
-      'prod-fsh-24': 'assets/images/cutouts/prod-fsh-24.png',
-      'prod-fsh-25': 'assets/images/cutouts/prod-fsh-25.png',
-      'prod-fsh-26': 'assets/images/cutouts/prod-fsh-26.png',
-      'prod-fsh-27': 'assets/images/cutouts/prod-fsh-27.png',
-      'prod-fsh-28': 'assets/images/cutouts/prod-fsh-28.png',
-      'prod-fsh-29': 'assets/images/cutouts/prod-fsh-29.png',
-      'prod-fsh-30': 'assets/images/cutouts/prod-fsh-30.png'
+    const M3D = PB.Mannequin3D || null;
+    const CUTOUT_FILES = (M3D && M3D.CUTOUT_FILES) ? M3D.CUTOUT_FILES : {};
+
+    const BASE_MODELS = {
+      female: 'assets/images/models/rush-girl-base.jpg',
+      male:   'assets/images/models/rush-boy-base.jpg'
     };
 
     const frState = PB.store.getState().fittingRoom || {};
-    let params = Object.assign({ chest: 88, waist: 68, hips: 94, height: 168 }, frState.params || {});
-    let selections = Object.assign({}, frState.selections || {});
+    let gender = frState.gender === 'male' ? 'male' : 'female';
 
-    // Default to our photorealistic full-body Girl lookbook model (model-fitting-alt.jpg = prod-fashion-01)
     let wornIds = (frState.wornIds || []).filter(id => outfits.some(o => o.id === id));
     if (requestedId && outfits.some(o => o.id === requestedId)) {
+      const reqProd = outfits.find(o => o.id === requestedId);
+      if (reqProd.gender === 'male' || reqProd.gender === 'female') gender = reqProd.gender;
       wornIds = [requestedId].concat(wornIds.filter(id => id !== requestedId)).slice(0, 3);
     } else if (!wornIds.length) {
-      wornIds = ['prod-fashion-01', 'prod-fashion-09', 'prod-fsh-15'].filter(id => outfits.some(o => o.id === id));
+      wornIds = ['prod-fsh-15', 'prod-fsh-13', 'prod-fsh-29'].filter(id => outfits.some(o => o.id === id));
     }
     let selectedId = requestedId && wornIds.includes(requestedId) ? requestedId : wornIds[0];
 
+    const defaultP = (M3D && M3D.DEFAULT_PARAMS)
+      ? M3D.DEFAULT_PARAMS
+      : { female: { chest: 88, waist: 68, hips: 94, height: 168 }, male: { chest: 98, waist: 82, hips: 96, height: 178 } };
+
+    let params = Object.assign({}, defaultP[gender], frState.params || {});
+    let selections = Object.assign({}, frState.selections || {});
+
+    const host3d = PB.qs('#fr-3d-host');
+    const studioRig = PB.qs('#fr-studio-rig');
+    const garmentOverlay = PB.qs('#fr-garment-overlay');
+    const stage3d = (M3D && host3d) ? M3D.createStageController(host3d) : null;
+
+    // Default to photorealistic RUSH studio model ('photo'); one click toggles '3d' parametric mannequin
+    let mode = 'photo';
     let zoomLevel = 1;
-    let viewIdx = 0; // 0 = primary view, 1 = studio look/model alt, 2 = detail crop
+    let viewIdx = 0; // 0 = model + try-on overlay, 1 = clean base model, 2 = isolated garment cutout
     let userPhotoUrl = null;
     let consentChecked = false;
     let hangerQuery = '';
 
     const modelImg = PB.qs('#fr-model-img');
+    const modeBtn = PB.qs('#fr-mode-toggle');
     const loupeImg = PB.qs('#fr-loupe-img');
     const hotspotsEl = PB.qs('#fr-hotspots');
     const hangerRail = PB.qs('#fr-hanger-rail');
@@ -84,30 +82,28 @@
     const backLink = PB.qs('#fr-back-link');
     const loadingEl = PB.qs('#fr-loading');
     const stageNotice = PB.qs('#fr-stage-notice');
+    const genderBtns = PB.qsa('[data-fr-gender]');
+
+    if (!stage3d && modeBtn) {
+      modeBtn.disabled = true;
+      modeBtn.title = 'WebGL unavailable on this browser';
+    }
 
     function thumbFor(prod) {
       return CUTOUT_FILES[prod.id] || prod.image;
     }
 
-    function recommendSize(p, prod) {
-      const chest = Number(p.chest) || 88;
-      const isMale = prod && prod.gender === 'male';
-      const order = ['XS', 'S', 'M', 'L', 'XL'];
-      const chart = isMale ? [90, 96, 102, 109, 117] : [81, 87, 93, 100, 108];
-      let best = 'M', diff = 999;
-      order.forEach((sz, idx) => {
-        if (prod && prod.sizes && prod.sizes.length && !prod.sizes.includes(sz)) return;
-        const d = Math.abs(chart[idx] - (chest + 3));
-        if (d < diff) { diff = d; best = sz; }
-      });
-      return best;
+    function recSizeFor(p, prod) {
+      const g = (prod && (prod.gender === 'male' || prod.gender === 'female')) ? prod.gender : gender;
+      if (M3D && M3D.recommendSize) return M3D.recommendSize(g, p, prod && prod.sizes);
+      return 'M';
     }
 
     function ensureSelection(prod) {
       if (!selections[prod.id]) {
         selections[prod.id] = {
           color: (prod.colors && prod.colors[0]) ? prod.colors[0].name : 'Default',
-          size: recommendSize(params, prod)
+          size: recSizeFor(params, prod)
         };
       } else if (prod.colors && prod.colors.length && !prod.colors.some(c => c.name === selections[prod.id].color)) {
         selections[prod.id].color = prod.colors[0].name;
@@ -137,7 +133,7 @@
       return { h, s, l };
     }
 
-    // Applies isolated color tint ONLY to transparent garment PNG cutouts (never to human photos!)
+    // Isolated garment-only tint filter (never applied to human skin/hair/face!)
     function cutoutTint(prod, colorObj) {
       if (!CUTOUT_FILES[prod.id] || !prod.colors || !prod.colors[0] || !colorObj) return 'none';
       if (colorObj.name === prod.colors[0].name) return 'none';
@@ -145,95 +141,189 @@
       const bh = rgbToHsl(b.r, b.g, b.b), th = rgbToHsl(t.r, t.g, t.b);
       if (th.s < 0.08 && th.l < 0.28) return 'grayscale(0.95) brightness(0.62) contrast(1.15)';
       if (th.s < 0.08 && th.l > 0.78) return 'grayscale(0.8) brightness(1.18)';
-      if (bh.s < 0.14) return `sepia(0.5) hue-rotate(${Math.round(th.h - 38)}deg) saturate(${Math.min(2.3, 1.1 + th.s).toFixed(2)}) brightness(${Math.max(0.6, Math.min(1.2, 0.65 + th.l * 0.55)).toFixed(2)})`;
+      if (bh.s < 0.14) return `sepia(0.52) hue-rotate(${Math.round(th.h - 38)}deg) saturate(${Math.min(2.3, 1.1 + th.s).toFixed(2)}) brightness(${Math.max(0.62, Math.min(1.2, 0.65 + th.l * 0.55)).toFixed(2)})`;
       return `hue-rotate(${Math.round(((th.h - bh.h + 540) % 360) - 180)}deg) saturate(${Math.max(0.68, Math.min(1.5, 0.85 + (th.s - bh.s) * 0.8)).toFixed(2)}) brightness(${Math.max(0.68, Math.min(1.24, 0.96 + (th.l - bh.l) * 0.5)).toFixed(2)})`;
     }
 
-    function sizeScale(prod, size) {
-      const order = { XS: 0.92, S: 0.96, M: 1.0, L: 1.05, XL: 1.10 };
-      // Only resize isolated garment cutouts subtly (keep full human portraits naturally framed!)
-      return CUTOUT_FILES[prod.id] ? (order[size] || 1.0) : 1.0;
+    // Compute exact shoulder/torso/hem overlay geometry on the 832x1248 twin studio models
+    function getOverlayPlacement(prod, g, sizeLabel) {
+      const slot = prod.garmentSlot || 'top';
+      const type = prod.garmentType || 'tshirt';
+      const isMale = g === 'male';
+      const sizeStep = { XS: -2, S: -1, M: 0, L: 1, XL: 2 }[sizeLabel] || 0;
+      const wScale = 1 + sizeStep * 0.055;
+      const hScale = 1 + sizeStep * 0.032;
+
+      if (slot === 'dress') {
+        const isLong = /(gown|summer-dress|gray-dress|sheath-dress)/i.test(type);
+        const topPct = isMale ? 20.5 : 22.0;
+        const baseW = isLong ? 42 : 46;
+        const baseH = isLong ? 67 : 54;
+        return {
+          top: `${topPct}%`,
+          width: `${(baseW * wScale).toFixed(1)}%`,
+          height: `${(baseH * hScale).toFixed(1)}%`
+        };
+      }
+      if (slot === 'bottom') {
+        return {
+          top: `${isMale ? 50.0 : 41.0}%`,
+          width: `${((isMale ? 34 : 33) * wScale).toFixed(1)}%`,
+          height: `${((isMale ? 41 : 49) * hScale).toFixed(1)}%`
+        };
+      }
+      if (slot === 'full') {
+        return {
+          top: `${isMale ? 20.5 : 22.2}%`,
+          width: `${((isMale ? 42 : 36) * wScale).toFixed(1)}%`,
+          height: `${((isMale ? 68 : 66) * hScale).toFixed(1)}%`
+        };
+      }
+      // Tops / Shirts / Jackets / Trench
+      const isTrench = type === 'trench';
+      const isShort = /(short-shirt|tshirt|graphic-tee|boatneck|raglan)/i.test(type);
+      const topPct = isMale ? 20.4 : 22.4;
+      const baseW = isMale ? (isShort ? 43 : 48) : (isShort ? 36 : 42);
+      const baseH = isTrench ? 52 : (isMale ? 31.5 : 25.5);
+      return {
+        top: `${topPct}%`,
+        width: `${(baseW * wScale).toFixed(1)}%`,
+        height: `${(baseH * hScale).toFixed(1)}%`
+      };
     }
 
     function getActive() {
-      return outfits.find(o => o.id === selectedId) || outfits.find(o => wornIds.includes(o.id)) || outfits[0];
+      return outfits.find(o => o.id === selectedId) || outfits.find(o => wornIds.includes(o.id)) || null;
     }
 
     function flashLoading(msg) {
       loadingEl.classList.add('is-visible');
       const t = PB.qs('#fr-loading-text');
       if (t) t.textContent = msg || 'Updating preview...';
-      setTimeout(() => loadingEl.classList.remove('is-visible'), 220);
+      setTimeout(() => loadingEl.classList.remove('is-visible'), 180);
     }
 
     function persist() {
-      PB.store.saveFittingRoom({ params, wornIds, selectedId, selections });
+      PB.store.saveFittingRoom({ gender, params, wornIds, selectedId, selections });
+    }
+
+    function updateGenderButtons() {
+      genderBtns.forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.frGender === gender);
+      });
+    }
+
+    function updateFitNote(active, sel) {
+      if (!active || !sel || !M3D || !M3D.computeFitMetrics) {
+        fitNote.textContent = '';
+        return;
+      }
+      const m = M3D.computeFitMetrics(gender, params, sel.size, active.garmentSlot || 'top');
+      const sign = m.primaryEase >= 0 ? '+' : '';
+      const metricLabel = active.garmentSlot === 'bottom'
+        ? `Waist ${m.garmentWaistCm} cm vs ${m.userWaistCm} cm`
+        : `Chest ${m.garmentChestCm} cm vs ${m.userChestCm} cm`;
+      fitNote.textContent = `Size ${m.size} · ${metricLabel} (${sign}${m.primaryEase} cm · ${m.label})`;
+      fitNote.dataset.tone = m.tone;
     }
 
     function renderStage() {
       const active = getActive();
-      if (!active) return;
-      const sel = ensureSelection(active);
-      const colorObj = (active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0]);
-      if (backLink) backLink.href = `product.html?id=${encodeURIComponent(active.id)}`;
+      const sel = active ? ensureSelection(active) : null;
+      const colorObj = active ? ((active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0])) : null;
+      if (backLink && active) backLink.href = `product.html?id=${encodeURIComponent(active.id)}`;
+      if (active) loupeImg.src = PB.asset(active.fabricImage || active.image);
+      updateFitNote(active, sel);
+      updateGenderButtons();
 
-      // Update circular fabric detail loupe
-      loupeImg.src = PB.asset(active.fabricImage || active.image);
-
+      // Local user photo overrides both studio model & 3D strictly inside browser
       if (userPhotoUrl && consentChecked) {
+        if (host3d) host3d.hidden = true;
+        studioRig.hidden = false;
+        studioRig.classList.remove('is-cutout-solo');
         modelImg.src = userPhotoUrl;
-        modelImg.className = 'rush-model-img is-photo';
-        modelImg.style.filter = 'none';
-        modelImg.style.transform = `scale(${zoomLevel})`;
+        modelImg.className = 'rush-studio-base is-uploaded';
+        modelImg.style.transform = 'none';
+        garmentOverlay.hidden = true;
+        studioRig.style.transform = `scale(${zoomLevel.toFixed(3)})`;
         hotspotsEl.innerHTML = '';
-        stageNotice.innerHTML = `<strong>Local preview only:</strong> Photo stays strictly inside your browser (never uploaded). No real AI warping is performed.`;
+        stageNotice.innerHTML = `<strong>Local preview only:</strong> Photo stays strictly inside your browser (never uploaded). Real AI warping requires a live VTON API.`;
         return;
       }
 
-      const isCutout = Boolean(CUTOUT_FILES[active.id]);
-      const views = isCutout
-        ? [
-            { src: CUTOUT_FILES[active.id], mode: 'cutout' },
-            { src: active.image, mode: 'photo' },
-            { src: active.gender === 'female' ? 'assets/images/model-fitting-alt.jpg' : active.image, mode: 'photo' }
-          ]
-        : [
-            { src: active.id === 'prod-fashion-01' ? 'assets/images/model-fitting-alt.jpg' : active.image, mode: 'photo' },
-            { src: active.id === 'prod-fashion-01' ? 'assets/images/models/girl-studio-2.jpg' : active.image, mode: 'photo' },
-            { src: active.gallery && active.gallery[1] ? active.gallery[1] : active.image, mode: 'photo' }
-          ];
-
-      const view = views[viewIdx % views.length];
-      modelImg.src = PB.asset(view.src);
-
-      if (view.mode === 'cutout') {
-        modelImg.className = 'rush-model-img is-cutout';
-        modelImg.style.filter = cutoutTint(active, colorObj);
-        modelImg.style.transform = `scale(${(zoomLevel * sizeScale(active, sel.size)).toFixed(3)})`;
+      if (mode === '3d' && stage3d) {
+        host3d.hidden = false;
+        studioRig.hidden = true;
         hotspotsEl.innerHTML = '';
-        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Original garment cutout preview (colour updates garment only). Full photorealistic AI body try-on requires a live VTON API.`;
-      } else {
-        modelImg.className = 'rush-model-img is-photo';
-        // Never tint human model skin/hair/backdrop!
-        modelImg.style.filter = 'none';
-        modelImg.style.transform = `scale(${zoomLevel})`;
-        // Show subtle translucent hotspot dots on our signature full-body studio look
-        if (view.src.includes('model-fitting-alt.jpg') && active.hotspots) {
-          hotspotsEl.innerHTML = active.hotspots.map(h => `
-            <button type="button" class="rush-hotspot" style="left:${h.x}%;top:${h.y}%" data-hs="${PB.esc(h.targetId)}" title="${PB.esc(h.label)}" aria-label="Inspect ${PB.esc(h.label)}"></button>
-          `).join('');
-        } else {
-          hotspotsEl.innerHTML = '';
+        if (modeBtn) {
+          modeBtn.textContent = '3D';
+          modeBtn.setAttribute('aria-pressed', 'true');
         }
-        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Studio outfit preview (skin &amp; colours kept natural). Production AI garment try-on requires an approved API integration.`;
+        stage3d.update({
+          gender,
+          params,
+          entry: active ? { product: active, size: sel.size, colorObj } : null
+        });
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Drag to rotate 360°. 3D mannequin morphs live with Chest/Waist/Hips/Height; sizes adjust garment ease independently.`;
+        return;
       }
+
+      // Default Studio Model mode (faithful to RUSH!)
+      if (host3d) host3d.hidden = true;
+      studioRig.hidden = false;
+      if (modeBtn) {
+        modeBtn.textContent = '3D';
+        modeBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      const hasCutout = active && Boolean(CUTOUT_FILES[active.id]);
+      const step = viewIdx % 3;
+
+      if (step === 2 && hasCutout) {
+        // Isolated original garment cutout view
+        studioRig.classList.add('is-cutout-solo');
+        modelImg.src = PB.asset(CUTOUT_FILES[active.id]);
+        modelImg.className = 'rush-studio-base is-solo-garment';
+        modelImg.style.filter = cutoutTint(active, colorObj);
+        garmentOverlay.hidden = true;
+        studioRig.style.transform = `scale(${zoomLevel.toFixed(3)})`;
+        hotspotsEl.innerHTML = '';
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Original garment cutout view (colour updates garment only). Click curved arrows for studio model.`;
+        return;
+      }
+
+      // Clean twin Girl / Boy studio base model (exact RUSH aesthetic!)
+      studioRig.classList.remove('is-cutout-solo');
+      modelImg.src = PB.asset(BASE_MODELS[gender] || BASE_MODELS.female);
+      modelImg.className = 'rush-studio-base';
+      modelImg.style.filter = 'none';
+      studioRig.style.transform = `scale(${zoomLevel.toFixed(3)})`;
+
+      if (step === 0 && hasCutout) {
+        // Overlay real transparent outfit PNG onto shoulders/torso/hips (garment-only tint & size fit!)
+        const place = getOverlayPlacement(active, gender, sel.size);
+        garmentOverlay.src = PB.asset(CUTOUT_FILES[active.id]);
+        garmentOverlay.alt = active.name;
+        garmentOverlay.hidden = false;
+        garmentOverlay.style.top = place.top;
+        garmentOverlay.style.width = place.width;
+        garmentOverlay.style.height = place.height;
+        garmentOverlay.style.filter = cutoutTint(active, colorObj) === 'none'
+          ? 'drop-shadow(0 10px 18px rgba(23,25,28,0.16))'
+          : `${cutoutTint(active, colorObj)} drop-shadow(0 10px 18px rgba(23,25,28,0.16))`;
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Studio ${gender === 'male' ? 'Boy' : 'Girl'} model with original outfit overlay (skin &amp; face never tinted). Toggle <strong>3D</strong> to morph body measurements.`;
+      } else {
+        // Pure clean studio base model (no overlay)
+        garmentOverlay.hidden = true;
+        stageNotice.innerHTML = `<strong>UI Prototype:</strong> Studio ${gender === 'male' ? 'Boy' : 'Girl'} base model. Click any outfit on the hanger to try it on, or toggle <strong>3D</strong> to morph body measurements.`;
+      }
+      hotspotsEl.innerHTML = '';
     }
 
     function renderHanger() {
       const q = hangerQuery.trim().toLowerCase();
-      // Put photorealistic studio looks first, then all real transparent cutouts
       const sorted = outfits.slice().sort((a, b) => {
-        const score = x => x.id === 'prod-fashion-01' ? 0 : (x.id === 'prod-fashion-09' ? 1 : (CUTOUT_FILES[x.id] ? 2 : 3));
+        const score = x => x.id === 'prod-fsh-15' ? 0 : (x.id === 'prod-fsh-13' ? 1 : (CUTOUT_FILES[x.id] ? 2 : 3));
         return score(a) - score(b);
       }).filter(o => !q || [o.name, o.brand, o.gender, o.garmentSlot].join(' ').toLowerCase().includes(q));
 
@@ -252,7 +342,7 @@
 
       if (!wornProds.length) {
         wornThumbs.innerHTML = '';
-        wornDetail.innerHTML = `<p class="text-xs muted">Select an outfit from <strong>On a hanger</strong> to inspect details.</p>`;
+        wornDetail.innerHTML = `<p class="text-xs muted">Select an outfit from <strong>On a hanger</strong> to try on the model.</p>`;
         return;
       }
 
@@ -321,32 +411,74 @@
       PB.qs('#fr-height').value = params.height;
     }
 
+    function readLiveParams() {
+      const def = defaultP[gender];
+      params = {
+        chest: Math.max(68, Math.min(136, Number(PB.qs('#fr-chest').value) || def.chest)),
+        waist: Math.max(52, Math.min(126, Number(PB.qs('#fr-waist').value) || def.waist)),
+        hips:  Math.max(72, Math.min(146, Number(PB.qs('#fr-hips').value) || def.hips)),
+        height: Math.max(142, Math.min(208, Number(PB.qs('#fr-height').value) || def.height))
+      };
+    }
+
     /* ---------- Events ---------- */
+    ['#fr-chest', '#fr-waist', '#fr-hips', '#fr-height'].forEach(sel => {
+      const el = PB.qs(sel);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const raw = Number(el.value);
+        if (!Number.isFinite(raw) || raw < 40) return;
+        readLiveParams();
+        persist();
+        renderStage();
+      });
+    });
+
     PB.qs('#fr-params-form').addEventListener('submit', e => {
       e.preventDefault();
-      params = {
-        chest: Math.max(65, Math.min(138, Number(PB.qs('#fr-chest').value) || 88)),
-        waist: Math.max(52, Math.min(128, Number(PB.qs('#fr-waist').value) || 68)),
-        hips: Math.max(70, Math.min(148, Number(PB.qs('#fr-hips').value) || 94)),
-        height: Math.max(140, Math.min(212, Number(PB.qs('#fr-height').value) || 168))
-      };
+      readLiveParams();
       const active = getActive();
-      const rec = recommendSize(params, active);
+      const rec = recSizeFor(params, active);
       wornIds.forEach(id => {
         const p = outfits.find(o => o.id === id);
-        if (p) selections[id] = Object.assign({}, ensureSelection(p), { size: recommendSize(params, p) });
+        if (p) selections[id] = Object.assign({}, ensureSelection(p), { size: recSizeFor(params, p) });
       });
-      fitNote.textContent = `Recommended size: ${rec} (applied to worn items)`;
       persist();
+      renderParams();
       renderWearing();
       renderStage();
       PB.toast(`Fit confirmed — recommended size ${rec}.`);
     });
 
+    genderBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.frGender === 'male' ? 'male' : 'female';
+        if (next === gender) return;
+        gender = next;
+        params = Object.assign({}, defaultP[gender]);
+        renderParams();
+        persist();
+        renderStage();
+      });
+    });
+
+    if (modeBtn && stage3d) {
+      modeBtn.addEventListener('click', () => {
+        mode = mode === '3d' ? 'photo' : '3d';
+        renderStage();
+      });
+    }
+
     hangerRail.addEventListener('click', e => {
       const btn = e.target.closest('[data-hanger]');
       if (!btn) return;
       const id = btn.dataset.hanger;
+      const picked = outfits.find(o => o.id === id);
+      if (picked && (picked.gender === 'male' || picked.gender === 'female') && picked.gender !== gender) {
+        gender = picked.gender;
+        params = Object.assign({}, defaultP[gender]);
+        renderParams();
+      }
       if (!wornIds.includes(id)) {
         wornIds.unshift(id);
         if (wornIds.length > 3) wornIds.pop();
@@ -384,6 +516,12 @@
       const pick = e.target.closest('[data-pick-worn]');
       if (pick) {
         selectedId = pick.dataset.pickWorn;
+        const p = outfits.find(o => o.id === selectedId);
+        if (p && (p.gender === 'male' || p.gender === 'female') && p.gender !== gender) {
+          gender = p.gender;
+          params = Object.assign({}, defaultP[gender]);
+          renderParams();
+        }
         viewIdx = 0;
         persist();
         renderHanger();
@@ -396,6 +534,7 @@
       const col = e.target.closest('[data-color]');
       if (col) {
         const a = getActive();
+        if (!a) return;
         selections[a.id] = Object.assign({}, ensureSelection(a), { color: col.dataset.color });
         persist();
         renderWearing();
@@ -405,6 +544,7 @@
       const sz = e.target.closest('[data-size]');
       if (sz) {
         const a = getActive();
+        if (!a) return;
         selections[a.id] = Object.assign({}, ensureSelection(a), { size: sz.dataset.size });
         persist();
         renderWearing();
@@ -412,25 +552,38 @@
       }
     });
 
-    hotspotsEl.addEventListener('click', e => {
-      const hs = e.target.closest('[data-hs]');
-      if (!hs) return;
-      const tid = hs.dataset.hs;
-      if (outfits.some(o => o.id === tid)) {
-        if (!wornIds.includes(tid)) wornIds = [tid].concat(wornIds).slice(0, 3);
-        selectedId = tid;
-        viewIdx = 0;
-        persist();
-        renderHanger();
-        renderWearing();
+    PB.qs('#fr-zoom-in').addEventListener('click', () => {
+      if (mode === '3d' && stage3d && !(userPhotoUrl && consentChecked)) {
+        stage3d.zoomBy(-0.35);
+      } else {
+        zoomLevel = Math.min(1.4, +(zoomLevel + 0.12).toFixed(2));
         renderStage();
       }
     });
-
-    PB.qs('#fr-zoom-in').addEventListener('click', () => { zoomLevel = Math.min(1.4, +(zoomLevel + 0.12).toFixed(2)); renderStage(); });
-    PB.qs('#fr-zoom-out').addEventListener('click', () => { zoomLevel = Math.max(0.88, +(zoomLevel - 0.12).toFixed(2)); renderStage(); });
-    PB.qs('#fr-angle-prev').addEventListener('click', () => { viewIdx = (viewIdx + 2) % 3; renderStage(); });
-    PB.qs('#fr-angle-next').addEventListener('click', () => { viewIdx = (viewIdx + 1) % 3; renderStage(); });
+    PB.qs('#fr-zoom-out').addEventListener('click', () => {
+      if (mode === '3d' && stage3d && !(userPhotoUrl && consentChecked)) {
+        stage3d.zoomBy(0.35);
+      } else {
+        zoomLevel = Math.max(0.88, +(zoomLevel - 0.12).toFixed(2));
+        renderStage();
+      }
+    });
+    PB.qs('#fr-angle-prev').addEventListener('click', () => {
+      if (mode === '3d' && stage3d && !(userPhotoUrl && consentChecked)) {
+        stage3d.rotateBy(-Math.PI / 3);
+      } else {
+        viewIdx = (viewIdx + 2) % 3;
+        renderStage();
+      }
+    });
+    PB.qs('#fr-angle-next').addEventListener('click', () => {
+      if (mode === '3d' && stage3d && !(userPhotoUrl && consentChecked)) {
+        stage3d.rotateBy(Math.PI / 3);
+      } else {
+        viewIdx = (viewIdx + 1) % 3;
+        renderStage();
+      }
+    });
 
     const consentBox = PB.qs('#fr-privacy-consent');
     const photoInput = PB.qs('#fr-photo-input');

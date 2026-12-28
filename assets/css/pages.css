@@ -769,7 +769,7 @@
   align-items: stretch;
 }
 
-/* Open Airy Left Stage */
+/* Open Airy Left Stage — matched to twin studio model seamless cool-grey backdrop */
 .rush-stage {
   position: relative;
   min-height: 590px;
@@ -778,7 +778,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 20px;
-  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #EFF3F6 62%, #E5EBEF 100%);
+  background: radial-gradient(circle at 50% 42%, #ECEFF2 0%, #E1E5E8 66%, #D7DCE0 100%);
 }
 
 .rush-zoom-col {
@@ -814,9 +814,105 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 8px;
-  padding-bottom: 108px;
+  padding-top: 4px;
+  padding-bottom: 0;
 }
+
+.rush-studio-rig {
+  position: relative;
+  height: 584px;
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center top;
+  transition: transform 280ms var(--ease-out);
+  z-index: 3;
+}
+.rush-studio-rig[hidden],
+.rush-garment-overlay[hidden] {
+  display: none;
+}
+
+/* Seamless edge-feathered full-body studio base (zero box border, zero eaten pixels!) */
+.rush-studio-base {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.rush-studio-base.is-uploaded {
+  border-radius: 16px;
+  object-fit: cover;
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow: 0 22px 48px rgba(23, 25, 28, 0.14);
+}
+.rush-studio-base.is-solo-garment {
+  height: 76%;
+  margin-top: -12%;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: drop-shadow(0 24px 30px rgba(23, 25, 28, 0.16));
+}
+
+/* Real transparent outfit PNG overlay anchored directly onto model torso/hips */
+.rush-garment-overlay {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+  transition: width 220ms var(--ease-out), height 220ms var(--ease-out), top 220ms var(--ease-out), filter 200ms ease;
+}
+
+.rush-3d-host {
+  position: absolute;
+  inset: 0;
+  bottom: 92px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+.rush-3d-host[hidden],
+.rush-model-img[hidden] {
+  display: none;
+}
+
+.rush-mode-btn {
+  margin-top: 0.25rem;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(23, 25, 28, 0.12);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  color: var(--color-black);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.rush-mode-btn:hover:not(:disabled) {
+  background: var(--color-blue-50);
+  transform: scale(1.05);
+}
+.rush-mode-btn[aria-pressed="true"] {
+  background: var(--color-black);
+  color: var(--color-white);
+  border-color: var(--color-black);
+}
+.rush-mode-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .rush-model-img {
   max-height: 495px;
@@ -841,6 +937,16 @@
   max-height: 445px;
   filter: drop-shadow(0 24px 30px rgba(23, 25, 28, 0.16));
   margin-top: 22px;
+}
+
+.rush-model-img.is-model-cutout {
+  max-height: 560px;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 22px 34px rgba(23, 25, 28, 0.13));
+  margin-top: 4px;
 }
 
 .rush-hotspots {
@@ -1039,6 +1145,37 @@
   flex-direction: column;
 }
 
+.rush-card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.rush-card-head-row .rush-card-title { margin-bottom: 0; }
+
+.rush-mini-gender {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-grey-100);
+  border: 1px solid var(--color-grey-200);
+}
+.rush-mini-gender button {
+  height: 24px;
+  padding: 0 0.62rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-muted);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.rush-mini-gender button.is-active {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
 .rush-card-title {
   font-family: var(--font-display);
   font-size: 0.98rem;
@@ -1103,6 +1240,10 @@
   min-height: 1em;
   font-weight: var(--fw-semibold);
 }
+.rush-fit-note[data-tone="danger"] { color: #9F3038; }
+.rush-fit-note[data-tone="warning"] { color: #8A5B14; }
+.rush-fit-note[data-tone="success"] { color: #266048; }
+.rush-fit-note[data-tone="info"] { color: var(--color-blue-deep); }
 
 /* You are wearing split: left vertical thumb rail + right clean detail */
 .rush-wearing-layout {
