@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Fitting Room (Outfits Only) — PrimeBazaar</title>
-  <meta name="description" content="Interactive AI Fitting Room UI prototype strictly for PrimeBazaar fashion and outfit products.">
+  <meta name="description" content="Interactive AI Fitting Room UI prototype with Boy and Girl mannequins, garment-only colour changes and live size draping — strictly for fashion outfits.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,6 @@
   <header id="site-header"></header>
 
   <main id="main-content" class="fitting-page-bg">
-    <!-- Reference 4 Interactive Shell adapted to PrimeBazaar Soft-Blue Theme & Outfits ONLY -->
     <div class="container">
       <div class="fitting-shell">
         <!-- Top Bar -->
@@ -39,41 +38,54 @@
         </div>
 
         <div class="fitting-workspace">
-          <!-- Left / Center Stage + Bottom Hanger Rail -->
+          <!-- Left / Center Mannequin Stage + Bottom Hanger Rail -->
           <div class="fitting-stage-col">
             <div class="fitting-stage">
               <div class="fitting-loading-overlay" id="fr-loading">
                 <div class="spinner"></div>
-                <span class="text-sm" id="fr-loading-text" style="font-weight:600">Updating preview...</span>
+                <span class="text-sm" id="fr-loading-text" style="font-weight:600">Updating outfit...</span>
               </div>
 
-              <!-- Zoom Controls -->
+              <!-- Boy / Girl Mannequin Selector (Top-Left) -->
+              <div class="fr-gender-switch" role="group" aria-label="Choose mannequin model">
+                <button type="button" class="fr-gender-btn is-active" data-fr-gender="female">Girl Model</button>
+                <button type="button" class="fr-gender-btn" data-fr-gender="male">Boy Model</button>
+              </div>
+
+              <!-- Zoom & Measure Guide Controls -->
               <div class="fitting-stage-controls">
-                <button type="button" class="icon-btn" id="fr-zoom-in" aria-label="Zoom in">+</button>
-                <button type="button" class="icon-btn" id="fr-zoom-out" aria-label="Zoom out">−</button>
+                <button type="button" class="icon-btn" id="fr-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+                <button type="button" class="icon-btn" id="fr-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+                <button type="button" class="icon-btn is-active" id="fr-toggle-guides" aria-label="Toggle measurement guide lines" title="Measurement lines">cm</button>
               </div>
 
-              <!-- Fabric Detail Zoom Loupe Circle (Image 4 Signature) -->
-              <div class="fitting-loupe" title="Active garment fabric close-up">
-                <img id="fr-loupe-img" src="../assets/images/extra-knit.jpg" alt="Fabric weave close-up">
-                <div class="fitting-loupe-label" id="fr-loupe-label">Fabric Detail</div>
+              <!-- Active Garment Catalog Photo Loupe + Isolated Garment Color Dot -->
+              <div class="fitting-loupe" title="Original product photo & selected garment colour">
+                <img id="fr-loupe-img" src="../assets/images/model-fitting-alt.jpg" alt="Original product photo">
+                <span class="fr-loupe-swatch" id="fr-loupe-swatch" aria-hidden="true"></span>
+                <div class="fitting-loupe-label" id="fr-loupe-label">Fabric</div>
               </div>
 
-              <!-- Model / Outfit Preview Canvas -->
-              <div class="fitting-model-wrap">
-                <img id="fr-model-img" class="fitting-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Outfit fitting preview">
-                <div id="fr-hotspots"></div>
+              <!-- Live Articulated Boy / Girl Mannequin Host (NEVER tinted as a whole!) -->
+              <div class="fr-mannequin-host" id="fr-mannequin-host"></div>
+
+              <!-- Unmodified Catalog Photo / Local Photo Preview (Hidden in Mannequin mode) -->
+              <div class="fitting-model-wrap" style="pointer-events:none">
+                <img id="fr-model-img" class="fitting-model-img" src="../assets/images/model-fitting-alt.jpg" alt="Product photo preview" style="display:none">
               </div>
 
-              <!-- Rotate / View Arrows -->
+              <!-- Floating Fit Readout Pill -->
+              <div class="fr-stage-fit-pill tone-success" id="fr-stage-fit-pill"></div>
+
+              <!-- View Mode Toggle Bar (Mannequin Fit <-> Original Catalog Photo) -->
               <div class="fitting-angle-bar">
-                <button type="button" id="fr-angle-prev" aria-label="Previous view">↺</button>
-                <span id="fr-angle-label">Front Look</span>
-                <button type="button" id="fr-angle-next" aria-label="Next view">↻</button>
+                <button type="button" id="fr-angle-prev" aria-label="Switch view">↺</button>
+                <span id="fr-angle-label">Mannequin Fit</span>
+                <button type="button" id="fr-angle-next" aria-label="Switch view">↻</button>
               </div>
             </div>
 
-            <!-- Prototype Transparency & Privacy-Consented Local Photo Preview -->
+            <!-- Transparency Notice -->
             <div class="notice-banner" id="fr-stage-notice"></div>
 
             <!-- Optional Consent-Gated Local Photo Preview -->
@@ -87,15 +99,23 @@
                   Upload Photo
                   <input type="file" id="fr-photo-input" accept="image/*" hidden disabled>
                 </label>
-                <button type="button" class="btn btn-ghost btn-sm" id="fr-reset-photo" style="display:none">Reset Model</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="fr-reset-photo" style="display:none">Reset Mannequin</button>
               </div>
             </div>
 
-            <!-- Bottom "On a hanger" Carousel (Image 4 Signature — Fashion Outfits ONLY!) -->
+            <!-- Bottom "On a hanger" Rail (With All / Girl / Boy / Unisex Filter!) -->
             <div class="hanger-panel">
               <div class="hanger-head">
-                <strong style="font-family:var(--font-display);font-size:0.98rem">On a hanger <span class="text-xs muted">(Fashion outfits only)</span></strong>
-                <div class="shop-search-inline" style="height:36px;min-width:200px">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <strong style="font-family:var(--font-display);font-size:0.98rem">On a hanger</strong>
+                  <div class="filter-chips">
+                    <button type="button" class="chip is-active" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="all">All (30)</button>
+                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="female">Girl</button>
+                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="male">Boy</button>
+                    <button type="button" class="chip" style="padding:0.25rem 0.62rem;font-size:0.72rem" data-hanger-filter="unisex">Unisex</button>
+                  </div>
+                </div>
+                <div class="shop-search-inline" style="height:36px;min-width:190px">
                   <input type="search" id="fr-hanger-search" placeholder="Filter outfits..." aria-label="Filter outfits on hanger">
                 </div>
               </div>
@@ -107,42 +127,42 @@
           <div class="fitting-side-col">
             <div class="fitting-card">
               <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700">Your parameters</h2>
-              <p class="text-xs muted" style="margin-top:0.2rem">Enter measurements to calculate a recommended size.</p>
+              <p class="text-xs muted" style="margin-top:0.2rem">Adjust body measurements to reshape the mannequin &amp; compute live ease.</p>
               <form id="fr-params-form">
                 <div class="param-grid">
-                  <div class="param-field"><label for="fr-chest">Chest (cm)</label><input id="fr-chest" type="number" min="60" max="140" value="88"></div>
-                  <div class="param-field"><label for="fr-waist">Waist (cm)</label><input id="fr-waist" type="number" min="50" max="130" value="68"></div>
-                  <div class="param-field"><label for="fr-hips">Hips (cm)</label><input id="fr-hips" type="number" min="65" max="150" value="94"></div>
-                  <div class="param-field"><label for="fr-height">Height (cm)</label><input id="fr-height" type="number" min="135" max="215" value="168"></div>
+                  <div class="param-field"><label for="fr-chest">Chest (cm)</label><input id="fr-chest" type="number" min="65" max="138" value="88"></div>
+                  <div class="param-field"><label for="fr-waist">Waist (cm)</label><input id="fr-waist" type="number" min="52" max="128" value="68"></div>
+                  <div class="param-field"><label for="fr-hips">Hips (cm)</label><input id="fr-hips" type="number" min="70" max="148" value="94"></div>
+                  <div class="param-field"><label for="fr-height">Height (cm)</label><input id="fr-height" type="number" min="140" max="212" value="168"></div>
                 </div>
-                <button type="submit" class="btn btn-blue btn-block">Confirm &amp; Recommend Size</button>
-                <div class="notice-banner success mt-2" id="fr-fit-result" style="display:none;margin-top:0.65rem"></div>
+                <button type="submit" class="btn btn-blue btn-block">Confirm &amp; Update Fit</button>
+                <div class="notice-banner success" id="fr-fit-result" style="display:none;margin-top:0.65rem"></div>
               </form>
             </div>
 
             <div class="fitting-card">
               <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin-bottom:0.8rem">You are wearing</h2>
               <div id="fr-worn-list" style="display:flex;flex-direction:column;gap:0.75rem"></div>
-              <button type="button" class="btn btn-primary btn-lg btn-block mt-4" id="fr-add-bag" style="margin-top:1rem">Add Outfit to Bag</button>
+              <button type="button" class="btn btn-primary btn-lg btn-block" id="fr-add-bag" style="margin-top:1rem">Add Outfit to Bag</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Lower Informational Section (meets 3-4 section standard) -->
+      <!-- Info Strip -->
       <section class="section-sm">
         <div class="values-grid">
           <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Fashion Outfits Exclusively</h3>
-            <p class="text-sm muted mt-2">Per SRS FR-21, non-fashion categories (electronics, beauty, home, grocery and non-outfit sports gear) never display this tool.</p>
+            <h3 style="font-family:var(--font-display);font-weight:700">Boy &amp; Girl Mannequins</h3>
+            <p class="text-sm muted mt-2">Automatically switches between Boy and Girl studio models based on the outfit you pick — or toggle manually anytime for unisex items.</p>
           </div>
           <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Privacy-First Architecture</h3>
-            <p class="text-sm muted mt-2">Photos stay client-side only with explicit consent. Production AI try-on requires an approved third-party API and privacy notice.</p>
+            <h3 style="font-family:var(--font-display);font-weight:700">Garment-Only Colours</h3>
+            <p class="text-sm muted mt-2">Selecting a colour swatch updates only the dress or top fabric — skin tone, hair, shoes and studio background stay completely natural.</p>
           </div>
           <div class="card">
-            <h3 style="font-family:var(--font-display);font-weight:700">Easy 30-Day Exchanges</h3>
-            <p class="text-sm muted mt-2">Still deciding between two sizes? Eligible outfits include complimentary exchanges via My Account.</p>
+            <h3 style="font-family:var(--font-display);font-weight:700">Live Size Draping</h3>
+            <p class="text-sm muted mt-2">Switch between XS, S, M, L and XL to see the outfit visibly tighten, fit or loosen on the mannequin with exact cm ease.</p>
           </div>
         </div>
       </section>
@@ -155,6 +175,7 @@
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
   <script src="../assets/js/components.js" defer></script>
+  <script src="../assets/js/mannequin.js" defer></script>
   <script src="../assets/js/fitting-room.js" defer></script>
 </body>
 </html>

@@ -736,6 +736,175 @@
   z-index: 4;
 }
 
+.fitting-stage-controls .icon-btn {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: var(--fw-bold);
+}
+
+/* Boy / Girl Mannequin Segmented Toggle */
+.fr-gender-switch {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--color-grey-200);
+  box-shadow: var(--shadow-sm);
+  z-index: 6;
+}
+
+.fr-gender-btn {
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-muted);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.fr-gender-btn:hover {
+  color: var(--color-black);
+}
+
+.fr-gender-btn.is-active {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+/* Articulated Mannequin Host (dead-center inside stage!) */
+.fr-mannequin-host {
+  position: relative;
+  width: min(360px, 82%);
+  height: 515px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 22px;
+  padding-bottom: 36px;
+  transition: transform 260ms var(--ease-out);
+  z-index: 2;
+}
+
+.pb-mannequin-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 490px;
+  filter: drop-shadow(0 18px 26px rgba(23, 25, 28, 0.08));
+}
+
+.pb-mannequin-figure {
+  transition: transform 320ms var(--ease-out);
+}
+
+.pb-garment-layer {
+  transition: transform 280ms var(--ease-out);
+}
+
+.fitting-stage .fitting-model-wrap {
+  position: absolute;
+  inset: 0;
+  width: min(370px, 78%);
+  height: 82%;
+  margin: auto;
+  z-index: 3;
+}
+
+/* Active Garment Color Swatch Dot on Fabric Loupe */
+.fr-loupe-swatch {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  box-shadow: var(--shadow-sm);
+  z-index: 5;
+}
+
+/* Floating Live Fit Status Pill */
+.fr-stage-fit-pill {
+  position: absolute;
+  bottom: 3.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  border: 1px solid var(--color-grey-200);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-xs);
+  z-index: 5;
+}
+.fr-stage-fit-pill.tone-success { border-color: #B7DEC9; color: var(--color-success); }
+.fr-stage-fit-pill.tone-warning { border-color: #EBDAB4; color: var(--color-warning); }
+.fr-stage-fit-pill.tone-danger  { border-color: #EBC4CB; color: var(--color-danger); }
+.fr-stage-fit-pill.tone-info    { border-color: var(--color-blue); color: var(--color-blue-dark); }
+
+/* Hanger Item Gender Tag */
+.hanger-gender-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  font-style: normal;
+  font-size: 0.54rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-black);
+  border: 1px solid var(--color-grey-200);
+  z-index: 2;
+}
+.hanger-gender-tag.tag-male { background: #DCE8F2; color: #244056; border-color: #AFC9D8; }
+.hanger-gender-tag.tag-female { background: #F5E6EA; color: #6E3443; border-color: #E6C7D0; }
+
+/* Live Fit Gauge Bar inside "You are wearing" */
+.fit-gauge-wrap {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-grey-50);
+  border: 1px solid var(--color-grey-200);
+}
+.fit-gauge-track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #EBC4CB 0%, #B7DEC9 50%, #AFC9D8 100%);
+}
+.fit-gauge-marker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-black);
+  border: 2px solid var(--color-white);
+  box-shadow: var(--shadow-xs);
+  transition: left 260ms var(--ease-out);
+}
+.fit-gauge-marker.tone-success { background: var(--color-success); }
+.fit-gauge-marker.tone-warning { background: var(--color-warning); }
+.fit-gauge-marker.tone-danger  { background: var(--color-danger); }
+.fit-gauge-marker.tone-info    { background: var(--color-blue-deep); }
+.fit-gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  color: var(--color-muted);
+  margin-top: 0.3rem;
+}
+
 .fitting-loupe {
   position: absolute;
   top: 1.25rem;
@@ -1689,7 +1858,23 @@
     height: 82px;
   }
   .fitting-stage {
-    min-height: 410px;
+    min-height: 440px;
+  }
+  .fr-mannequin-host {
+    height: 410px;
+    width: min(300px, 84%);
+  }
+  .fr-gender-switch {
+    top: 0.65rem;
+    left: 0.65rem;
+  }
+  .fr-gender-btn {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.7rem;
+  }
+  .fr-stage-fit-pill {
+    font-size: 0.68rem;
+    bottom: 3.45rem;
   }
 }
 

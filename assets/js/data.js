@@ -4,6 +4,8 @@
    - STRICT RULE 1: ZERO repeated primary product images across all 180 items
    - STRICT RULE 2: isOutfit === true ONLY on Fashion & Clothing products (30).
      All 150 non-fashion products have isOutfit: false.
+   - Fashion outfits carry gender (male|female|unisex), garmentSlot (top|bottom|dress|full),
+     garmentType & isolated garment color palettes for the Boy/Girl Mannequin Fitting Room.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -135,7 +137,7 @@
     ],
     "fittingImage": "assets/images/model-fitting-alt.jpg",
     "fabricImage": "assets/images/extra-knit.jpg",
-    "garmentSlot": "Full Outfit",
+    "garmentSlot": "full",
     "hotspots": [
       {
         "x": 50,
@@ -155,17 +157,26 @@
       {
         "name": "Oatmeal & Powder Blue",
         "hex": "#AFC9D8",
-        "filter": "none"
+        "topHex": "#DED5C7",
+        "bottomHex": "#AFC9D8"
       },
       {
-        "name": "Slate Mist",
+        "name": "Frost & Slate",
         "hex": "#58798C",
-        "filter": "saturate(0.8) hue-rotate(8deg) brightness(0.95)"
+        "topHex": "#F1F3F5",
+        "bottomHex": "#58798C"
       },
       {
-        "name": "Stone Grey",
-        "hex": "#B9BDC2",
-        "filter": "saturate(0.25)"
+        "name": "Sage & Stone",
+        "hex": "#8AA294",
+        "topHex": "#E5E2DC",
+        "bottomHex": "#8AA294"
+      },
+      {
+        "name": "Charcoal & Cream",
+        "hex": "#2B2F34",
+        "topHex": "#F3EFE8",
+        "bottomHex": "#2B2F34"
       }
     ],
     "sizes": [
@@ -185,7 +196,9 @@
     },
     "materialsNote": "OEKO-TEX certified breathable knit with zero-itch interior seams and soft-blue enzyme wash.",
     "storeAvailability": "In stock online · Ready for click-and-collect in Chennai, Bengaluru & Mumbai.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day size exchange or return."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day size exchange or return.",
+    "gender": "female",
+    "garmentType": "knit-set"
   },
   {
     "id": "prod-fashion-02",
@@ -219,23 +232,28 @@
     ],
     "fittingImage": "assets/images/prod-fashion-hoodie.jpg",
     "fabricImage": "assets/images/prod-fashion-hoodie.jpg",
-    "garmentSlot": "Outerwear / Top",
+    "garmentSlot": "top",
     "meta": "420 GSM organic fleece · Boxy fit",
     "colors": [
       {
         "name": "Frost White",
-        "hex": "#F1F3F5",
-        "filter": "none"
+        "hex": "#ECEFF2"
       },
       {
         "name": "Mist Blue",
-        "hex": "#AFC9D8",
-        "filter": "sepia(0.25) hue-rotate(175deg) saturate(1.2) brightness(0.96)"
+        "hex": "#AFC9D8"
+      },
+      {
+        "name": "Deep Slate",
+        "hex": "#58798C"
       },
       {
         "name": "Charcoal",
-        "hex": "#2B2F34",
-        "filter": "brightness(0.45) contrast(1.1)"
+        "hex": "#2B2F34"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#CBBBA6"
       }
     ],
     "sizes": [
@@ -255,7 +273,9 @@
     },
     "materialsNote": "GOTS-certified heavyweight cotton fleece brushed for soft cloud-like warmth.",
     "storeAvailability": "Available across all flagship pickup counters.",
-    "deliveryNote": "Dispatched within 24 hours · 30-day returns."
+    "deliveryNote": "Dispatched within 24 hours · 30-day returns.",
+    "gender": "unisex",
+    "garmentType": "hoodie"
   },
   {
     "id": "prod-fashion-03",
@@ -289,18 +309,24 @@
     ],
     "fittingImage": "assets/images/extra-blazer2.jpg",
     "fabricImage": "assets/images/extra-blazer2.jpg",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "meta": "Breathable soft denim · Button front",
     "colors": [
       {
         "name": "Soft Sky Wash",
-        "hex": "#94B3C7",
-        "filter": "none"
+        "hex": "#8FB1C6"
       },
       {
         "name": "Deep Indigo",
-        "hex": "#466176",
-        "filter": "brightness(0.8) saturate(1.25)"
+        "hex": "#435F75"
+      },
+      {
+        "name": "Pearl White",
+        "hex": "#EDF0F2"
+      },
+      {
+        "name": "Olive Mist",
+        "hex": "#8C9B8A"
       }
     ],
     "sizes": [
@@ -319,7 +345,9 @@
     },
     "materialsNote": "Low-water dye process with smooth breathable drape ideal for warm climates.",
     "storeAvailability": "Low stock at Mumbai · Full stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · Hassle-free exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · Hassle-free exchanges.",
+    "gender": "female",
+    "garmentType": "chambray-dress"
   },
   {
     "id": "prod-fashion-04",
@@ -353,18 +381,24 @@
     ],
     "fittingImage": "assets/images/extra-jacket.jpg",
     "fabricImage": "assets/images/extra-jacket.jpg",
-    "garmentSlot": "Outerwear",
+    "garmentSlot": "top",
     "meta": "Supple vegan leather · Cropped fit",
     "colors": [
       {
         "name": "Obsidian Black",
-        "hex": "#17191C",
-        "filter": "none"
+        "hex": "#1E2126"
       },
       {
         "name": "Deep Slate",
-        "hex": "#3D505E",
-        "filter": "sepia(0.3) hue-rotate(175deg) brightness(1.08)"
+        "hex": "#3D5363"
+      },
+      {
+        "name": "Espresso Brown",
+        "hex": "#5A4035"
+      },
+      {
+        "name": "Burgundy",
+        "hex": "#6E323C"
       }
     ],
     "sizes": [
@@ -384,7 +418,9 @@
     },
     "materialsNote": "100% animal-free supple outer crafted to age smoothly without cracking.",
     "storeAvailability": "In stock online and at Bengaluru Studio.",
-    "deliveryNote": "Protective garment-box dispatch · 30-day returns."
+    "deliveryNote": "Protective garment-box dispatch · 30-day returns.",
+    "gender": "female",
+    "garmentType": "moto-jacket"
   },
   {
     "id": "prod-fashion-05",
@@ -418,23 +454,28 @@
     ],
     "fittingImage": "assets/images/prod-fashion-tshirt.jpg",
     "fabricImage": "assets/images/prod-fashion-tshirt.jpg",
-    "garmentSlot": "Top",
+    "garmentSlot": "top",
     "meta": "240 GSM combed cotton · Air-feel drape",
     "colors": [
       {
         "name": "Optic White",
-        "hex": "#FFFFFF",
-        "filter": "none"
+        "hex": "#F5F7F9"
       },
       {
         "name": "Ice Blue",
-        "hex": "#CFE0EA",
-        "filter": "sepia(0.28) hue-rotate(175deg) saturate(1.1)"
+        "hex": "#C5DAE6"
       },
       {
         "name": "Near Black",
-        "hex": "#17191C",
-        "filter": "invert(0.88)"
+        "hex": "#1E2126"
+      },
+      {
+        "name": "Muted Sage",
+        "hex": "#94A99B"
+      },
+      {
+        "name": "Warm Oat",
+        "hex": "#DDD1BE"
       }
     ],
     "sizes": [
@@ -454,7 +495,9 @@
     },
     "materialsNote": "Breathable air-feel weave resists twisting and fading over 50+ washes.",
     "storeAvailability": "In stock across all sizes.",
-    "deliveryNote": "Standard 3–5 days or Express next-day."
+    "deliveryNote": "Standard 3–5 days or Express next-day.",
+    "gender": "unisex",
+    "garmentType": "tshirt"
   },
   {
     "id": "prod-fashion-06",
@@ -488,18 +531,24 @@
     ],
     "fittingImage": "assets/images/model-fitting-alt.jpg",
     "fabricImage": "assets/images/extra-knit.jpg",
-    "garmentSlot": "Top / Knit",
+    "garmentSlot": "top",
     "meta": "Soft wool-cotton blend · Slate weave",
     "colors": [
       {
         "name": "Slate & Oat",
-        "hex": "#58798C",
-        "filter": "none"
+        "hex": "#58798C"
       },
       {
-        "name": "Frost Grey",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Powder Blue & Cream",
+        "hex": "#97B8CB"
+      },
+      {
+        "name": "Charcoal & Frost",
+        "hex": "#3A424B"
+      },
+      {
+        "name": "Terracotta & Oat",
+        "hex": "#A9715B"
       }
     ],
     "sizes": [
@@ -517,7 +566,9 @@
     },
     "materialsNote": "Spun from traceable recycled wool blends for breathable insulation.",
     "storeAvailability": "Limited seasonal batch — ready to ship.",
-    "deliveryNote": "Free shipping · 30-day size swap."
+    "deliveryNote": "Free shipping · 30-day size swap.",
+    "gender": "unisex",
+    "garmentType": "fair-isle"
   },
   {
     "id": "prod-fashion-07",
@@ -551,18 +602,24 @@
     ],
     "fittingImage": "assets/images/extra-coat.jpg",
     "fabricImage": "assets/images/extra-coat.jpg",
-    "garmentSlot": "Outerwear",
+    "garmentSlot": "top",
     "meta": "Water-repellent twill · Minimal zip",
     "colors": [
       {
         "name": "Warm Clay",
-        "hex": "#B48470",
-        "filter": "none"
+        "hex": "#B48470"
       },
       {
         "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "hue-rotate(185deg) saturate(0.8)"
+        "hex": "#58798C"
+      },
+      {
+        "name": "Forest Sage",
+        "hex": "#5D7265"
+      },
+      {
+        "name": "Obsidian",
+        "hex": "#23272D"
       }
     ],
     "sizes": [
@@ -580,7 +637,9 @@
     },
     "materialsNote": "Lightweight breathable shell engineered for transitional weather.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Express dispatch within 24–48 hours."
+    "deliveryNote": "Express dispatch within 24–48 hours.",
+    "gender": "unisex",
+    "garmentType": "bomber"
   },
   {
     "id": "prod-fashion-08",
@@ -613,18 +672,24 @@
     ],
     "fittingImage": "assets/images/extra-pants.jpg",
     "fabricImage": "assets/images/extra-pants.jpg",
-    "garmentSlot": "Bottoms",
+    "garmentSlot": "bottom",
     "meta": "Stretch cotton twill · Tapered ankle",
     "colors": [
       {
         "name": "Soft Blush Stone",
-        "hex": "#D8BEB5",
-        "filter": "none"
+        "hex": "#D8BEB5"
       },
       {
         "name": "Powder Blue",
-        "hex": "#AFC9D8",
-        "filter": "hue-rotate(190deg) saturate(0.95)"
+        "hex": "#AFC9D8"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#30363E"
+      },
+      {
+        "name": "Sage Grey",
+        "hex": "#9BA8A1"
       }
     ],
     "sizes": [
@@ -642,7 +707,9 @@
     },
     "materialsNote": "Currently restocking — save to wishlist for restock alerts.",
     "storeAvailability": "Restocking next week.",
-    "deliveryNote": "Notify-me via wishlist supported."
+    "deliveryNote": "Notify-me via wishlist supported.",
+    "gender": "female",
+    "garmentType": "joggers"
   },
   {
     "id": "prod-fashion-09",
@@ -676,18 +743,24 @@
     ],
     "fittingImage": "assets/images/extra-blazer.jpg",
     "fabricImage": "assets/images/extra-blazer.jpg",
-    "garmentSlot": "Outerwear / Blazer",
+    "garmentSlot": "top",
     "meta": "Italian crepe wool · Sharp lapel",
     "colors": [
       {
         "name": "Jet Black",
-        "hex": "#17191C",
-        "filter": "none"
+        "hex": "#1D2025"
       },
       {
         "name": "Slate Navy",
-        "hex": "#3B5666",
-        "filter": "sepia(0.4) hue-rotate(175deg) brightness(1.15)"
+        "hex": "#3B5666"
+      },
+      {
+        "name": "Powder Blue",
+        "hex": "#AFC9D8"
+      },
+      {
+        "name": "Warm Ivory",
+        "hex": "#EAE5DC"
       }
     ],
     "sizes": [
@@ -705,7 +778,9 @@
     },
     "materialsNote": "Crease-resistant tailoring suited for travel and workdays.",
     "storeAvailability": "Available online & flagship fitting rooms.",
-    "deliveryNote": "Complimentary garment hanger & cover."
+    "deliveryNote": "Complimentary garment hanger & cover.",
+    "gender": "female",
+    "garmentType": "blazer"
   },
   {
     "id": "prod-elec-01",
@@ -2039,19 +2114,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Royal Blue Check",
+        "hex": "#4F779B"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Powder Blue Check",
+        "hex": "#9CBBD0"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Charcoal Check",
+        "hex": "#3E4650"
+      },
+      {
+        "name": "Forest Check",
+        "hex": "#4C6B5D"
       }
     ],
     "sizes": [
@@ -2072,10 +2148,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-83.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-83.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "top",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "male",
+    "garmentType": "check-shirt"
   },
   {
     "id": "prod-fsh-11",
@@ -2105,19 +2183,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Graphite Black",
+        "hex": "#22262C"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Steel Blue",
+        "hex": "#58798C"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Crisp White",
+        "hex": "#F3F5F7"
+      },
+      {
+        "name": "Navy Slate",
+        "hex": "#2D3E52"
       }
     ],
     "sizes": [
@@ -2138,10 +2217,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-84.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-84.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "top",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "male",
+    "garmentType": "graphic-tee"
   },
   {
     "id": "prod-fsh-12",
@@ -2171,19 +2252,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Slate Plaid",
+        "hex": "#5E788B"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Crimson Plaid",
+        "hex": "#8F3E44"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Olive Plaid",
+        "hex": "#5C6D59"
+      },
+      {
+        "name": "Indigo Plaid",
+        "hex": "#354962"
       }
     ],
     "sizes": [
@@ -2204,10 +2286,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-85.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-85.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "top",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "male",
+    "garmentType": "plaid-shirt"
   },
   {
     "id": "prod-fsh-13",
@@ -2237,19 +2321,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Powder Blue",
+        "hex": "#A9C4D5"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Crisp White",
+        "hex": "#F4F6F8"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Soft Sage",
+        "hex": "#95ABA0"
+      },
+      {
+        "name": "Stone Sand",
+        "hex": "#D6CCB9"
       }
     ],
     "sizes": [
@@ -2270,10 +2355,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-86.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-86.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "top",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "male",
+    "garmentType": "short-shirt"
   },
   {
     "id": "prod-fsh-14",
@@ -2303,19 +2390,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Navy Check",
+        "hex": "#364F6B"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Mist Blue Check",
+        "hex": "#AFC9D8"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Burgundy Check",
+        "hex": "#7A3B43"
+      },
+      {
+        "name": "Charcoal Check",
+        "hex": "#434A53"
       }
     ],
     "sizes": [
@@ -2336,10 +2424,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-87.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-87.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "top",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "male",
+    "garmentType": "check-shirt"
   },
   {
     "id": "prod-fsh-15",
@@ -2369,19 +2459,24 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
+        "name": "Sky Dots / White",
+        "hex": "#F3F6F9",
+        "accentHex": "#6A9BC2"
+      },
+      {
+        "name": "Powder Blue",
         "hex": "#AFC9D8",
-        "filter": "none"
+        "accentHex": "#3B5666"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Blush Cream",
+        "hex": "#F4E5E6",
+        "accentHex": "#B86E78"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Lavender Mist",
+        "hex": "#E4E2F0",
+        "accentHex": "#7A73A8"
       }
     ],
     "sizes": [
@@ -2402,10 +2497,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-162.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-162.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "polka-frock"
   },
   {
     "id": "prod-fsh-16",
@@ -2435,19 +2532,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Pastel Sky",
+        "hex": "#B7D3E3"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Soft Buttercream",
+        "hex": "#F1E8CE"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Dusty Rose",
+        "hex": "#DDAAB1"
+      },
+      {
+        "name": "Mint Dew",
+        "hex": "#BBD7CC"
       }
     ],
     "sizes": [
@@ -2468,10 +2566,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-163.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-163.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "summer-dress"
   },
   {
     "id": "prod-fsh-17",
@@ -2501,19 +2601,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Cool Grey",
+        "hex": "#8A929A"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Deep Slate",
+        "hex": "#4D6777"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Obsidian Black",
+        "hex": "#1F2328"
+      },
+      {
+        "name": "Powder Blue",
+        "hex": "#AFC9D8"
       }
     ],
     "sizes": [
@@ -2534,10 +2635,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-164.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-164.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "sheath-dress"
   },
   {
     "id": "prod-fsh-18",
@@ -2567,19 +2670,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Ice Blue",
+        "hex": "#B9D1DF"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Rose Petal",
+        "hex": "#E3B4BC"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Classic Black",
+        "hex": "#23262C"
+      },
+      {
+        "name": "Vanilla White",
+        "hex": "#F4F1EB"
       }
     ],
     "sizes": [
@@ -2600,10 +2704,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-165.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-165.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "short-frock"
   },
   {
     "id": "prod-fsh-19",
@@ -2633,19 +2739,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Berry Tartan",
+        "hex": "#863B43"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Navy Tartan",
+        "hex": "#344B63"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Forest Tartan",
+        "hex": "#3E5E4F"
+      },
+      {
+        "name": "Slate Tartan",
+        "hex": "#58798C"
       }
     ],
     "sizes": [
@@ -2666,10 +2773,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-166.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-166.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "tartan-dress"
   },
   {
     "id": "prod-fsh-20",
@@ -2699,19 +2808,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Noir Black",
+        "hex": "#191C21"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Midnight Blue",
+        "hex": "#26384C"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Deep Wine",
+        "hex": "#5D2430"
+      },
+      {
+        "name": "Emerald Slate",
+        "hex": "#2C4A46"
       }
     ],
     "sizes": [
@@ -2732,10 +2842,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-177.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-177.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "gown"
   },
   {
     "id": "prod-fsh-21",
@@ -2766,19 +2878,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Noir Leather",
+        "hex": "#1F2227"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Espresso",
+        "hex": "#4E3930"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Deep Slate",
+        "hex": "#3B5666"
+      },
+      {
+        "name": "Oxblood",
+        "hex": "#5F2B34"
       }
     ],
     "sizes": [
@@ -2799,10 +2912,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-178.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-178.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "corset-skirt"
   },
   {
     "id": "prod-fsh-22",
@@ -2833,19 +2948,24 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
+        "name": "Ivory & Black",
+        "hex": "#F2EFE9",
+        "bottomHex": "#1D2025"
+      },
+      {
+        "name": "Powder Blue & Black",
         "hex": "#AFC9D8",
-        "filter": "none"
+        "bottomHex": "#1D2025"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Dusty Rose & Black",
+        "hex": "#D8B4BC",
+        "bottomHex": "#1D2025"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "All Noir",
+        "hex": "#24282F",
+        "bottomHex": "#17191C"
       }
     ],
     "sizes": [
@@ -2866,10 +2986,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-179.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-179.webp",
-    "garmentSlot": "Top / Shirt",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "corset-skirt"
   },
   {
     "id": "prod-fsh-23",
@@ -2899,19 +3021,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Pea Sage",
+        "hex": "#88A48F"
       },
       {
-        "name": "Slate Mist",
-        "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "name": "Soft Blue",
+        "hex": "#AFC9D8"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Warm Cream",
+        "hex": "#EFE9DD"
+      },
+      {
+        "name": "Muted Terracotta",
+        "hex": "#BD8672"
       }
     ],
     "sizes": [
@@ -2932,10 +3055,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-180.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-180.webp",
-    "garmentSlot": "Dress",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "pea-dress"
   },
   {
     "id": "prod-fsh-24",
@@ -2965,19 +3090,28 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Crimson & Black",
+        "hex": "#8E2D35",
+        "topHex": "#8E2D35",
+        "bottomHex": "#1D2025"
       },
       {
-        "name": "Slate Mist",
+        "name": "Slate & Noir",
         "hex": "#58798C",
-        "filter": "saturate(0.82) hue-rotate(8deg) brightness(0.95)"
+        "topHex": "#58798C",
+        "bottomHex": "#1D2025"
       },
       {
-        "name": "Soft Neutral",
-        "hex": "#D2D8DF",
-        "filter": "saturate(0.35)"
+        "name": "Powder Blue Suit",
+        "hex": "#AFC9D8",
+        "topHex": "#AFC9D8",
+        "bottomHex": "#3B5666"
+      },
+      {
+        "name": "Classic Charcoal",
+        "hex": "#353B43",
+        "topHex": "#353B43",
+        "bottomHex": "#202429"
       }
     ],
     "sizes": [
@@ -2998,10 +3132,12 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-181.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-181.webp",
-    "garmentSlot": "Full Outfit",
+    "garmentSlot": "full",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
-    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns."
+    "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
+    "gender": "female",
+    "garmentType": "suit"
   },
   {
     "id": "prod-fsh-25",
@@ -3030,18 +3166,24 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-3.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-3.jpg",
-    "garmentSlot": "Outerwear",
+    "garmentSlot": "top",
     "meta": "Structured twill · Sand khaki",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Sand Khaki",
+        "hex": "#BEA88C"
       },
       {
         "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "hex": "#4C6475"
+      },
+      {
+        "name": "Olive Drab",
+        "hex": "#636E59"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#2F353C"
       }
     ],
     "sizes": [
@@ -3060,7 +3202,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "male",
+    "garmentType": "field-jacket"
   },
   {
     "id": "prod-fsh-26",
@@ -3089,18 +3233,24 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-4.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-4.jpg",
-    "garmentSlot": "Top",
+    "garmentSlot": "top",
     "meta": "Combed cotton · Slim regular fit",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Steel Blue",
+        "hex": "#526D82"
       },
       {
-        "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "name": "Powder Blue",
+        "hex": "#AFC9D8"
+      },
+      {
+        "name": "Near Black",
+        "hex": "#1F2328"
+      },
+      {
+        "name": "Heather Grey",
+        "hex": "#B4BBC2"
       }
     ],
     "sizes": [
@@ -3119,7 +3269,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "male",
+    "garmentType": "long-tee"
   },
   {
     "id": "prod-fsh-27",
@@ -3148,18 +3300,24 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-16.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-16.jpg",
-    "garmentSlot": "Outerwear",
+    "garmentSlot": "top",
     "meta": "Removable hood · Matte faux leather",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Matte Black",
+        "hex": "#202328"
       },
       {
-        "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "name": "Steel Navy",
+        "hex": "#384B5C"
+      },
+      {
+        "name": "Deep Cocoa",
+        "hex": "#543D34"
+      },
+      {
+        "name": "Plum Slate",
+        "hex": "#5D3C4A"
       }
     ],
     "sizes": [
@@ -3178,7 +3336,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "female",
+    "garmentType": "hooded-moto"
   },
   {
     "id": "prod-fsh-28",
@@ -3207,18 +3367,24 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-17.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-17.jpg",
-    "garmentSlot": "Outerwear",
+    "garmentSlot": "top",
     "meta": "Water-resistant shell · Navy",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Coastal Navy",
+        "hex": "#2E465E"
       },
       {
-        "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "name": "Classic Stone",
+        "hex": "#C6BAA8"
+      },
+      {
+        "name": "Mist Blue",
+        "hex": "#8FAEC2"
+      },
+      {
+        "name": "Sage Pine",
+        "hex": "#546B60"
       }
     ],
     "sizes": [
@@ -3237,7 +3403,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "female",
+    "garmentType": "trench"
   },
   {
     "id": "prod-fsh-29",
@@ -3266,18 +3434,24 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-18.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-18.jpg",
-    "garmentSlot": "Top",
+    "garmentSlot": "top",
     "meta": "Soft stretch jersey · Everyday drape",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Soft Ivory",
+        "hex": "#F4F5F7"
       },
       {
-        "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "name": "Powder Blue",
+        "hex": "#AFC9D8"
+      },
+      {
+        "name": "Blush Mist",
+        "hex": "#E6CDD1"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#2C3138"
       }
     ],
     "sizes": [
@@ -3296,7 +3470,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "female",
+    "garmentType": "boatneck"
   },
   {
     "id": "prod-fsh-30",
@@ -3325,18 +3501,28 @@
     ],
     "fittingImage": "assets/images/catalog/fs-fashion-2.jpg",
     "fabricImage": "assets/images/catalog/fs-fashion-2.jpg",
-    "garmentSlot": "Top",
+    "garmentSlot": "top",
     "meta": "Contrast sleeves · Breathable knit",
     "colors": [
       {
-        "name": "Original Shade",
-        "hex": "#AFC9D8",
-        "filter": "none"
+        "name": "Heather & Black",
+        "hex": "#D0D5DA",
+        "accentHex": "#20242A"
       },
       {
-        "name": "Deep Slate",
-        "hex": "#58798C",
-        "filter": "saturate(0.85) hue-rotate(8deg) brightness(0.95)"
+        "name": "White & Slate",
+        "hex": "#F3F5F7",
+        "accentHex": "#4C6B80"
+      },
+      {
+        "name": "Oat & Navy",
+        "hex": "#E4DDD0",
+        "accentHex": "#2B3E54"
+      },
+      {
+        "name": "Mist & Charcoal",
+        "hex": "#C2D5E0",
+        "accentHex": "#353A40"
       }
     ],
     "sizes": [
@@ -3355,7 +3541,9 @@
     },
     "materialsNote": "Selected everyday fabric with clean seams. Preview sizing inside AI Fitting Room.",
     "storeAvailability": "In stock online.",
-    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges."
+    "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
+    "gender": "male",
+    "garmentType": "raglan"
   },
   {
     "id": "prod-elc-08",
