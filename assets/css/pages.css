@@ -33,7 +33,7 @@
 
 .brown-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.55rem, 4.8vw, 4.15rem);
+  font-size: clamp(1.9rem, 1.1rem + 3.4vw, 4.15rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.05;
   letter-spacing: -0.035em;
@@ -65,8 +65,8 @@
 
 .brown-pill-btn {
   border-radius: var(--radius-pill);
-  padding: 0.92rem 2.35rem;
-  font-size: 0.95rem;
+  padding: clamp(0.68rem, 0.9vw + 0.32rem, 0.95rem) clamp(1.45rem, 2.2vw + 0.5rem, 2.4rem);
+  font-size: clamp(0.82rem, 0.76rem + 0.18vw, 0.96rem);
   font-weight: var(--fw-semibold);
   box-shadow: 0 14px 30px rgba(23, 25, 28, 0.18);
 }
@@ -766,14 +766,14 @@
 .page-hero {
   background: linear-gradient(120deg, #FFFFFF 0%, #F4F8FB 65%, #E7F0F5 100%);
   border-bottom: 1px solid var(--color-grey-200);
-  padding-block: clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(1.5rem, 3.6vw, 3rem);
 }
 
 .page-hero-grid {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 2rem;
+  gap: clamp(1.25rem, 3vw, 2rem);
 }
 
 .page-hero-visual {
@@ -2277,8 +2277,8 @@
 /* ---------- 6. CART, CHECKOUT & INVOICE ---------- */
 .split-summary-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
-  gap: 1.65rem;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+  gap: clamp(1.1rem, 2.5vw, 1.65rem);
   align-items: start;
 }
 
@@ -2288,7 +2288,7 @@
   background: var(--color-white);
   border: 1px solid var(--color-grey-200);
   border-radius: var(--radius-xl);
-  padding: 1.5rem;
+  padding: clamp(1.05rem, 2.2vw, 1.5rem);
 }
 
 .summary-row {
@@ -2317,9 +2317,9 @@
 .cart-item-card {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) auto;
-  gap: 1rem;
+  gap: clamp(0.7rem, 1.5vw, 1rem);
   align-items: center;
-  padding: 1.1rem;
+  padding: clamp(0.75rem, 1.6vw, 1.1rem);
   background: var(--color-white);
   border: 1px solid var(--color-grey-200);
   border-radius: var(--radius-lg);
@@ -3659,7 +3659,7 @@
 .pdp-rating-big strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 2.35rem;
+  font-size: clamp(1.85rem, 3.2vw, 2.35rem);
   font-weight: var(--fw-extrabold);
   line-height: 1;
   color: var(--color-black);
@@ -3784,7 +3784,7 @@
 
 .flaire-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-size: clamp(1.65rem, 1.05rem + 2.9vw, 3.6rem);
   font-weight: var(--fw-medium);
   letter-spacing: 0.03em;
   line-height: 1.08;
@@ -3814,8 +3814,8 @@
 .flaire-cta-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.36rem 0.38rem 0.36rem 1.3rem;
+  gap: clamp(0.45rem, 0.65vw, 0.65rem);
+  padding: clamp(0.28rem, 0.36vw, 0.36rem) clamp(0.28rem, 0.38vw, 0.38rem) clamp(0.28rem, 0.36vw, 0.36rem) clamp(0.95rem, 1.3vw, 1.35rem);
   border-radius: var(--radius-pill);
   background: var(--color-white);
   color: var(--color-black);
@@ -3832,8 +3832,8 @@
 }
 
 .flaire-cta-icon {
-  width: 34px;
-  height: 34px;
+  width: clamp(28px, 1vw + 24px, 34px);
+  height: clamp(28px, 1vw + 24px, 34px);
   border-radius: 50%;
   background: var(--color-black);
   color: var(--color-white);
@@ -3846,8 +3846,8 @@
 }
 
 .flaire-code-btn {
-  height: 42px;
-  padding-inline: 1.1rem;
+  height: clamp(36px, 0.8vw + 32px, 42px);
+  padding-inline: clamp(0.85rem, 1.1vw, 1.12rem);
   border-radius: var(--radius-pill);
   border: 1px dashed rgba(175, 201, 216, 0.5);
   color: var(--color-blue-100);
@@ -4298,7 +4298,7 @@
 
 .sp-curtain-mark {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  font-size: clamp(1.65rem, 4.2vw, 3.6rem);
   font-weight: var(--fw-extrabold);
   letter-spacing: -0.04em;
   color: var(--color-white);
@@ -4356,8 +4356,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 46px;
-  padding: 0 1.45rem;
+  min-height: clamp(38px, 0.9vw + 34px, 46px);
+  padding: 0 clamp(1rem, 1.45vw, 1.5rem);
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-size: var(--fs-sm);
@@ -4502,7 +4502,7 @@
 
 .sp-display-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.45rem, 6.2vw, 5.3rem);
+  font-size: clamp(1.85rem, 1rem + 4.4vw, 5.1rem);
   font-weight: var(--fw-extrabold);
   line-height: 0.96;
   letter-spacing: -0.04em;
@@ -4548,7 +4548,7 @@
 
 .sp-manifesto-copy {
   font-family: var(--font-display);
-  font-size: clamp(1.95rem, 4.6vw, 4.05rem);
+  font-size: clamp(1.45rem, 0.9rem + 3.2vw, 4rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.06;
   letter-spacing: -0.035em;
@@ -4597,7 +4597,7 @@
 
 .sp-stack-title {
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.4vw, 2.95rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.95rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -4628,8 +4628,8 @@
 }
 
 .sp-ctrl-btn {
-  width: 44px;
-  height: 44px;
+  width: clamp(36px, 1vw + 32px, 44px);
+  height: clamp(36px, 1vw + 32px, 44px);
   border-radius: 50%;
   border: 1.5px solid #C6D5DF;
   background: #FFFFFF;
@@ -4789,7 +4789,7 @@
 
 .sp-display-md {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.6vw, 2.95rem);
+  font-size: clamp(1.45rem, 2.8vw, 2.95rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -4931,7 +4931,7 @@
 
 .sp-spec-big strong {
   font-family: var(--font-display);
-  font-size: 2.2rem;
+  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
   font-weight: var(--fw-extrabold);
   color: #3B5666;
 }
@@ -4987,7 +4987,7 @@
   gap: 2.2rem;
   width: max-content;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6.8vw, 5.8rem);
+  font-size: clamp(1.95rem, 5.8vw, 5.6rem);
   font-weight: var(--fw-extrabold);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -5070,7 +5070,7 @@
 
 .sp-ethos-title {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5.8vw, 4.8rem);
+  font-size: clamp(1.9rem, 5vw, 4.7rem);
   font-weight: var(--fw-extrabold);
   letter-spacing: -0.04em;
   line-height: 0.96;
@@ -5193,7 +5193,7 @@
 
 .sp-closing-hash {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7.6vw, 6.2rem);
+  font-size: clamp(1.95rem, 6.8vw, 6rem);
   font-weight: var(--fw-extrabold);
   letter-spacing: -0.045em;
   line-height: 0.95;
@@ -5350,7 +5350,7 @@
 
 .groc-reel-title {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  font-size: clamp(1.75rem, 1rem + 3.5vw, 4.2rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.04;
   letter-spacing: -0.04em;
@@ -5527,8 +5527,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 1.85rem;
+  min-height: clamp(40px, 0.9vw + 36px, 48px);
+  padding: 0 clamp(1.25rem, 1.8vw, 1.9rem);
   border-radius: var(--radius-pill);
   background: #17191C;
   color: #FFFFFF;
@@ -5645,7 +5645,7 @@
 
 .ob-title {
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.38rem, 2.4vw, 2.35rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.06;
   letter-spacing: -0.03em;
@@ -5695,8 +5695,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1.3rem;
+  min-height: clamp(38px, 0.9vw + 34px, 44px);
+  padding: 0 clamp(0.98rem, 1.3vw, 1.35rem);
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-size: var(--fs-sm);
@@ -5754,9 +5754,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.4rem;
-  border-radius: 30px;
-  padding: clamp(1.6rem, 3vw, 2.3rem);
+  gap: clamp(1rem, 2vw, 1.4rem);
+  border-radius: clamp(20px, 2.2vw, 30px);
+  padding: clamp(1.2rem, 2.8vw, 2.3rem);
   background: linear-gradient(155deg, #F7FAFC 0%, #E7F0F6 100%);
   border: 1px solid #D9E5ED;
   box-shadow: 0 22px 48px rgba(23, 25, 28, 0.06);
@@ -5836,8 +5836,8 @@
 /* Right Card: Focus Tech Edit — 3D Magnetic Orbital Spotlight Stage */
 .ob-tech-card {
   position: relative;
-  border-radius: 30px;
-  padding: clamp(1.7rem, 3.2vw, 2.55rem);
+  border-radius: clamp(20px, 2.2vw, 30px);
+  padding: clamp(1.25rem, 3vw, 2.55rem);
   background: radial-gradient(circle at 76% 42%, rgba(88, 121, 140, 0.34) 0%, rgba(19, 22, 26, 0) 60%),
               linear-gradient(145deg, #13161A 0%, #1B232B 100%);
   color: #FFFFFF;
@@ -6155,7 +6155,7 @@
    ========================================================================== */
 .kb-shell {
   position: relative;
-  border-radius: 30px;
+  border-radius: clamp(20px, 2.2vw, 30px);
   overflow: hidden;
   min-height: clamp(390px, 38vw, 455px);
   border: 1px solid rgba(23, 25, 28, 0.08);
@@ -6288,7 +6288,7 @@
 
 .kb-title {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.4vw, 3.6rem);
+  font-size: clamp(1.65rem, 1rem + 2.8vw, 3.55rem);
   font-weight: var(--fw-extrabold);
   line-height: 1.0;
   letter-spacing: -0.04em;
@@ -6344,8 +6344,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 44px;
-  padding: 0 1.4rem;
+  min-height: clamp(38px, 0.9vw + 34px, 44px);
+  padding: 0 clamp(1rem, 1.4vw, 1.42rem);
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-size: var(--fs-sm);
@@ -6629,8 +6629,8 @@
 }
 
 .kb-arrow {
-  width: 38px;
-  height: 38px;
+  width: clamp(33px, 0.7vw + 30px, 38px);
+  height: clamp(33px, 0.7vw + 30px, 38px);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   color: #17191C;

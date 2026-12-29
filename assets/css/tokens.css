@@ -41,15 +41,16 @@
   --font-display: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --fs-display-xl: clamp(2.4rem, 4.8vw, 4.1rem);
-  --fs-display-lg: clamp(2rem, 3.6vw, 3.1rem);
-  --fs-display-md: clamp(1.55rem, 2.5vw, 2.15rem);
-  --fs-h3: 1.25rem;
-  --fs-h4: 1.05rem;
-  --fs-body: 0.95rem;
-  --fs-sm: 0.875rem;
-  --fs-xs: 0.78rem;
-  --fs-2xs: 0.7rem;
+  /* Fluid Viewport Typography Scale (320px phone -> 768px tablet -> 1024px laptop -> 1440px+ desktop) */
+  --fs-display-xl: clamp(1.85rem, 1.1rem + 3.4vw, 4.1rem);
+  --fs-display-lg: clamp(1.55rem, 0.95rem + 2.5vw, 3.1rem);
+  --fs-display-md: clamp(1.25rem, 0.88rem + 1.4vw, 2.15rem);
+  --fs-h3: clamp(1.05rem, 0.95rem + 0.35vw, 1.28rem);
+  --fs-h4: clamp(0.95rem, 0.88rem + 0.25vw, 1.08rem);
+  --fs-body: clamp(0.88rem, 0.84rem + 0.16vw, 0.98rem);
+  --fs-sm: clamp(0.81rem, 0.78rem + 0.12vw, 0.9rem);
+  --fs-xs: clamp(0.72rem, 0.69rem + 0.1vw, 0.8rem);
+  --fs-2xs: clamp(0.65rem, 0.63rem + 0.08vw, 0.72rem);
 
   --fw-light: 300;
   --fw-regular: 400;
@@ -67,25 +68,25 @@
   --lh-snug: 1.22;
   --lh-body: 1.6;
 
-  /* Spacing Scale */
+  /* Fluid Spacing Scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
+  --space-4: clamp(0.75rem, 1.3vw, 1rem);
+  --space-5: clamp(0.95rem, 1.6vw, 1.25rem);
+  --space-6: clamp(1.1rem, 2vw, 1.5rem);
+  --space-8: clamp(1.35rem, 2.6vw, 2rem);
+  --space-10: clamp(1.65rem, 3.2vw, 2.5rem);
+  --space-12: clamp(2rem, 4vw, 3rem);
+  --space-16: clamp(2.5rem, 5vw, 4rem);
+  --space-20: clamp(3rem, 6vw, 5rem);
 
-  /* Radii (Image 2 rounded card & pill system) */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  /* Fluid Radii (tighter on phones, plush on desktop) */
+  --radius-xs: clamp(6px, 0.4vw + 5px, 8px);
+  --radius-sm: clamp(10px, 0.4vw + 8px, 12px);
+  --radius-md: clamp(12px, 0.6vw + 10px, 16px);
+  --radius-lg: clamp(16px, 0.9vw + 12px, 22px);
+  --radius-xl: clamp(20px, 1.2vw + 14px, 28px);
   --radius-pill: 999px;
 
   /* Elevation */
@@ -95,10 +96,10 @@
   --shadow-lg: 0 22px 60px rgba(23, 25, 28, 0.12);
   --shadow-blue: 0 12px 30px rgba(88, 121, 140, 0.18);
 
-  /* Layout */
-  --container-max: 1360px;
-  --container-pad: clamp(1rem, 3vw, 2.25rem);
-  --header-height: 76px;
+  /* Fluid Layout */
+  --container-max: 1400px;
+  --container-pad: clamp(0.85rem, 2.8vw, 2.4rem);
+  --header-height: clamp(58px, 6.2vw, 76px);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
