@@ -1,25 +1,27 @@
 /* ==========================================================================
-   PrimeBazaar AI Virtual Fitting Room Controller — FASHN AI + Cloudflare Worker
+   PrimeBazaar AI Virtual Fitting Room — Frontend-Only UI Prototype
    --------------------------------------------------------------------------
-   Customer Journey:
-     1. Upload personal photo (validated JPEG/PNG/WebP <= 8 MB, EXIF stripped,
-        in-browser preview, Replace/Remove, explicit consent required).
-     2. Browse & filter real PrimeBazaar fashion outfits (`isOutfit: true`).
-     3. Select product, colour & size (exact silhouette/category displayed).
-     4. Click "Try On with FASHN AI" -> sends photo + garment through the
-        Cloudflare Worker proxy (`worker/src/index.js`) with live status polling.
-     5. View the ACTUAL returned AI image (Before/After/Garment toggle, Save,
-        Regenerate, Cancel, real error handling — ZERO fake results or overlays!).
-     6. Change outfits or add the selected outfit to PrimeBazaar shopping bag.
-
-   Optional secondary `3D` toggle lets users inspect the parametric Three.js
-   mannequin separately (clearly labelled as a 3D prototype, not FASHN AI).
+   - Runs 100% client-side with zero external AI services or API credentials.
+   - Strictly restricted to eligible Fashion & Clothing outfits (`isOutfit: true`).
+   - All non-fashion product IDs redirect back to standard `product.html`.
+   - Honest UX workflow:
+       1. Customer uploads their own photo (validated locally, EXIF stripped,
+          previewed inside browser only — never uploaded anywhere).
+       2. Customer browses & filters real PrimeBazaar outfits.
+       3. Customer selects colour, size & views live garment cutout preview
+          (plus optional Three.js 3D parametric mannequin).
+       4. Customer clicks "Try On (Demo Preview)" -> shows processing state ->
+          displays a clearly labelled side-by-side Demo Preview (unmodified
+          customer photo + selected garment sample — NEVER fake AI output!).
+       5. Customer can try another outfit, upload a new photo, add to bag, or
+          close the fitting room.
    ========================================================================== */
 (function () {
   'use strict';
 
   const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const DEMO_PROCESS_MS = 1150;
 
   document.addEventListener('DOMContentLoaded', () => {
     if (document.body.dataset.page !== 'fitting-room') return;
@@ -40,7 +42,6 @@
     }
 
     const M3D = PB.Mannequin3D || null;
-    const VTON = PB.VTONService || null;
     const CUTOUT_FILES = (M3D && M3D.CUTOUT_FILES) ? M3D.CUTOUT_FILES : {};
 
     const frState = PB.store.getState().fittingRoom || {};
@@ -52,7 +53,6 @@
       if (reqProd.gender === 'male' || reqProd.gender === 'female') gender = reqProd.gender;
       wornIds = [requestedId].concat(wornIds.filter(id => id !== requestedId)).slice(0, 3);
     } else if (!wornIds.length) {
-      // Seed carousel selection across dress, shirt dress & men's shirt
       wornIds = ['prod-fsh-16', 'prod-fashion-03', 'prod-fsh-10'].filter(id => outfits.some(o => o.id === id));
     }
     let selectedId = requestedId && wornIds.includes(requestedId) ? requestedId : wornIds[0];
@@ -64,21 +64,25 @@
     let params = Object.assign({}, defaultP[gender], frState.params || {});
     let selections = Object.assign({}, frState.selections || {});
 
-    // Ephemeral in-memory customer photo & AI result state (NEVER persisted to localStorage!)
+    // Ephemeral in-memory state (personal photos are NEVER stored in localStorage)
     let personPhotoDataUri = null;
     let personPhotoMeta = '';
     let consentChecked = false;
-    let activeResult = null; // { src, jobId, productId, colorName, category, elapsedSec, runMode }
+    let demoResult = null; // { productId, colorName, size }
     let stageView = 'garment'; // 'result' | 'before' | 'garment'
-    let workerHealth = { reachable: false, configured: false, reason: 'Checking…' };
-    let isGenerating = false;
+    let isProcessing = false;
+    let demoTimerId = null;
 
     const host3d = PB.qs('#fr-3d-host');
     const studioRig = PB.qs('#fr-studio-rig');
     const stageBadge = PB.qs('#fr-stage-badge');
+    const demoPreviewEl = PB.qs('#fr-demo-preview');
+    const demoPersonImg = PB.qs('#fr-demo-person-img');
+    const demoGarmentImg = PB.qs('#fr-demo-garment-img');
+    const demoGarmentMeta = PB.qs('#fr-demo-garment-meta');
     const stage3d = (M3D && host3d) ? M3D.createStageController(host3d) : null;
 
-    let mode = 'photo'; // 'photo' (FASHN AI / uploaded photo / exact garment) | '3d' (optional prototype)
+    let mode = 'photo'; // 'photo' (garment / photo / demo preview) | '3d' (optional prototype)
     let zoomLevel = 1;
     let hangerQuery = '';
     let hangerCat = 'all';
@@ -98,12 +102,12 @@
     const addBagBtn = PB.qs('#fr-add-bag');
     const fitNote = PB.qs('#fr-fit-note');
     const backLink = PB.qs('#fr-back-link');
+    const closeLink = PB.qs('#fr-close-link');
     const loadingEl = PB.qs('#fr-loading');
     const loadingText = PB.qs('#fr-loading-text');
     const loadingSub = PB.qs('#fr-loading-sub');
     const cancelJobBtn = PB.qs('#fr-cancel-job');
     const stageNotice = PB.qs('#fr-stage-notice');
-    const apiStatusEl = PB.qs('#fr-api-status');
     const photoInput = PB.qs('#fr-photo-input');
     const photoThumb = PB.qs('#fr-photo-thumb');
     const uploadCopy = PB.qs('#fr-upload-copy');
@@ -116,8 +120,8 @@
     const btnViewResult = PB.qs('#fr-view-result');
     const btnViewBefore = PB.qs('#fr-view-before');
     const btnViewGarment = PB.qs('#fr-view-garment');
-    const regenerateBtn = PB.qs('#fr-regenerate-btn');
-    const downloadBtn = PB.qs('#fr-download-btn');
+    const tryAnotherBtn = PB.qs('#fr-try-another');
+    const newPhotoBtn = PB.qs('#fr-new-photo-btn');
     const errorBanner = PB.qs('#fr-error-banner');
     const errorTitle = PB.qs('#fr-error-title');
     const errorMsg = PB.qs('#fr-error-msg');
@@ -141,14 +145,24 @@
       return CUTOUT_FILES[prod.id] || prod.image;
     }
 
+    function categoryKeyFor(prod) {
+      if (!prod) return 'upper_body';
+      if (prod.tryonCategory && /^(dresses|upper_body|lower_body|overall)$/.test(prod.tryonCategory)) {
+        return prod.tryonCategory;
+      }
+      const slot = String(prod.garmentSlot || '').toLowerCase();
+      if (slot === 'dress') return 'dresses';
+      if (slot === 'bottom') return 'lower_body';
+      if (slot === 'full') return 'overall';
+      return 'upper_body';
+    }
+
     function formatCategorySpec(prod) {
       if (!prod) return '';
-      const fashnCat = VTON ? VTON.mapFashnCategory(prod) : 'auto';
       const slotMap = { dress: 'One-Piece Dress', top: 'Top / Shirt', bottom: 'Trousers', full: 'Co-ord Set' };
       const parts = [slotMap[prod.garmentSlot] || 'Outfit'];
       if (prod.garmentLength) parts.push(prod.garmentLength.replace('-', ' '));
       if (prod.sleeves && prod.sleeves !== 'none') parts.push(prod.sleeves.replace('-', ' '));
-      parts.push(`FASHN: ${fashnCat}`);
       return parts.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' · ');
     }
 
@@ -174,8 +188,14 @@
     }
 
     function persist() {
-      // Never persist customer photographs or base64 data into localStorage!
       PB.store.saveFittingRoom({ gender, params, wornIds, selectedId, selections });
+    }
+
+    function hasActiveDemoForCurrent() {
+      const active = getActive();
+      if (!active || !demoResult || !personPhotoDataUri) return false;
+      const sel = ensureSelection(active);
+      return demoResult.productId === active.id && demoResult.colorName === sel.color && demoResult.size === sel.size;
     }
 
     function setStageBadge(label, variant) {
@@ -189,35 +209,28 @@
     function updateStepper() {
       const hasPhoto = Boolean(personPhotoDataUri);
       const hasActive = Boolean(getActive());
-      const hasResult = hasActiveResultForCurrent();
+      const hasDemo = hasActiveDemoForCurrent();
       stepItems.forEach(li => {
         const n = Number(li.dataset.step);
         li.classList.toggle('is-done',
           (n === 1 && hasPhoto) ||
           (n === 2 && hasPhoto && hasActive) ||
-          (n === 3 && hasResult)
+          (n === 3 && hasDemo)
         );
         li.classList.toggle('is-active',
           (n === 1 && !hasPhoto) ||
           (n === 2 && hasPhoto && !hasActive) ||
-          (n === 3 && hasPhoto && hasActive && !hasResult) ||
-          (n === 4 && hasResult)
+          (n === 3 && hasPhoto && hasActive && !hasDemo) ||
+          (n === 4 && hasDemo)
         );
       });
     }
 
-    function hasActiveResultForCurrent() {
-      const active = getActive();
-      if (!active || !activeResult) return false;
-      const sel = ensureSelection(active);
-      return activeResult.productId === active.id && activeResult.colorName === sel.color;
-    }
-
     function updateTryOnButtonState() {
       const active = getActive();
-      if (isGenerating) {
+      if (isProcessing) {
         tryOnBtn.disabled = true;
-        tryOnBtn.textContent = 'Generating…';
+        tryOnBtn.textContent = 'Preparing preview…';
         return;
       }
       if (!active) {
@@ -232,18 +245,13 @@
       }
       if (!consentChecked) {
         tryOnBtn.disabled = false;
-        tryOnBtn.textContent = 'Confirm consent to Try On';
-        return;
-      }
-      if (!workerHealth.configured) {
-        tryOnBtn.disabled = false;
-        tryOnBtn.textContent = 'Try On (Worker Setup Required)';
+        tryOnBtn.textContent = 'Confirm notice to Try On';
         return;
       }
       tryOnBtn.disabled = false;
-      tryOnBtn.textContent = hasActiveResultForCurrent()
-        ? 'Generate Another Result'
-        : 'Try On with FASHN AI';
+      tryOnBtn.textContent = hasActiveDemoForCurrent()
+        ? 'Refresh Demo Preview'
+        : 'Try On (Demo Preview)';
     }
 
     function updateFitNote(active, sel) {
@@ -262,23 +270,34 @@
       errorMsg.textContent = '';
     }
 
-    function showError(title, message, showRetry) {
-      errorTitle.textContent = title || 'Try-on error';
-      errorMsg.textContent = message || 'Something went wrong while generating your try-on.';
-      retryBtn.hidden = showRetry === false;
+    function showError(title, message, actionLabel, showAction) {
+      errorTitle.textContent = title || 'Action needed';
+      errorMsg.textContent = message || 'Please complete the required step to continue.';
+      retryBtn.textContent = actionLabel || 'OK';
+      retryBtn.hidden = showAction === false;
       errorBanner.hidden = false;
     }
 
-    function showLoading(msg, sub, allowCancel) {
-      loadingText.textContent = msg || 'Loading…';
-      loadingSub.textContent = sub || '';
-      cancelJobBtn.hidden = !allowCancel;
+    function showLoading(msg, sub) {
+      loadingText.textContent = msg || 'Preparing demo preview…';
+      loadingSub.textContent = sub || 'Frontend UI prototype only — no external AI service called';
+      cancelJobBtn.hidden = false;
       loadingEl.classList.add('is-visible');
     }
 
     function hideLoading() {
       loadingEl.classList.remove('is-visible');
       cancelJobBtn.hidden = true;
+    }
+
+    function cancelProcessing() {
+      if (demoTimerId !== null) {
+        clearTimeout(demoTimerId);
+        demoTimerId = null;
+      }
+      isProcessing = false;
+      hideLoading();
+      updateTryOnButtonState();
     }
 
     function hexToRgb(hex) {
@@ -303,7 +322,7 @@
       return { h, s, l };
     }
 
-    // Isolated colour preview STRICTLY for transparent garment cutouts (never applied to human photos or AI results!)
+    // Isolated colour preview STRICTLY for transparent garment cutouts (never applied to human photos!)
     function cutoutTint(prod, colorObj) {
       if (!prod || !CUTOUT_FILES[prod.id] || !prod.colors || !prod.colors[0] || !colorObj) return 'none';
       if (colorObj.name === prod.colors[0].name) return 'none';
@@ -321,6 +340,7 @@
 
     function commitImage(url, className, altText, token, filterCss) {
       if (token !== renderToken) return;
+      modelImg.hidden = false;
       modelImg.alt = altText || 'Fitting stage preview';
       modelImg.className = className;
       modelImg.style.filter = filterCss || 'none';
@@ -333,21 +353,17 @@
     }
 
     function updateResultToolbar() {
-      const hasRes = hasActiveResultForCurrent();
-      resultActions.hidden = !hasRes;
-      if (!hasRes) return;
+      const hasDemo = hasActiveDemoForCurrent();
+      resultActions.hidden = !hasDemo;
+      if (!hasDemo) return;
       btnViewResult.classList.toggle('is-active', stageView === 'result');
       btnViewBefore.classList.toggle('is-active', stageView === 'before');
       btnViewGarment.classList.toggle('is-active', stageView === 'garment');
-      btnViewBefore.hidden = !personPhotoDataUri;
-      downloadBtn.hidden = !activeResult.src;
-      downloadBtn.href = activeResult.src;
     }
 
     function updateArcsVisibility() {
       if (!arcPrev || !arcNext) return;
-      // Show curved arrows ONLY when there is actually something to rotate or switch!
-      const canCycle = (mode === '3d' && Boolean(stage3d)) || Boolean(personPhotoDataUri) || hasActiveResultForCurrent();
+      const canCycle = (mode === '3d' && Boolean(stage3d)) || Boolean(personPhotoDataUri) || hasActiveDemoForCurrent();
       arcPrev.hidden = !canCycle;
       arcNext.hidden = !canCycle;
     }
@@ -357,7 +373,9 @@
       const active = getActive();
       const sel = active ? ensureSelection(active) : null;
       const colorObj = active ? ((active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0])) : null;
-      if (backLink && active) backLink.href = `product.html?id=${encodeURIComponent(active.id)}`;
+      const exitHref = active ? `product.html?id=${encodeURIComponent(active.id)}` : 'category-fashion.html';
+      if (backLink) backLink.href = exitHref;
+      if (closeLink) closeLink.href = exitHref;
       if (active) loupeImg.src = PB.asset(active.fabricImage || bestGarmentImage(active));
       updateFitNote(active, sel);
       genderBtns.forEach(btn => btn.classList.toggle('is-active', btn.dataset.frGender === gender));
@@ -366,69 +384,73 @@
       updateResultToolbar();
       updateArcsVisibility();
 
-      // Optional 3D parametric mannequin preview (never claims to be FASHN AI!)
+      // Optional 3D parametric mannequin preview
       if (mode === '3d' && stage3d) {
         host3d.hidden = false;
         studioRig.hidden = true;
+        demoPreviewEl.hidden = true;
         resultActions.hidden = true;
         hideError();
-        setStageBadge('3D Parametric Prototype · Not FASHN AI', 'neutral');
+        setStageBadge('3D Parametric Prototype · Demo Only', 'neutral');
         if (modeBtn) modeBtn.setAttribute('aria-pressed', 'true');
         stage3d.update({
           gender,
           params,
           entry: active ? { product: active, size: sel.size, colorObj } : null
         });
-        stageNotice.innerHTML = `<strong>3D Parametric Prototype:</strong> Drag to rotate 360°. Toggle <strong>3D</strong> off to return to FASHN AI photo try-on.`;
+        stageNotice.innerHTML = `<strong>3D Parametric Prototype:</strong> Drag to rotate 360°. Toggle <strong>3D</strong> off to return to photo &amp; demo preview mode.`;
         return;
       }
 
       if (host3d) host3d.hidden = true;
       studioRig.hidden = false;
       studioRig.style.transform = 'none';
-      modelImg.style.transform = `scale(${zoomLevel.toFixed(3)})`;
       if (modeBtn) modeBtn.setAttribute('aria-pressed', 'false');
 
-      // 1. Live FASHN AI Generated Result
-      if (hasActiveResultForCurrent() && stageView === 'result') {
+      // 1. Clearly labelled Side-by-Side Demo Preview (NOT fake AI transformation!)
+      if (hasActiveDemoForCurrent() && stageView === 'result') {
         studioRig.classList.remove('is-garment-only');
-        setStageBadge(`FASHN AI Result · Job ${activeResult.jobId.slice(0, 8)} · ${activeResult.category}`, 'live');
-        commitImage(activeResult.src, 'rush-studio-base is-ai-result', `${active.name} generated on your photo`, token);
-        stageNotice.innerHTML = `<strong>Real AI Result (FASHN ${PB.esc(activeResult.modelName || 'tryon-v1.6')}):</strong> Generated in ${activeResult.elapsedSec || '?'}s for <strong>${PB.esc(active.name)}</strong>. Switch outfit or add to bag below.`;
+        modelImg.hidden = true;
+        demoPreviewEl.hidden = false;
+        demoPreviewEl.style.transform = `scale(${Math.min(1.12, zoomLevel).toFixed(3)})`;
+        demoPersonImg.src = personPhotoDataUri;
+        demoGarmentImg.src = PB.asset(bestGarmentImage(active));
+        demoGarmentImg.alt = active.name;
+        const isCutout = Boolean(CUTOUT_FILES[active.id]);
+        const tintCss = isCutout ? cutoutTint(active, colorObj) : 'none';
+        demoGarmentImg.style.filter = tintCss === 'none' ? 'none' : tintCss;
+        demoGarmentMeta.textContent = `${active.name} · Size ${sel.size} · ${sel.color}`;
+        setStageBadge('Demo Preview · Not Real AI Output', 'live');
+        stageNotice.innerHTML = `<strong>Demo Preview (UI Prototype):</strong> Shows your unmodified photo beside the selected garment sample. No real AI transformation was performed.`;
         return;
       }
 
-      // 2. Customer Uploaded Photo Preview (no fake clothes overlaid!)
+      demoPreviewEl.hidden = true;
+
+      // 2. Customer Uploaded Photo Preview (local browser only)
       if (personPhotoDataUri && (stageView === 'before' || !active)) {
         studioRig.classList.remove('is-garment-only');
-        setStageBadge('Your Uploaded Photo', 'model');
+        modelImg.style.transform = `scale(${zoomLevel.toFixed(3)})`;
+        setStageBadge('Your Uploaded Photo · Local Browser Only', 'model');
         commitImage(personPhotoDataUri, 'rush-studio-base is-uploaded', 'Your uploaded photograph', token);
-        stageNotice.innerHTML = workerHealth.configured
-          ? `<strong>Ready:</strong> Select any outfit below and click <strong>Try On with FASHN AI</strong>.`
-          : `<strong>Setup Required:</strong> Deploy <code>worker/</code> and paste your Worker URL in <code>assets/js/vton-config.js</code> to generate real AI try-on images. No fake overlays are shown.`;
+        stageNotice.innerHTML = active
+          ? `<strong>Photo Ready:</strong> Tick the demo notice and click <strong>Try On (Demo Preview)</strong> to preview <strong>${PB.esc(active.name)}</strong> beside your photo.`
+          : `<strong>Photo Ready:</strong> Now select any fashion outfit from <strong>On a hanger</strong> below.`;
         return;
       }
 
-      // 3. Exact Selected Catalog Garment View (NO mismatched base trousers!)
-      //    On isolated cutout PNGs, apply live garment-only colour preview & size scale feedback.
+      // 3. Exact Selected Catalog Garment View (isolated colour & size preview)
       if (active) {
         studioRig.classList.add('is-garment-only');
         const isCutout = Boolean(CUTOUT_FILES[active.id]);
-        const isExactModelPhoto = active.id === 'prod-fashion-01' && (!active.colors || sel.color === active.colors[0].name);
         const fitMeta = (M3D && M3D.computeFitMetrics)
           ? M3D.computeFitMetrics(gender, params, sel.size, active.garmentSlot || 'top')
           : null;
         const sizeTag = fitMeta ? ` · Size ${sel.size} (${fitMeta.label})` : ` · Size ${sel.size}`;
-        setStageBadge(
-          (isExactModelPhoto ? 'Catalog Product Photo' : formatCategorySpec(active)) + sizeTag,
-          'neutral'
-        );
-        if (isCutout) {
-          const szFactor = sizeScaleForCutout(sel.size);
-          modelImg.style.transform = `scale(${(zoomLevel * szFactor).toFixed(3)})`;
-        } else {
-          modelImg.style.transform = `scale(${zoomLevel.toFixed(3)})`;
-        }
+        setStageBadge(formatCategorySpec(active) + sizeTag, 'neutral');
+        modelImg.style.transform = isCutout
+          ? `scale(${(zoomLevel * sizeScaleForCutout(sel.size)).toFixed(3)})`
+          : `scale(${zoomLevel.toFixed(3)})`;
         const tintCss = isCutout ? cutoutTint(active, colorObj) : 'none';
         const finalFilter = tintCss === 'none'
           ? 'none'
@@ -440,30 +462,28 @@
           token,
           finalFilter
         );
-        if (!personPhotoDataUri) {
-          stageNotice.innerHTML = `<strong>Garment Preview (${PB.esc(sel.size)} · ${PB.esc(sel.color)}):</strong> Size &amp; colour update this isolated cutout live. Toggle <strong>3D</strong> for body-morph mannequin fit, or upload your photo + configure Worker for real <strong>FASHN AI</strong> try-on.`;
-        } else if (!workerHealth.configured) {
-          stageNotice.innerHTML = `<strong>Setup Required:</strong> Showing exact catalog garment (no fake overlay). Configure <code>workerUrl</code> in <code>assets/js/vton-config.js</code> (see <code>worker/README.md</code>) for real FASHN AI fitting.`;
-        } else {
-          stageNotice.innerHTML = `<strong>Ready for Try-On:</strong> Click <strong>Try On with FASHN AI</strong> to fit <strong>${PB.esc(active.name)}</strong> onto your uploaded photo.`;
-        }
+        stageNotice.innerHTML = !personPhotoDataUri
+          ? `<strong>Garment Preview (${PB.esc(sel.size)} · ${PB.esc(sel.color)}):</strong> Size &amp; colour update this cutout live. Upload your photo to launch the <strong>Demo Preview</strong>, or toggle <strong>3D</strong>.`
+          : `<strong>Ready for Demo Preview:</strong> Click <strong>Try On (Demo Preview)</strong> to view your photo alongside <strong>${PB.esc(active.name)}</strong>.`;
         return;
       }
 
-      // Empty stage fallback
+      // Empty state (no outfit selected)
       studioRig.classList.remove('is-garment-only');
-      setStageBadge('Select an outfit', 'neutral');
-      commitImage('assets/images/models/rush-girl-base.jpg', 'rush-studio-base', 'Select an outfit from the hanger', token);
+      modelImg.hidden = true;
+      setStageBadge('No outfit selected', 'neutral');
+      showError('Select an Outfit', 'Choose any fashion outfit from the hanger bar below to preview it.', 'Dismiss', false);
+      stageNotice.innerHTML = `<strong>Empty State:</strong> Select an eligible fashion outfit from <strong>On a hanger</strong> below.`;
     }
 
-    // Resize customer photo & strip EXIF/GPS metadata automatically via canvas (max 1280px JPEG)
+    // Validate & resize customer photo locally (strips EXIF/GPS metadata automatically)
     function preparePersonPhoto(file) {
       return new Promise((resolve, reject) => {
         if (!file || !ALLOWED_TYPES.includes(file.type)) {
           return reject(new Error('Please choose a JPEG, PNG, or WebP image file.'));
         }
         if (file.size > MAX_UPLOAD_BYTES) {
-          return reject(new Error('Image is larger than 8 MB. Please choose a smaller file.'));
+          return reject(new Error('Image exceeds 8 MB. Please choose a smaller photograph.'));
         }
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Could not read the selected image file.'));
@@ -497,157 +517,55 @@
       });
     }
 
-    // Encode selected PrimeBazaar garment image as a clean white-backed JPEG data URI
-    // so it works identically from GitHub Pages, localhost, and private repos without CORS errors!
-    function prepareGarmentDataUri(prod) {
-      const rel = bestGarmentImage(prod);
-      const url = PB.asset(rel);
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onerror = () => reject(new Error(`Could not load garment image for ${prod.name}.`));
-        img.onload = () => {
-          try {
-            const maxDim = 1024;
-            let w = img.naturalWidth || 1, h = img.naturalHeight || 1;
-            if (w > maxDim || h > maxDim) {
-              const s = maxDim / Math.max(w, h);
-              w = Math.round(w * s);
-              h = Math.round(h * s);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.90));
-          } catch (_err) {
-            // If served over https:// GitHub Pages and canvas is tainted, pass public HTTPS URL
-            const abs = new URL(url, window.location.href).href;
-            if (abs.startsWith('https://')) resolve(abs);
-            else reject(new Error('Garment image could not be encoded for API transfer. Serve site over HTTP/HTTPS (e.g. Live Server or GitHub Pages).'));
-          }
-        };
-        img.src = url;
-      });
-    }
-
-    // Trigger real FASHN AI virtual try-on generation
-    async function triggerTryOn(forceRefresh) {
+    // Frontend-only Demo Try-On trigger (NO backend/API calls!)
+    function triggerDemoTryOn() {
       hideError();
       const active = getActive();
-      if (!active) { PB.toast('Please select an outfit first.', 'error'); return; }
-
+      if (!active) {
+        showError('Select an Outfit', 'Please select a fashion outfit from On a hanger before clicking Try On.', 'OK', false);
+        PB.toast('Please select an outfit first.', 'error');
+        return;
+      }
       if (!personPhotoDataUri) {
-        PB.toast('Step 1: Upload your photograph first.', 'error');
-        fileErr.textContent = 'Please upload your photograph before clicking Try On.';
+        fileErr.textContent = 'Please upload your photograph first.';
         fileErr.hidden = false;
-        photoInput.click();
+        showError('Upload Required', 'Step 1: Upload your photograph (JPEG, PNG, or WebP, max 8 MB) to run the demo preview.', 'Upload Photo', true);
+        PB.toast('Upload your photo first.', 'error');
         return;
       }
       if (!consentChecked) {
-        PB.toast('Please tick the consent checkbox before processing your photo.', 'error');
+        showError('Confirm Prototype Notice', 'Please tick the checkbox acknowledging this is a frontend-only demo preview.', 'OK', false);
         consentBox.focus();
-        return;
-      }
-      if (!VTON) {
-        showError('Service unavailable', 'VTONService script failed to load.', false);
-        return;
-      }
-      if (!workerHealth.configured) {
-        showError(
-          'Cloudflare Worker Setup Required',
-          workerHealth.reason && workerHealth.reason !== 'Checking…'
-            ? `${workerHealth.reason}. Deploy worker/ with your FASHN_API_KEY secret and set workerUrl in assets/js/vton-config.js.`
-            : 'Deploy worker/ with your FASHN_API_KEY secret and set workerUrl in assets/js/vton-config.js. No fake AI image will be substituted.',
-          false
-        );
+        PB.toast('Please confirm the prototype notice first.', 'error');
         return;
       }
 
       const sel = ensureSelection(active);
-      isGenerating = true;
       mode = 'photo';
+      isProcessing = true;
       updateTryOnButtonState();
-      showLoading('Preparing garment & photo…', 'EXIF stripped locally · zero fake overlays', true);
+      showLoading('Preparing demo preview…', 'Frontend UI prototype only — no external AI service called');
 
-      try {
-        const garmentDataUri = await prepareGarmentDataUri(active);
-        const res = await VTON.runFashnTryOn({
-          product: active,
-          colorName: sel.color,
-          hasCutout: Boolean(CUTOUT_FILES[active.id]),
-          personDataUri: personPhotoDataUri,
-          garmentDataUri,
-          consent: true,
-          forceRefresh: Boolean(forceRefresh)
-        }, prog => {
-          showLoading(prog.message || 'Generating try-on…', prog.jobId ? `Job ID: ${prog.jobId}` : 'FASHN AI v1.6', true);
-        });
-
+      demoTimerId = setTimeout(() => {
+        demoTimerId = null;
+        isProcessing = false;
         hideLoading();
-        isGenerating = false;
-        updateTryOnButtonState();
-
-        if (res.stale) return;
-        if (res.mode === 'not_configured') {
-          showError('Worker Setup Required', res.message, false);
-          return;
-        }
-        if (res.mode === 'error') {
-          showError(res.code === 'OutOfCredits' ? 'Out of FASHN Credits' : 'Generation Failed', res.message, res.code !== 'OutOfCredits' && res.code !== 'UnauthorizedAccess');
-          return;
-        }
-        if (res.mode === 'api_live' && res.src) {
-          activeResult = {
-            src: res.src,
-            jobId: res.jobId,
-            productId: active.id,
-            colorName: sel.color,
-            category: res.category,
-            modelName: res.modelName,
-            elapsedSec: res.elapsedSec,
-            runMode: res.runMode
-          };
-          stageView = 'result';
-          PB.toast('AI try-on completed!');
-          renderStage();
-        }
-      } catch (err) {
-        hideLoading();
-        isGenerating = false;
-        updateTryOnButtonState();
-        showError('Preparation Error', err && err.message ? err.message : 'Could not prepare images for try-on.', true);
-      }
-    }
-
-    async function checkBackendStatus() {
-      if (!VTON) return;
-      workerHealth = await VTON.checkWorkerHealth();
-      if (workerHealth.configured) {
-        apiStatusEl.dataset.state = 'ready';
-        apiStatusEl.textContent = `FASHN Ready · ${workerHealth.model || 'v1.6'}`;
-      } else if (workerHealth.reachable) {
-        apiStatusEl.dataset.state = 'warn';
-        apiStatusEl.textContent = 'API key missing on Worker';
-      } else {
-        apiStatusEl.dataset.state = 'unconfigured';
-        apiStatusEl.textContent = 'Setup needed';
-      }
-      updateTryOnButtonState();
-      renderStage();
+        demoResult = { productId: active.id, colorName: sel.color, size: sel.size };
+        stageView = 'result';
+        renderStage();
+        PB.toast('Demo preview ready (no real AI transformation performed).');
+      }, DEMO_PROCESS_MS);
     }
 
     function renderHanger() {
       const q = hangerQuery.trim().toLowerCase();
       const orderRank = x => {
-        if (x.id === 'prod-fsh-16') return 0; // long maxi dress
-        if (x.id === 'prod-fashion-03') return 1; // shirt dress
-        if (x.id === 'prod-fsh-15') return 2; // short dress
-        if (x.id === 'prod-fsh-10') return 3; // men shirt
-        if (x.id === 'prod-fsh-29') return 4; // women top
-        if (x.id === 'prod-fashion-08') return 5; // trousers
+        if (x.id === 'prod-fsh-16') return 0;
+        if (x.id === 'prod-fashion-03') return 1;
+        if (x.id === 'prod-fsh-15') return 2;
+        if (x.id === 'prod-fsh-10') return 3;
+        if (x.id === 'prod-fsh-29') return 4;
+        if (x.id === 'prod-fashion-08') return 5;
         if (CUTOUT_FILES[x.id]) return 6;
         return 7;
       };
@@ -655,7 +573,7 @@
         .sort((a, b) => orderRank(a) - orderRank(b))
         .filter(o => {
           if (hangerCat !== 'all') {
-            const c = VTON ? VTON.mapVtonCategory(o) : 'upper_body';
+            const c = categoryKeyFor(o);
             if (hangerCat === 'upper_body' && c !== 'upper_body' && c !== 'overall') return false;
             if (hangerCat !== 'upper_body' && c !== hangerCat) return false;
           }
@@ -678,7 +596,7 @@
 
       if (!wornProds.length) {
         wornThumbs.innerHTML = '';
-        wornDetail.innerHTML = `<p class="text-xs muted">Select an outfit from <strong>On a hanger</strong> to try on.</p>`;
+        wornDetail.innerHTML = `<p class="text-xs muted">Select an outfit from <strong>On a hanger</strong> to preview it.</p>`;
         return;
       }
 
@@ -744,9 +662,7 @@
       if (!id) return;
       const picked = outfits.find(o => o.id === id);
       if (!picked) return;
-      if (VTON) VTON.cancelPending();
-      isGenerating = false;
-      hideLoading();
+      cancelProcessing();
       hideError();
 
       if ((picked.gender === 'male' || picked.gender === 'female') && picked.gender !== gender) {
@@ -759,15 +675,14 @@
         if (wornIds.length > 3) wornIds.pop();
       }
       selectedId = id;
-      // Clear stale result display when switching outfits so previous dress never stays on screen!
-      stageView = hasActiveResultForCurrent() ? 'result' : 'garment';
+      stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
       persist();
       renderHanger();
       renderWearing();
       renderStage();
     }
 
-    /* ---------- Event Wiring ---------- */
+    /* ---------- Event Wiring (single binding per element) ---------- */
     photoInput.addEventListener('change', async e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -776,8 +691,8 @@
       try {
         const prepared = await preparePersonPhoto(file);
         personPhotoDataUri = prepared.dataUri;
-        personPhotoMeta = `Ready · ${prepared.width}×${prepared.height} JPEG · ${prepared.approxKb} KB (EXIF stripped)`;
-        activeResult = null;
+        personPhotoMeta = `Loaded locally · ${prepared.width}×${prepared.height} JPEG · ${prepared.approxKb} KB (EXIF stripped)`;
+        demoResult = null;
         stageView = 'before';
         photoThumb.src = personPhotoDataUri;
         photoThumb.hidden = false;
@@ -794,10 +709,10 @@
     });
 
     resetPhotoBtn.addEventListener('click', () => {
-      if (VTON) VTON.cancelPending();
+      cancelProcessing();
       personPhotoDataUri = null;
       personPhotoMeta = '';
-      activeResult = null;
+      demoResult = null;
       stageView = 'garment';
       photoInput.value = '';
       photoThumb.removeAttribute('src');
@@ -816,21 +731,28 @@
       updateTryOnButtonState();
     });
 
-    tryOnBtn.addEventListener('click', () => triggerTryOn(hasActiveResultForCurrent()));
-    regenerateBtn.addEventListener('click', () => triggerTryOn(true));
-    retryBtn.addEventListener('click', () => triggerTryOn(true));
+    tryOnBtn.addEventListener('click', triggerDemoTryOn);
+    retryBtn.addEventListener('click', () => {
+      hideError();
+      if (!personPhotoDataUri) photoInput.click();
+    });
     dismissErrBtn.addEventListener('click', hideError);
     cancelJobBtn.addEventListener('click', () => {
-      if (VTON) VTON.cancelPending();
-      isGenerating = false;
-      hideLoading();
-      updateTryOnButtonState();
-      PB.toast('Cancelled waiting for FASHN AI job.');
+      cancelProcessing();
+      PB.toast('Demo preview cancelled.');
     });
 
     btnViewResult.addEventListener('click', () => { stageView = 'result'; renderStage(); });
     btnViewBefore.addEventListener('click', () => { stageView = 'before'; renderStage(); });
     btnViewGarment.addEventListener('click', () => { stageView = 'garment'; renderStage(); });
+    tryAnotherBtn.addEventListener('click', () => {
+      const card = PB.qs('.rush-hanger-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      searchInput.classList.add('is-open');
+      searchInput.focus();
+      PB.toast('Pick another outfit from On a hanger.');
+    });
+    newPhotoBtn.addEventListener('click', () => photoInput.click());
 
     hangerRail.addEventListener('click', e => {
       const btn = e.target.closest('[data-hanger]');
@@ -859,7 +781,7 @@
         const id = rem.dataset.remWorn;
         wornIds = wornIds.filter(x => x !== id);
         if (selectedId === id) selectedId = wornIds[0] || null;
-        stageView = hasActiveResultForCurrent() ? 'result' : 'garment';
+        stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
         persist();
         renderHanger();
         renderWearing();
@@ -876,7 +798,7 @@
         const a = getActive();
         if (!a) return;
         selections[a.id] = Object.assign({}, ensureSelection(a), { color: col.dataset.color });
-        stageView = hasActiveResultForCurrent() ? 'result' : 'garment';
+        stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
         persist();
         renderWearing();
         renderStage();
@@ -887,13 +809,13 @@
         const a = getActive();
         if (!a) return;
         selections[a.id] = Object.assign({}, ensureSelection(a), { size: sz.dataset.size });
+        stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
         persist();
         renderWearing();
         renderStage();
       }
     });
 
-    // Optional 3D parametric body helper
     function readLiveParams() {
       const def = defaultP[gender];
       params = {
@@ -952,13 +874,13 @@
     });
     PB.qs('#fr-angle-prev').addEventListener('click', () => {
       if (mode === '3d' && stage3d) { stage3d.rotateBy(-Math.PI / 3); return; }
-      const order = hasActiveResultForCurrent() ? ['result', 'before', 'garment'] : (personPhotoDataUri ? ['before', 'garment'] : ['garment']);
+      const order = hasActiveDemoForCurrent() ? ['result', 'before', 'garment'] : (personPhotoDataUri ? ['before', 'garment'] : ['garment']);
       stageView = order[(order.indexOf(stageView) + order.length - 1) % order.length];
       renderStage();
     });
     PB.qs('#fr-angle-next').addEventListener('click', () => {
       if (mode === '3d' && stage3d) { stage3d.rotateBy(Math.PI / 3); return; }
-      const order = hasActiveResultForCurrent() ? ['result', 'before', 'garment'] : (personPhotoDataUri ? ['before', 'garment'] : ['garment']);
+      const order = hasActiveDemoForCurrent() ? ['result', 'before', 'garment'] : (personPhotoDataUri ? ['before', 'garment'] : ['garment']);
       stageView = order[(order.indexOf(stageView) + 1) % order.length];
       renderStage();
     });
@@ -980,6 +902,5 @@
     renderHanger();
     renderWearing();
     renderStage();
-    checkBackendStatus();
   });
 })();

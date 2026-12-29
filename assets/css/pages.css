@@ -1256,6 +1256,98 @@
 .vton-status-dot[data-state="ready"]::before { background: #2D8A62; }
 .vton-status-dot[data-state="warn"] { background: #FCF3E3; color: #8A5B14; }
 .vton-status-dot[data-state="warn"]::before { background: #C88A20; }
+.vton-status-dot[data-state="prototype"] { background: var(--color-blue-50); color: var(--color-blue-deep); }
+.vton-status-dot[data-state="prototype"]::before { background: var(--color-blue-deep); }
+
+/* Side-by-side Honest Demo Preview Card (Frontend UI Prototype only) */
+.proto-demo-card {
+  width: min(440px, 100%);
+  padding: 0.75rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  box-shadow: 0 20px 44px rgba(23, 25, 28, 0.14);
+  transform-origin: center center;
+  transition: transform 240ms var(--ease-out);
+  z-index: 4;
+}
+.proto-demo-card[hidden] { display: none; }
+
+.proto-demo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.proto-demo-pane {
+  margin: 0;
+  padding: 0.45rem;
+  border-radius: 13px;
+  background: var(--color-grey-50);
+  border: 1px solid var(--color-grey-200);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+.proto-demo-pane img {
+  width: 100%;
+  height: 196px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.proto-demo-pane figcaption {
+  font-size: 0.62rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-black);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.proto-pane-tag {
+  font-size: 0.58rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-grey-200);
+  color: var(--color-black);
+}
+.proto-pane-tag.is-blue {
+  background: var(--color-blue);
+  color: var(--color-black);
+}
+
+.proto-demo-plus {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: var(--fw-bold);
+}
+
+.proto-demo-disclaimer {
+  margin: 0.55rem 0 0;
+  padding: 0.42rem 0.6rem;
+  border-radius: 10px;
+  background: var(--color-blue-50);
+  color: var(--color-blue-deep);
+  font-size: 0.64rem;
+  line-height: 1.38;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .proto-demo-grid { grid-template-columns: 1fr; }
+  .proto-demo-plus { margin-inline: auto; }
+  .proto-demo-pane img { height: 150px; }
+}
 
 .vton-upload-zone {
   display: flex;
