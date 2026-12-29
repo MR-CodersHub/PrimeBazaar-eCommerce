@@ -39,13 +39,12 @@ body.nav-leaving {
   transition: opacity 150ms ease;
 }
 
-html.modal-open,
-body.modal-open {
-  overflow: hidden !important;
+html.modal-open {
   overscroll-behavior: none !important;
 }
 
-html.modal-open body {
+body.modal-open {
+  overscroll-behavior: none !important;
   padding-right: var(--sb-comp, 0px);
 }
 

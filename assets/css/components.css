@@ -664,8 +664,8 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 264px;
-  max-height: calc(100vh - 96px);
+  width: min(272px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -675,17 +675,81 @@
   border: 1px solid var(--color-grey-200);
   box-shadow: var(--shadow-lg);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateY(6px) scale(0.98);
   transform-origin: top right;
-  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
   z-index: calc(var(--z-header) + 5);
 }
 
 .account-menu-wrap.is-open .account-dropdown {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), visibility 0s linear 0s;
+}
+
+/* Mobile bottom-sheet Account menu (mounted on document.body to avoid sticky/backdrop-filter trap) */
+.account-sheet {
+  position: fixed;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  max-height: calc(100dvh - 1.3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem;
+  border-radius: 22px;
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
+  box-shadow: 0 -10px 40px rgba(23, 25, 28, 0.22);
+  z-index: calc(var(--z-modal) + 5);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  transition: opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+}
+
+.account-sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-out), visibility 0s linear 0s;
+}
+
+.account-sheet-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-grey-100);
+  margin-bottom: 0.6rem;
+}
+
+.account-sheet-top strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--color-black);
+}
+
+.account-sheet-top span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+  margin-top: 0.12rem;
+}
+
+@media (max-width: 640px) {
+  .account-dropdown {
+    display: none !important;
+  }
 }
 
 .account-dropdown-head {
@@ -882,22 +946,26 @@
   visibility: hidden;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(3rem, 8vh, 6rem) 1rem 2rem;
+  padding: clamp(0.75rem, 6vh, 5.5rem) clamp(0.6rem, 3vw, 1rem) clamp(0.75rem, 3vh, 2rem);
   background: rgba(23, 25, 28, 0.42);
   backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-base) ease;
+  transition: opacity var(--dur-base) ease, visibility 0s linear var(--dur-base);
 }
 
 .search-overlay.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity var(--dur-base) ease, visibility 0s linear 0s;
 }
 
 .search-panel {
+  display: flex;
+  flex-direction: column;
   width: min(720px, 100%);
+  max-height: calc(100dvh - 1.5rem);
   background: var(--color-white);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
@@ -913,33 +981,42 @@
 .search-input-bar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
+  flex-shrink: 0;
+  gap: clamp(0.45rem, 1vw, 0.75rem);
+  padding: clamp(0.65rem, 1.4vw, 1rem) clamp(0.75rem, 1.8vw, 1.25rem);
   border-bottom: 1px solid var(--color-grey-200);
 }
 
 .search-input-bar svg {
-  width: 20px;
-  height: 20px;
+  width: clamp(17px, 0.6vw + 15px, 20px);
+  height: clamp(17px, 0.6vw + 15px, 20px);
   color: var(--color-blue-deep);
   flex-shrink: 0;
 }
 
 .search-input-bar input {
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 0;
   border: 0;
   outline: 0;
-  font-size: 1.05rem;
+  font-size: clamp(0.86rem, 0.8rem + 0.25vw, 1.05rem);
   font-family: var(--font-body);
   background: transparent;
 }
 
+.search-input-bar .icon-btn {
+  flex-shrink: 0;
+}
+
 .search-results {
-  max-height: 420px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(420px, calc(100dvh - 7rem));
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 0.85rem 1.25rem 1.25rem;
+  padding: clamp(0.65rem, 1.4vw, 0.85rem) clamp(0.75rem, 1.8vw, 1.25rem) clamp(0.85rem, 1.6vw, 1.25rem);
 }
 
 .search-chip-row {
@@ -952,8 +1029,8 @@
 .search-result-item {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.6rem;
+  gap: clamp(0.55rem, 1.2vw, 0.85rem);
+  padding: clamp(0.45rem, 1vw, 0.6rem);
   border-radius: var(--radius-md);
   transition: background var(--dur-fast) ease;
 }
@@ -963,8 +1040,8 @@
 }
 
 .search-result-thumb {
-  width: 54px;
-  height: 54px;
+  width: clamp(44px, 4vw + 30px, 54px);
+  height: clamp(44px, 4vw + 30px, 54px);
   border-radius: var(--radius-sm);
   background: var(--color-grey-100);
   object-fit: cover;

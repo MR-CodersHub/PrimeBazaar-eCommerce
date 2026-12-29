@@ -379,6 +379,9 @@
           <div class="search-results" id="global-search-results"></div>
         </div>
       </div>
+
+      <!-- Mobile Account Bottom Sheet (immune to header sticky/backdrop-filter containing block) -->
+      <div class="account-sheet" id="account-sheet" role="dialog" aria-modal="true" aria-label="Account menu" aria-hidden="true"></div>
     `;
     document.body.appendChild(wrap);
 
@@ -387,12 +390,17 @@
     const cartDrawer = PB.qs('#mini-cart-drawer');
     const searchOverlay = PB.qs('#search-overlay');
     const searchInput = PB.qs('#global-search-input');
+    const acctSheet = PB.qs('#account-sheet');
 
     function closeAll() {
       backdrop.classList.remove('is-open');
       menuDrawer.classList.remove('is-open');
       cartDrawer.classList.remove('is-open');
       searchOverlay.classList.remove('is-open');
+      if (acctSheet) {
+        acctSheet.classList.remove('is-open');
+        acctSheet.setAttribute('aria-hidden', 'true');
+      }
       menuDrawer.setAttribute('aria-hidden', 'true');
       cartDrawer.setAttribute('aria-hidden', 'true');
       searchOverlay.setAttribute('aria-hidden', 'true');
@@ -582,30 +590,21 @@
   /* ---------- Account Menu Dropdown (Login / Sign Up for Guests, Dashboard / Logout when signed in) ---------- */
   PB.renderAccountDropdown = function () {
     const drop = PB.qs('#account-dropdown');
+    const sheet = PB.qs('#account-sheet');
     const dot = PB.qs('#account-status-dot');
-    if (!drop) return;
     const u = PB.pageUrl;
     const user = PB.store.getState().user;
     if (dot) dot.style.display = user.isLoggedIn ? 'block' : 'none';
 
-    if (user.isLoggedIn) {
-      drop.innerHTML = `
-        <div class="account-dropdown-head">
-          <strong>${PB.esc(user.name)}</strong>
-          <span>${PB.esc(user.email)}</span>
-        </div>
+    const itemsHtml = user.isLoggedIn
+      ? `
         <a class="account-dropdown-item" href="${u('account.html')}" role="menuitem">${PB.icon('dashboard')} My Account Dashboard</a>
         <a class="account-dropdown-item" href="${u('account.html')}#orders" role="menuitem">${PB.icon('truck')} Orders &amp; Tracking</a>
         <a class="account-dropdown-item" href="${u('wishlist.html')}" role="menuitem">${PB.icon('heart')} Wishlist</a>
         <hr class="divider" style="margin-block:0.35rem">
         <button type="button" class="account-dropdown-item is-danger" data-header-logout role="menuitem">${PB.icon('logout')} Sign Out</button>
-      `;
-    } else {
-      drop.innerHTML = `
-        <div class="account-dropdown-head">
-          <strong>Welcome to PrimeBazaar</strong>
-          <span>Sign in or create an account (Demo UI)</span>
-        </div>
+      `
+      : `
         <div class="account-dropdown-actions">
           <a href="${u('login.html')}" class="btn btn-primary btn-sm btn-block" role="menuitem">Login</a>
           <a href="${u('signup.html')}" class="btn btn-blue btn-sm btn-block" role="menuitem">Sign Up / Create Account</a>
@@ -613,27 +612,67 @@
         <a class="account-dropdown-item" href="${u('forgot-password.html')}" role="menuitem" style="margin-top:0.2rem;font-size:var(--fs-xs)">${PB.icon('key')} Forgot Password?</a>
         <a class="account-dropdown-item" href="${u('account.html')}#orders" role="menuitem" style="font-size:var(--fs-xs)">${PB.icon('package')} Orders &amp; Tracking</a>
       `;
+
+    const headTitle = user.isLoggedIn ? PB.esc(user.name) : 'Welcome to PrimeBazaar';
+    const headSub = user.isLoggedIn ? PB.esc(user.email) : 'Sign in or create an account (Demo UI)';
+
+    if (drop) {
+      drop.innerHTML = `
+        <div class="account-dropdown-head">
+          <strong>${headTitle}</strong>
+          <span>${headSub}</span>
+        </div>
+        ${itemsHtml}
+      `;
+    }
+    if (sheet) {
+      sheet.innerHTML = `
+        <div class="account-sheet-top">
+          <div style="min-width:0">
+            <strong>${headTitle}</strong>
+            <span>${headSub}</span>
+          </div>
+          <button type="button" class="icon-btn" data-close-overlays aria-label="Close account menu" style="flex-shrink:0">${PB.icon('close')}</button>
+        </div>
+        ${itemsHtml}
+      `;
     }
   };
 
   PB.bindAccountMenu = function () {
     const wrap = PB.qs('#account-menu-wrap');
     const btn = PB.qs('#account-menu-btn');
+    const sheet = PB.qs('#account-sheet');
+    const backdrop = PB.qs('#pb-backdrop');
     if (!wrap || !btn) return;
     PB.renderAccountDropdown();
 
+    const isMobile = () => window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+
     function setOpen(open) {
-      wrap.classList.toggle('is-open', open);
+      if (isMobile() && sheet && backdrop) {
+        wrap.classList.remove('is-open');
+        sheet.classList.toggle('is-open', open);
+        sheet.setAttribute('aria-hidden', String(!open));
+        backdrop.classList.toggle('is-open', open);
+      } else {
+        if (sheet) {
+          sheet.classList.remove('is-open');
+          sheet.setAttribute('aria-hidden', 'true');
+        }
+        wrap.classList.toggle('is-open', open);
+      }
       btn.setAttribute('aria-expanded', String(open));
       if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
     }
 
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      setOpen(!wrap.classList.contains('is-open'));
+      const currentlyOpen = wrap.classList.contains('is-open') || Boolean(sheet && sheet.classList.contains('is-open'));
+      setOpen(!currentlyOpen);
     });
 
-    wrap.addEventListener('click', e => {
+    const handleLogout = e => {
       if (e.target.closest('[data-header-logout]')) {
         PB.store.logoutDemo();
         setOpen(false);
@@ -642,10 +681,15 @@
           window.location.reload();
         }
       }
-    });
+    };
+    wrap.addEventListener('click', handleLogout);
+    if (sheet) sheet.addEventListener('click', handleLogout);
 
     document.addEventListener('click', e => {
-      if (!wrap.contains(e.target)) setOpen(false);
+      const inSheet = sheet && sheet.contains(e.target);
+      if (!wrap.contains(e.target) && !inSheet) {
+        if (wrap.classList.contains('is-open')) setOpen(false);
+      }
     });
 
     document.addEventListener('keydown', e => {
@@ -3023,7 +3067,7 @@
   /* ---------- Global Overlay Scroll Lock (prevents background scroll chaining) ---------- */
   PB.syncScrollLock = function () {
     const anyOpen = Boolean(document.querySelector(
-      '#mobile-nav-drawer.is-open, #mini-cart-drawer.is-open, #search-overlay.is-open, #account-menu-wrap.is-open, #filter-drawer.is-open'
+      '#mobile-nav-drawer.is-open, #mini-cart-drawer.is-open, #search-overlay.is-open, #account-menu-wrap.is-open, #account-sheet.is-open, #filter-drawer.is-open'
     ));
     const html = document.documentElement;
     if (anyOpen) {
@@ -3043,7 +3087,7 @@
   PB.bindScrollGuard = function () {
     if (document.body.dataset.scrollGuard === '1') return;
     document.body.dataset.scrollGuard = '1';
-    const SCROLLER_SEL = '.drawer-body, .search-results, .account-dropdown, .modal-body';
+    const SCROLLER_SEL = '.drawer-body, .search-results, .account-dropdown, .account-sheet, .modal-body';
     let lastTouchY = null;
 
     const canScroll = (el, dy) => {
