@@ -14,19 +14,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css?v=4">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=8">
+  <link rel="stylesheet" href="../assets/css/components.css?v=11">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13">
 </head>
 <body data-page="blog" data-nav="blog">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header id="site-header"></header>
   <main id="main-content">
-    <section class="page-hero">
-      <div class="container">
-        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Blog &amp; Shopping Guides</span></nav>
-        <h1 class="display-xl pb-curtain-title">Shopping Guides <span class="heading-light">calm buying advice.</span></h1>
-        <p class="hero-lead mt-2">Practical comparisons, capsule wardrobe blueprints, skincare routines and pantry tips curated by our editorial team.</p>
-        <div id="blog-stories-deck" style="margin-top:1.75rem"></div>
+    <section class="guides-room-hero" aria-label="Featured Shopping Guides">
+      <!-- Sweeping translucent soft-blue wave ribbons inspired by uploaded reference -->
+      <svg class="guides-wave-bg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="gwGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D7E6F0" stop-opacity="0.72"/>
+            <stop offset="55%" stop-color="#AFC9D8" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="gwGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#CFE0EA" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="#EAF2F7" stop-opacity="0.08"/>
+          </linearGradient>
+        </defs>
+        <path class="guides-wave-path p1" d="M-120,250 C140,80 340,420 660,260 C960,110 1160,340 1560,160 L1560,520 L-120,520 Z" fill="url(#gwGrad1)"/>
+        <path class="guides-wave-path p2" d="M-80,140 C260,300 460,40 820,180 C1140,300 1280,120 1540,210" fill="none" stroke="url(#gwGrad2)" stroke-width="58" stroke-linecap="round"/>
+      </svg>
+
+      <div class="container guides-hero-inner">
+        <div class="guides-hero-head">
+          <nav class="breadcrumb" style="justify-content:center"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Blog &amp; Shopping Guides</span></nav>
+          <h1 class="display-xl pb-curtain-title">Shopping Guides <span class="heading-light">calm buying advice.</span></h1>
+          <p class="hero-lead" style="margin:0.6rem auto 0">Select a guide on the rail to preview reading time, quick takeaways and editorial picks.</p>
+        </div>
+        <div id="blog-rail-showcase" class="guides-rail-mount"></div>
       </div>
     </section>
 
@@ -50,6 +69,6 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=4" defer></script><script src="../assets/js/app.js?v=5" defer></script>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=11" defer></script><script src="../assets/js/app.js?v=15" defer></script>
 </body>
 </html>

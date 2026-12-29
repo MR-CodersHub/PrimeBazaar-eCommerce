@@ -1832,17 +1832,105 @@
   /* ==================== 11. BLOG / GUIDES ==================== */
   function initBlog() {
     const host = PB.qs('#blog-grid');
-    if (typeof PB.initStoriesDeck === 'function') {
-      PB.initStoriesDeck('blog-stories-deck', PB.DATA.blogs.map(b => ({
-        eyebrow: `${b.category} · ${b.readTime}`,
-        title: b.title,
-        sub: `By ${b.author}`,
-        body: b.excerpt,
-        image: b.image,
-        initials: (b.author || 'PB').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase(),
-        href: `blog-detail.html?id=${encodeURIComponent(b.id)}`,
-        ctaLabel: 'Read Full Guide'
-      })));
+    const railHost = PB.qs('#blog-rail-showcase');
+    if (railHost && PB.DATA.blogs && PB.DATA.blogs.length) {
+      const blogs = PB.DATA.blogs;
+      const icons = ['hanger', 'headphones', 'sparkles', 'award', 'leaf', 'zap'];
+      const barSets = [
+        [0.45, 0.72, 0.94, 0.62, 0.85, 0.58],
+        [0.64, 0.88, 0.76, 0.96, 0.68, 0.52],
+        [0.52, 0.66, 0.84, 0.74, 0.92, 0.6],
+        [0.7, 0.56, 0.82, 0.95, 0.64, 0.78],
+        [0.48, 0.78, 0.9, 0.6, 0.74, 0.86],
+        [0.62, 0.84, 0.68, 0.88, 0.96, 0.54]
+      ];
+      let gIdx = 0;
+
+      railHost.innerHTML = `
+        <div class="gr-widget" role="region" aria-label="Featured guides rail showcase">
+          <div class="gr-rail" role="tablist" aria-label="Choose featured guide">
+            ${blogs.map((b, i) => `
+              <button type="button" class="gr-rail-btn ${i === 0 ? 'is-active' : ''}" role="tab"
+                aria-selected="${i === 0}" data-gr-go="${i}" title="${PB.esc(b.category)}" aria-label="${PB.esc(b.title)}">
+                ${PB.icon(icons[i % icons.length])}
+              </button>
+            `).join('')}
+          </div>
+          <div class="gr-card" id="gr-card">
+            <div class="gr-left">
+              <div class="gr-pop-cover"><img id="gr-cover" src="" alt=""></div>
+              <div class="gr-read-meta">
+                <strong id="gr-time"></strong>
+                <span id="gr-cat-short"></span>
+              </div>
+              <div class="gr-bars" id="gr-bars" aria-hidden="true"></div>
+            </div>
+            <div class="gr-right">
+              <div class="gr-roll">
+                <span class="badge badge-blue" id="gr-badge"></span>
+                <h2 class="gr-title" id="gr-title"></h2>
+                <p class="text-sm muted" id="gr-excerpt" style="line-height:1.62;max-width:48ch"></p>
+                <div class="gr-meta-row">
+                  <span class="gr-author-av" id="gr-av"></span>
+                  <strong id="gr-author" style="color:var(--color-black)"></strong>
+                  <span>·</span>
+                  <span id="gr-date"></span>
+                </div>
+                <a href="#" class="btn btn-primary btn-sm" id="gr-cta">Read Full Guide →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const cardEl = PB.qs('#gr-card', railHost);
+      const coverEl = PB.qs('#gr-cover', railHost);
+      const timeEl = PB.qs('#gr-time', railHost);
+      const catShortEl = PB.qs('#gr-cat-short', railHost);
+      const barsEl = PB.qs('#gr-bars', railHost);
+      const badgeEl = PB.qs('#gr-badge', railHost);
+      const titleEl = PB.qs('#gr-title', railHost);
+      const excerptEl = PB.qs('#gr-excerpt', railHost);
+      const avEl = PB.qs('#gr-av', railHost);
+      const authEl = PB.qs('#gr-author', railHost);
+      const dateEl = PB.qs('#gr-date', railHost);
+      const ctaEl = PB.qs('#gr-cta', railHost);
+
+      function applyGuide(i) {
+        const b = blogs[i];
+        const bars = barSets[i % barSets.length];
+        coverEl.src = PB.asset(b.image);
+        coverEl.alt = b.title;
+        timeEl.textContent = b.readTime;
+        catShortEl.textContent = b.category;
+        barsEl.innerHTML = bars.map((v, bi) => `<span class="gr-bar" style="--gr-h:${v};--gr-i:${bi}"></span>`).join('');
+        badgeEl.textContent = b.category;
+        titleEl.textContent = b.title;
+        excerptEl.textContent = b.excerpt;
+        avEl.textContent = (b.author || 'PB').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        authEl.textContent = b.author;
+        dateEl.textContent = b.date;
+        ctaEl.href = `blog-detail.html?id=${encodeURIComponent(b.id)}`;
+        PB.qsa('[data-gr-go]', railHost).forEach((btn, bi) => {
+          btn.classList.toggle('is-active', bi === i);
+          btn.setAttribute('aria-selected', String(bi === i));
+        });
+      }
+
+      railHost.addEventListener('click', e => {
+        const btn = e.target.closest('[data-gr-go]');
+        if (!btn) return;
+        const next = +btn.dataset.grGo;
+        if (next === gIdx) return;
+        gIdx = next;
+        cardEl.classList.add('is-swapping');
+        setTimeout(() => {
+          applyGuide(gIdx);
+          cardEl.classList.remove('is-swapping');
+        }, PB.prefersReducedMotion() ? 40 : 220);
+      });
+
+      applyGuide(0);
     }
     let cat = 'All';
     const cats = ['All'].concat(Array.from(new Set(PB.DATA.blogs.map(b => b.category))));
