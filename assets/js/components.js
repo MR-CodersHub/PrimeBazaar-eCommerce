@@ -2561,6 +2561,322 @@
     return { go };
   };
 
+  /* ---------- Stadium Pill-Frame Dual-Layer Slider (exact Figma bezier 0.74,0,0.26,1) ---------- */
+  PB.initPillFrameSlider = function (hostId, slides, opts) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(slides) || !slides.length) return null;
+    opts = opts || {};
+    let idx = 0;
+    let timer = null;
+    let paused = false;
+    let touchX = null;
+    const count = slides.length;
+    const intervalMs = opts.intervalMs || 0; // optional autoplay (0 = manual/gentle)
+
+    const hTag = opts.headingTag === 'h1' ? 'h1' : 'h2';
+    host.innerHTML = `
+      <div class="pb-pf-shell" id="${hostId}-shell" role="region" aria-roledescription="carousel" aria-label="${PB.esc(opts.ariaLabel || 'Featured showcase carousel')}" tabindex="0">
+        <!-- Layer 1: Full-width sliding color panel strip -->
+        <div class="pb-pf-bg-strip" id="${hostId}-bg">
+          ${slides.map(s => `
+            <div class="pb-pf-bg-panel" style="--pf-bg:${s.bgColor || '#557285'};--pf-orb:${s.orbColor || 'rgba(255,255,255,0.12)'}">
+              <span class="pb-pf-corner is-tl" aria-hidden="true"></span>
+              <span class="pb-pf-corner is-br" aria-hidden="true"></span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="container pb-pf-grid">
+          <!-- Left typography stack -->
+          <div class="pb-pf-copy" id="${hostId}-copy">
+            ${opts.breadcrumbHtml || ''}
+            <span class="pb-pf-eyebrow" id="${hostId}-eye"></span>
+            <${hTag} class="pb-pf-title" id="${hostId}-title"></${hTag}>
+            <p class="pb-pf-desc" id="${hostId}-desc"></p>
+            <div class="pb-pf-actions">
+              <a href="#" class="pb-pf-btn is-solid" id="${hostId}-primary">Shop Now</a>
+              <a href="#" class="pb-pf-btn is-outline" id="${hostId}-secondary">See More</a>
+            </div>
+            <div class="pb-pf-dots" role="tablist" aria-label="Choose slide">
+              ${slides.map((s, i) => `
+                <button type="button" class="pb-pf-dot ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0}" aria-label="${PB.esc(s.title)}" data-pf-go="${i}"></button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Center/Right Stadium Pill Aperture + Floating Product -->
+          <div class="pb-pf-visual">
+            <div class="pb-pf-oval" aria-hidden="true">
+              <div class="pb-pf-oval-strip" id="${hostId}-oval">
+                ${slides.map(s => `
+                  <div class="pb-pf-oval-slide">
+                    <img src="${PB.asset(s.backdrop || s.image)}" alt="">
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <a href="#" class="pb-pf-product" id="${hostId}-prod" aria-label="View featured product">
+              <img id="${hostId}-prod-img" src="" alt="">
+              <span class="pb-pf-price-pill price-data" id="${hostId}-price"></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Stacked vertical circular arrows (reference right rail) -->
+        <div class="pb-pf-rail">
+          <button type="button" class="pb-pf-arrow" data-pf-prev aria-label="Previous slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+          </button>
+          <button type="button" class="pb-pf-arrow" data-pf-next aria-label="Next slide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const shell = PB.qs('#' + hostId + '-shell');
+    const bgStrip = PB.qs('#' + hostId + '-bg');
+    const ovalStrip = PB.qs('#' + hostId + '-oval');
+    const copyEl = PB.qs('#' + hostId + '-copy');
+    const eyeEl = PB.qs('#' + hostId + '-eye');
+    const titleEl = PB.qs('#' + hostId + '-title');
+    const descEl = PB.qs('#' + hostId + '-desc');
+    const primaryEl = PB.qs('#' + hostId + '-primary');
+    const secondaryEl = PB.qs('#' + hostId + '-secondary');
+    const prodEl = PB.qs('#' + hostId + '-prod');
+    const prodImg = PB.qs('#' + hostId + '-prod-img');
+    const priceEl = PB.qs('#' + hostId + '-price');
+
+    function applyTextAndProduct(s) {
+      eyeEl.textContent = s.eyebrow || '';
+      titleEl.textContent = s.title || '';
+      descEl.textContent = s.desc || '';
+      primaryEl.textContent = s.primaryLabel || 'Shop Now';
+      primaryEl.href = s.primaryHref || '#';
+      secondaryEl.textContent = s.secondaryLabel || 'See More';
+      secondaryEl.href = s.secondaryHref || '#cat-product-grid';
+      prodEl.href = s.primaryHref || '#';
+      prodEl.setAttribute('aria-label', s.title || 'View featured product');
+      prodImg.src = PB.asset(s.image);
+      prodImg.alt = s.alt || s.title || '';
+      priceEl.textContent = s.priceBadge || '';
+      priceEl.hidden = !s.priceBadge;
+      PB.qsa('[data-pf-go]', shell).forEach((d, i) => {
+        d.classList.toggle('is-active', i === idx);
+        d.setAttribute('aria-selected', String(i === idx));
+      });
+    }
+
+    function go(nextIdx) {
+      const target = ((nextIdx % count) + count) % count;
+      const changed = target !== idx;
+      idx = target;
+      bgStrip.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+      ovalStrip.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+      if (!changed) {
+        applyTextAndProduct(slides[idx]);
+        return;
+      }
+      copyEl.classList.add('is-swapping');
+      prodEl.classList.add('is-swapping');
+      const swapDelay = PB.prefersReducedMotion() ? 40 : 320;
+      setTimeout(() => {
+        applyTextAndProduct(slides[idx]);
+        copyEl.classList.remove('is-swapping');
+        prodEl.classList.remove('is-swapping');
+      }, swapDelay);
+      restart();
+    }
+
+    function restart() {
+      if (timer) clearInterval(timer);
+      if (!intervalMs || PB.prefersReducedMotion()) return;
+      timer = setInterval(() => { if (!paused) go(idx + 1); }, intervalMs);
+    }
+
+    shell.addEventListener('click', e => {
+      if (e.target.closest('[data-pf-prev]')) { go(idx - 1); return; }
+      if (e.target.closest('[data-pf-next]')) { go(idx + 1); return; }
+      const dot = e.target.closest('[data-pf-go]');
+      if (dot) go(+dot.dataset.pfGo);
+    });
+    shell.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+    });
+    shell.addEventListener('mouseenter', () => { paused = true; });
+    shell.addEventListener('mouseleave', () => { paused = false; });
+    shell.addEventListener('touchstart', e => { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    shell.addEventListener('touchend', e => {
+      if (touchX === null || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 40) go(dx < 0 ? idx + 1 : idx - 1);
+    }, { passive: true });
+
+    applyTextAndProduct(slides[0]);
+    restart();
+    return { go };
+  };
+
+  /* ---------- 3D Vertical Perspective Editorial Stack ("Urban Culture" layout) ---------- */
+  PB.initPerspectiveStack = function (hostId, items, opts) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(items) || !items.length) return null;
+    opts = opts || {};
+    const count = items.length;
+    let idx = typeof opts.initialIndex === 'number' ? Math.max(0, Math.min(count - 1, opts.initialIndex)) : Math.floor(count / 2);
+    let touchY = null;
+
+    const fmtLines = (arr, fallback) => (Array.isArray(arr) && arr.length ? arr : fallback).map(l => `<span>${PB.esc(l)}</span>`).join('');
+    const pad2 = n => String(n + 1).padStart(2, '0');
+
+    host.innerHTML = `
+      <div class="pb-ps-band" id="${hostId}-wrap" role="region" aria-roledescription="carousel" aria-label="${PB.esc(opts.ariaLabel || 'Editorial showcase stack')}" tabindex="0">
+        <div class="container pb-ps-grid">
+          <!-- Left Editorial Rail -->
+          <div class="pb-ps-rail is-left">
+            <div class="pb-ps-stamp">
+              <span class="pb-ps-rule" aria-hidden="true"></span>
+              <div class="pb-ps-micro">${fmtLines(opts.leftTop, ['STYLE', 'PLACES', 'STORIES', 'CRAFT'])}</div>
+            </div>
+
+            <div class="pb-ps-info" id="${hostId}-info">
+              <div class="pb-ps-num" id="${hostId}-num">${pad2(idx)}</div>
+              <span class="pb-ps-rule" aria-hidden="true"></span>
+              <h2 class="pb-ps-title" id="${hostId}-title"></h2>
+              <div class="pb-ps-sub" id="${hostId}-sub"></div>
+              <div class="pb-ps-ctas">
+                <a href="#" class="pb-ps-cta is-solid" id="${hostId}-primary">Explore →</a>
+                <a href="#" class="pb-ps-cta is-ghost" id="${hostId}-secondary" hidden>Try On</a>
+              </div>
+              <div class="pb-ps-nav">
+                <button type="button" class="pb-ps-arrow" data-ps-prev aria-label="Previous look">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+                </button>
+                <button type="button" class="pb-ps-arrow" data-ps-next aria-label="Next look">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center 3D Perspective Vertical Card Stack -->
+          <div class="pb-ps-stage" id="${hostId}-stage">
+            ${items.map((it, i) => `
+              <button type="button" class="pb-ps-card" data-ps-i="${i}" aria-label="${PB.esc(it.title)}">
+                <img src="${PB.asset(it.image)}" alt="${PB.esc(it.alt || it.title)}">
+                <span class="pb-ps-card-tag price-data">${PB.esc(it.priceBadge || '')}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Right Editorial Rail -->
+          <div class="pb-ps-rail is-right">
+            <div class="pb-ps-stamp is-end">
+              <div class="pb-ps-micro">${fmtLines(opts.rightTop, ['EST.', '2026'])}</div>
+              <span class="pb-ps-rule" aria-hidden="true"></span>
+            </div>
+
+            <div class="pb-ps-vertical-note">
+              <span class="pb-ps-vline" aria-hidden="true"></span>
+              <div class="pb-ps-micro is-spaced" id="${hostId}-note"></div>
+            </div>
+
+            <div class="pb-ps-stamp is-end">
+              <div class="pb-ps-micro">${fmtLines(opts.rightBottom, ['LOOKS', 'MOVE', 'IDEAS', 'STAY'])}</div>
+              <span class="pb-ps-rule" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const wrap = PB.qs('#' + hostId + '-wrap');
+    const infoEl = PB.qs('#' + hostId + '-info');
+    const numEl = PB.qs('#' + hostId + '-num');
+    const titleEl = PB.qs('#' + hostId + '-title');
+    const subEl = PB.qs('#' + hostId + '-sub');
+    const primaryEl = PB.qs('#' + hostId + '-primary');
+    const secondaryEl = PB.qs('#' + hostId + '-secondary');
+    const noteEl = PB.qs('#' + hostId + '-note');
+    const cards = PB.qsa('[data-ps-i]', wrap);
+
+    function circularOffset(i) {
+      let diff = i - idx;
+      if (diff > count / 2) diff -= count;
+      if (diff < -count / 2) diff += count;
+      return diff;
+    }
+
+    function paint() {
+      const active = items[idx];
+      cards.forEach((c, i) => {
+        const off = circularOffset(i);
+        c.classList.toggle('is-active', off === 0);
+        c.setAttribute('aria-current', off === 0 ? 'true' : 'false');
+        if (off === 0) c.dataset.pos = '0';
+        else if (off === -1) c.dataset.pos = '-1';
+        else if (off === 1) c.dataset.pos = '1';
+        else if (off === -2) c.dataset.pos = '-2';
+        else if (off === 2) c.dataset.pos = '2';
+        else c.dataset.pos = off < 0 ? 'hide-top' : 'hide-bot';
+      });
+
+      numEl.textContent = pad2(idx);
+      titleEl.innerHTML = PB.esc(active.title || '').replace(/\n/g, '<br>');
+      subEl.innerHTML = fmtLines(active.subtitleLines, ['CURATED', 'PRIMEBAZAAR', 'EDIT']);
+      noteEl.innerHTML = fmtLines(active.noteLines || opts.centerNote, ['MORE', 'THAN', 'A', 'LOOK']);
+      primaryEl.textContent = active.primaryLabel || 'View Details →';
+      primaryEl.href = active.primaryHref || '#';
+      if (active.secondaryHref) {
+        secondaryEl.hidden = false;
+        secondaryEl.textContent = active.secondaryLabel || 'Try On Outfit';
+        secondaryEl.href = active.secondaryHref;
+      } else {
+        secondaryEl.hidden = true;
+      }
+    }
+
+    function go(nextIdx) {
+      const target = ((nextIdx % count) + count) % count;
+      if (target === idx) return;
+      idx = target;
+      infoEl.classList.add('is-swapping');
+      paint();
+      setTimeout(() => infoEl.classList.remove('is-swapping'), PB.prefersReducedMotion() ? 40 : 260);
+    }
+
+    wrap.addEventListener('click', e => {
+      if (e.target.closest('[data-ps-prev]')) { go(idx - 1); return; }
+      if (e.target.closest('[data-ps-next]')) { go(idx + 1); return; }
+      const card = e.target.closest('[data-ps-i]');
+      if (card) {
+        const target = +card.dataset.psI;
+        if (target === idx && items[idx].primaryHref) {
+          window.location.href = items[idx].primaryHref;
+        } else {
+          go(target);
+        }
+      }
+    });
+    wrap.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+    });
+    wrap.addEventListener('touchstart', e => { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    wrap.addEventListener('touchend', e => {
+      if (touchY === null || !e.changedTouches || !e.changedTouches[0]) return;
+      const dy = e.changedTouches[0].clientY - touchY;
+      touchY = null;
+      if (Math.abs(dy) > 36) go(dy < 0 ? idx + 1 : idx - 1);
+    }, { passive: true });
+
+    paint();
+    return { go };
+  };
+
   /* ---------- Boot Shared Shell ---------- */
   PB.initShell = function () {
     PB.renderHeader();

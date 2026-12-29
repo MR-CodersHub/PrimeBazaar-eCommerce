@@ -227,60 +227,148 @@
       </div>`;
   }
 
-  /* ==================== 2. ABOUT ==================== */
+  /* ==================== 2. ABOUT (Kinetic Editorial Experience) ==================== */
   function initAbout() {
-    // Static semantic sections enhanced with dynamic live catalog count
     const statCount = PB.qs('#about-prod-count');
     if (statCount) statCount.textContent = PB.store.getAllProducts().length + '+';
 
-    if (typeof PB.initStoriesDeck === 'function') {
-      PB.initStoriesDeck('about-stories-deck', [
-        {
-          eyebrow: 'Pillar 01',
-          title: 'Easy Shopping',
-          sub: 'Instant search, chip filters & seamless bag sync',
-          body: 'We removed noisy pop-ups and cluttered grids. Every category offers clean filters, instant keyword search and a unified shopping bag synchronized across every page.',
-          image: 'assets/images/extra-store.jpg',
-          initials: 'ES',
-          href: 'shop.html',
-          ctaLabel: 'Explore Shop'
-        },
-        {
-          eyebrow: 'Pillar 02',
-          title: 'Trusted Products',
-          sub: 'Transparent pricing & clear specifications',
-          body: 'Every item lists crisp photography, MRP-to-offer pricing, verified demo ratings and structured specification tables so you can compare options calmly before adding to bag.',
-          image: 'assets/images/prod-home-chair2.jpg',
-          initials: 'TP',
-          href: 'reviews.html',
-          ctaLabel: 'Read Reviews'
-        },
-        {
-          eyebrow: 'Pillar 03',
-          title: 'Seamless Experience',
-          sub: '14+ responsive pages built on calm spacing',
-          body: 'Designed from mobile to desktop using one soft powder-blue, crisp white and near-black visual system — uniting wishlist, cart, checkout, tracking and customer support.',
-          image: 'assets/images/prod-elec-headphones.jpg',
-          initials: 'SE',
-          href: 'categories.html',
-          ctaLabel: 'All Departments'
-        },
-        {
-          eyebrow: 'Pillar 04',
-          title: 'Outfit-Only AI Try-On',
-          sub: 'Dedicated UI prototype strictly for clothing',
-          body: 'Fashion and clothing items open our interactive AI Fitting Room UI prototype with local photo upload, garment previews and honest demo disclosures — never shown on non-outfit items.',
-          image: 'assets/images/extra-fashion-hero.jpg',
-          initials: 'FR',
-          href: 'fitting-room.html?id=prod-fashion-01',
-          ctaLabel: 'Open Fitting Room'
-        }
-      ]);
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Opening vertical curtain wipe reveal
+    const curtain = PB.qs('#sp-curtain');
+    if (curtain) {
+      if (reduced) {
+        curtain.classList.add('is-open');
+      } else {
+        setTimeout(() => curtain.classList.add('is-open'), 260);
+      }
     }
 
-    if (typeof PB.initHowItWorks === 'function') {
-      PB.initHowItWorks('about-hiw-deck');
+    // 2. Slanted 6-department horizontal controls + pointer drag-to-scroll
+    const viewport = PB.qs('#sp-dept-viewport');
+    const prevBtn = PB.qs('#sp-dept-prev');
+    const nextBtn = PB.qs('#sp-dept-next');
+    if (viewport) {
+      const stepPx = () => Math.max(260, Math.round(viewport.clientWidth * 0.62));
+      if (prevBtn) prevBtn.addEventListener('click', () => viewport.scrollBy({ left: -stepPx(), behavior: 'smooth' }));
+      if (nextBtn) nextBtn.addEventListener('click', () => viewport.scrollBy({ left: stepPx(), behavior: 'smooth' }));
+
+      let down = false, startX = 0, startLeft = 0, moved = false;
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        down = true; moved = false;
+        startX = e.clientX; startLeft = viewport.scrollLeft;
+        viewport.classList.add('is-dragging');
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) moved = true;
+        viewport.scrollLeft = startLeft - dx;
+      });
+      const release = () => { down = false; viewport.classList.remove('is-dragging'); };
+      viewport.addEventListener('pointerup', release);
+      viewport.addEventListener('pointerleave', release);
+      viewport.addEventListener('pointercancel', release);
+      viewport.addEventListener('click', (e) => {
+        if (moved && e.target.closest('a')) { e.preventDefault(); moved = false; }
+      }, true);
     }
+
+    // 3. Staggered reveal for the 5 metric tiles
+    const factsRow = PB.qs('#sp-facts-row');
+    if (factsRow) {
+      if (reduced || !('IntersectionObserver' in window)) {
+        factsRow.classList.add('is-visible');
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some(en => en.isIntersecting)) {
+            factsRow.classList.add('is-visible');
+            io.disconnect();
+          }
+        }, { threshold: 0.1 });
+        io.observe(factsRow);
+      }
+    }
+
+    // 4. Interactive Brand Ethos overlapping tilted cards
+    const ethosCards = PB.qsa('#sp-ethos-cards .sp-ethos-card');
+    if (ethosCards.length) {
+      const activateCard = (target) => {
+        ethosCards.forEach(c => c.classList.toggle('is-active', c === target));
+      };
+      ethosCards.forEach(card => {
+        card.addEventListener('mouseenter', () => activateCard(card));
+        card.addEventListener('focus', () => activateCard(card));
+        card.addEventListener('click', (e) => {
+          if (!e.target.closest('a')) activateCard(card);
+        });
+      });
+    }
+
+    // 5. Scroll-driven choreography: hero parallax, manifesto word illumination, circular aperture & closing cutout rise
+    const floats = PB.qsa('[data-sp-parallax]');
+    const words = PB.qsa('#sp-manifesto-copy [data-sp-word]');
+    const manifesto = PB.qs('#sp-manifesto');
+    const aperture = PB.qs('#sp-aperture');
+    const closing = PB.qs('#sp-closing');
+    const closingCut = PB.qs('#sp-closing-cut');
+
+    if (reduced) {
+      words.forEach(w => { w.style.opacity = '1'; });
+      return;
+    }
+
+    let rafId = 0;
+    const clamp01 = (v) => v < 0 ? 0 : (v > 1 ? 1 : v);
+
+    const updateScrollFx = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 800;
+      const sy = window.scrollY || window.pageYOffset || 0;
+
+      // Hero floating items parallax
+      floats.forEach(el => {
+        const factor = parseFloat(el.getAttribute('data-sp-parallax')) || 0;
+        const baseRot = parseFloat(el.getAttribute('data-sp-rot')) || 0;
+        el.style.setProperty('--sp-py', (sy * factor).toFixed(1) + 'px');
+        el.style.setProperty('--sp-r', (baseRot + sy * factor * 0.04).toFixed(2) + 'deg');
+      });
+
+      // Manifesto progressive word-by-word illumination
+      if (manifesto && words.length) {
+        const mr = manifesto.getBoundingClientRect();
+        const prog = clamp01((vh * 0.85 - mr.top) / Math.max(1, mr.height * 0.72));
+        const activeSpan = prog * (words.length + 1.4);
+        words.forEach((w, i) => {
+          const op = 0.22 + 0.78 * clamp01(activeSpan - i);
+          w.style.opacity = op.toFixed(2);
+        });
+      }
+
+      // Circular aperture expansion + image un-zoom
+      if (aperture) {
+        const ar = aperture.getBoundingClientRect();
+        const p = clamp01((vh - ar.top) / (vh * 0.78));
+        aperture.style.setProperty('--sp-ap-r', (22 + p * 28).toFixed(1) + '%');
+        aperture.style.setProperty('--sp-ap-s', (1.22 - p * 0.2).toFixed(3));
+      }
+
+      // Closing rising cutout
+      if (closing && closingCut) {
+        const cr = closing.getBoundingClientRect();
+        const p = clamp01((vh - cr.top) / (vh * 0.75));
+        closingCut.style.setProperty('--sp-rise', (64 - p * 64).toFixed(1) + 'px');
+      }
+    };
+
+    const scheduleFx = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScrollFx);
+    };
+
+    window.addEventListener('scroll', scheduleFx, { passive: true });
+    window.addEventListener('resize', scheduleFx, { passive: true });
+    updateScrollFx();
   }
 
   /* ==================== 3 & 5. SHOP / CATEGORY CATALOGUE (Image 2 Layout!) ==================== */
@@ -599,6 +687,199 @@
       });
     }
 
+    if (fixedCategory === 'electronics' && typeof PB.initPerspectiveStack === 'function') {
+      const spec = [
+        { id: 'prod-elec-03', title: 'NIMBUS PRO\nEARBUDS', sub: ['POCKET', 'ANC', 'WIRELESS'], note: ['QUIET', 'ON', 'THE', 'MOVE'] },
+        { id: 'prod-elec-05', title: 'SOUNDCUBE\nSPEAKER', sub: ['ROOM', 'FILLING', 'ACOUSTICS'], note: ['WARM', 'BALANCED', 'OPEN', 'SOUND'] },
+        { id: 'prod-elec-01', title: 'AERO STUDIO\nWIRELESS', sub: ['QUIET', 'DEPTH', 'PRECISION'], note: ['BUILT', 'FOR', 'DEEP', 'FOCUS'] },
+        { id: 'prod-elec-06', title: 'SLATE PRO\nTABLET', sub: ['CREATOR', 'GLASS', 'WORKFLOW'], note: ['CLEAN', 'CANVAS', 'ALL', 'DAY'] },
+        { id: 'prod-elec-07', title: 'TYPEONE\nKEYBOARD', sub: ['TACTILE', 'COMPACT', 'CALM'], note: ['CRISP', 'FEEL', 'ZERO', 'NOISE'] }
+      ];
+      const items = spec.map(s => {
+        const p = PB.store.getProductById(s.id);
+        return p ? {
+          title: s.title,
+          subtitleLines: s.sub,
+          noteLines: s.note,
+          image: p.image,
+          alt: p.name,
+          priceBadge: PB.formatPrice(p.price),
+          primaryLabel: 'View Specs →',
+          primaryHref: `product.html?id=${encodeURIComponent(p.id)}`
+        } : null;
+      }).filter(Boolean);
+      PB.initPerspectiveStack('elec-perspective-stack', items, {
+        ariaLabel: 'Flagship Electronics Editorial Stack',
+        initialIndex: 2,
+        leftTop: ['SOUND', 'CRAFT', 'FOCUS', 'POWER'],
+        rightTop: ['EST.', '2026'],
+        rightBottom: ['AUDIO', 'DESK', 'MOBILE', 'DAILY']
+      });
+    }
+
+    if (fixedCategory === 'beauty' && typeof PB.initPillFrameSlider === 'function') {
+      PB.initPillFrameSlider('beauty-pill-hero', [
+        {
+          eyebrow: 'Beauty & Personal Care · Trio',
+          title: 'Barrier Repair Ritual',
+          desc: 'pH-balanced cleansers, calming peptides and lipid creams formulated for dry, sensitive everyday skin.',
+          image: 'assets/images/prod-beauty-cleanser-chk.jpg',
+          backdrop: 'assets/images/extra-skincare.jpg',
+          alt: 'Barrier Repair Daily Skincare Trio',
+          priceBadge: '₹1,899 · Trio',
+          bgColor: '#567488',
+          orbColor: 'rgba(207, 224, 234, 0.22)',
+          primaryLabel: 'Shop Trio',
+          primaryHref: 'product.html?id=prod-beauty-01',
+          secondaryLabel: 'Browse All',
+          secondaryHref: '#cat-product-grid'
+        },
+        {
+          eyebrow: 'Hydration Serum · 30 ml',
+          title: 'HydraDrop Multi-Weight',
+          desc: 'Featherlight hyaluronic moisture serum absorbing smoothly without stickiness under SPF or makeup.',
+          image: 'assets/images/prod-beauty-cream2-chk.jpg',
+          backdrop: 'assets/images/extra-sunscreen.jpg',
+          alt: 'HydraDrop Multi-Weight Hyaluronic Serum',
+          priceBadge: '₹1,299 · 30 ml',
+          bgColor: '#765D69',
+          orbColor: 'rgba(242, 223, 230, 0.2)',
+          primaryLabel: 'Shop Serum',
+          primaryHref: 'product.html?id=prod-beauty-02',
+          secondaryLabel: 'Skincare Guide',
+          secondaryHref: 'blog-detail.html?id=blog-3'
+        },
+        {
+          eyebrow: 'Clean Fragrance · 50 ml',
+          title: 'Aura Mist White Tea',
+          desc: 'Crisp bergamot, white tea leaves and soft cedar musk housed in minimal recyclable glass.',
+          image: 'assets/images/prod-beauty-perfume-chk.jpg',
+          backdrop: 'assets/images/extra-cleanser.jpg',
+          alt: 'Aura Mist White Tea Eau de Parfum',
+          priceBadge: '₹2,899 · 50 ml',
+          bgColor: '#365060',
+          orbColor: 'rgba(175, 201, 216, 0.2)',
+          primaryLabel: 'Shop Parfum',
+          primaryHref: 'product.html?id=prod-beauty-05',
+          secondaryLabel: 'Browse All',
+          secondaryHref: '#cat-product-grid'
+        }
+      ], {
+        ariaLabel: 'Featured Beauty & Personal Care Editions',
+        headingTag: 'h1',
+        breadcrumbHtml: '<nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Beauty &amp; Personal Care</span></nav>',
+        intervalMs: 5600
+      });
+    }
+
+    if (fixedCategory === 'home' && typeof PB.initPillFrameSlider === 'function') {
+      PB.initPillFrameSlider('home-pill-hero', [
+        {
+          eyebrow: 'Living Room Seating',
+          title: 'Nordic Accent Chair',
+          desc: 'Sculptural ivory linen upholstery over kiln-dried oak legs — tailored for calm reading corners.',
+          image: 'assets/images/prod-home-chair2.jpg',
+          backdrop: 'assets/images/extra-store.jpg',
+          alt: 'Nordic Tufted Accent Lounge Chair',
+          priceBadge: '₹14,999',
+          bgColor: '#4F6E82',
+          orbColor: 'rgba(207, 224, 234, 0.22)',
+          primaryLabel: 'Shop Chair',
+          primaryHref: 'product.html?id=prod-home-01',
+          secondaryLabel: 'Browse Pieces',
+          secondaryHref: '#cat-product-grid'
+        },
+        {
+          eyebrow: 'Warm Ambient Lighting',
+          title: 'Horizon Matte Pendant',
+          desc: 'Spun matte steel dome diffuser casting soft glare-free warmth across dining tables and desks.',
+          image: 'assets/images/prod-home-lamp2.jpg',
+          backdrop: 'assets/images/prod-home-lamp.jpg',
+          alt: 'Horizon Matte Dome Pendant Lamp',
+          priceBadge: '₹3,499',
+          bgColor: '#293944',
+          orbColor: 'rgba(175, 201, 216, 0.18)',
+          primaryLabel: 'Shop Pendant',
+          primaryHref: 'product.html?id=prod-home-03',
+          secondaryLabel: 'Interiors Guide',
+          secondaryHref: 'blog-detail.html?id=blog-4'
+        },
+        {
+          eyebrow: 'Artisan Tableware',
+          title: 'Glaze Ceramic Plates',
+          desc: 'Hand-dipped powder-blue speckled stoneware plates built for quiet meals and easy stacking.',
+          image: 'assets/images/prod-home-vase2.jpg',
+          backdrop: 'assets/images/prod-home-chair2.jpg',
+          alt: 'Glaze Artisan Ceramic Plate Set',
+          priceBadge: '₹2,199 · Set of 4',
+          bgColor: '#668496',
+          orbColor: 'rgba(227, 237, 243, 0.22)',
+          primaryLabel: 'Shop Plates',
+          primaryHref: 'product.html?id=prod-home-04',
+          secondaryLabel: 'Browse Pieces',
+          secondaryHref: '#cat-product-grid'
+        }
+      ], {
+        ariaLabel: 'Featured Home & Furniture Editions',
+        headingTag: 'h1',
+        breadcrumbHtml: '<nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Home &amp; Furniture</span></nav>',
+        intervalMs: 5800
+      });
+    }
+
+    if (fixedCategory === 'grocery' && typeof PB.initPillFrameSlider === 'function') {
+      PB.initPillFrameSlider('grocery-pill-showcase', [
+        {
+          eyebrow: 'Signature Roast · 250 g',
+          title: 'Highland Whole Bean',
+          desc: 'Small-batch single-origin Arabica roasted weekly for notes of cocoa nibs, caramel and soft citrus.',
+          image: 'assets/images/prod-groc-coffee.jpg',
+          backdrop: 'assets/images/prod-groc-coffee2-chk.jpg',
+          alt: 'Single-Origin Highland Whole Bean Coffee',
+          priceBadge: '₹649 · 250 g',
+          bgColor: '#4B3E36',
+          orbColor: 'rgba(232, 214, 198, 0.16)',
+          primaryLabel: 'Shop Coffee',
+          primaryHref: 'product.html?id=prod-groc-01',
+          secondaryLabel: 'Pantry Guide',
+          secondaryHref: 'blog-detail.html?id=blog-5'
+        },
+        {
+          eyebrow: 'Ceremonial Uji · 60 g',
+          title: 'Silky Uji Matcha',
+          desc: 'First-harvest stone-milled green tea powder for velvety whisked lattes and steady morning focus.',
+          image: 'assets/images/prod-groc-matcha.jpg',
+          backdrop: 'assets/images/prod-groc-tea-chk.jpg',
+          alt: 'Ceremonial Uji Matcha Green Tea Tin',
+          priceBadge: '₹1,199 · Tin',
+          bgColor: '#3D5748',
+          orbColor: 'rgba(205, 226, 212, 0.18)',
+          primaryLabel: 'Shop Matcha',
+          primaryHref: 'product.html?id=prod-groc-03',
+          secondaryLabel: 'See Pantry',
+          secondaryHref: '#cat-product-grid'
+        },
+        {
+          eyebrow: 'Cold-Extracted · Glass Jar',
+          title: 'Raw Wildflower Honey',
+          desc: 'Unheated single-harvest amber honey rich in floral aroma for teas, warm toast and granola.',
+          image: 'assets/images/extra-honey.jpg',
+          backdrop: 'assets/images/prod-groc-oliveoil.jpg',
+          alt: 'Raw Wildflower Amber Honey',
+          priceBadge: '₹599 · Jar',
+          bgColor: '#6E553A',
+          orbColor: 'rgba(245, 224, 191, 0.2)',
+          primaryLabel: 'Shop Honey',
+          primaryHref: 'product.html?id=prod-groc-05',
+          secondaryLabel: 'See Pantry',
+          secondaryHref: '#cat-product-grid'
+        }
+      ], {
+        ariaLabel: 'Signature Pantry & Brews Edit',
+        intervalMs: 5600
+      });
+    }
+
     if (fixedCategory === 'grocery' && typeof PB.initParallaxSlider === 'function') {
       PB.initParallaxSlider('grocery-hero-slider', [
         {
@@ -688,6 +969,38 @@
         };
       }).filter(Boolean);
       PB.initLookbookSlider('fashion-lookbook', lookSlides);
+    }
+
+    if (fixedCategory === 'fashion' && typeof PB.initPerspectiveStack === 'function') {
+      const fspec = [
+        { id: 'prod-fashion-02', title: 'CLOUD\nHOODIE', sub: ['HEAVY', 'COTTON', 'LOUNGE'], note: ['SOFT', 'FORM', 'DAILY', 'WEAR'] },
+        { id: 'prod-fashion-04', title: 'NOIR MOTO\nJACKET', sub: ['SHARP', 'CITY', 'LAYER'], note: ['BOLD', 'LINES', 'QUIET', 'EDGE'] },
+        { id: 'prod-fashion-09', title: 'URBAN\nTAILORING', sub: ['STREET', 'LIFESTYLE', 'WORLDWIDE'], note: ['MORE', 'THAN', 'A', 'LOOK'] },
+        { id: 'prod-fashion-07', title: 'UTILITY\nBOMBER', sub: ['CLEAN', 'OUTER', 'EDITION'], note: ['MOVE', 'LIGHT', 'STAY', 'WARM'] },
+        { id: 'prod-fashion-08', title: 'SCULPTED\nTROUSERS', sub: ['DRAPE', 'TAILORED', 'COMFORT'], note: ['FLUID', 'FIT', 'ALL', 'SEASON'] }
+      ];
+      const fitems = fspec.map(s => {
+        const p = PB.store.getProductById(s.id);
+        return p ? {
+          title: s.title,
+          subtitleLines: s.sub,
+          noteLines: s.note,
+          image: p.image,
+          alt: p.name,
+          priceBadge: PB.formatPrice(p.price),
+          primaryLabel: 'View Outfit →',
+          primaryHref: `product.html?id=${encodeURIComponent(p.id)}`,
+          secondaryLabel: 'Try On Outfit',
+          secondaryHref: p.isOutfit ? `fitting-room.html?id=${encodeURIComponent(p.id)}` : ''
+        } : null;
+      }).filter(Boolean);
+      PB.initPerspectiveStack('fashion-perspective-stack', fitems, {
+        ariaLabel: 'Urban Culture Fashion Lookbook Stack',
+        initialIndex: 2,
+        leftTop: ['STYLE', 'PLACES', 'STORIES', 'CRAFT'],
+        rightTop: ['EST.', '2026'],
+        rightBottom: ['OUTFITS', 'MOVE', 'IDEAS', 'STAY']
+      });
     }
 
     if (fixedCategory === 'beauty' && typeof PB.initFannedDeck === 'function') {
