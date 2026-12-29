@@ -1794,6 +1794,8 @@
     return host;
   };
 
+
+
   /* ---------- 1. Floating Rail Pop-Out Deck + Animated Bar Chart ---------- */
   PB.initRailWidget = function (hostId, items) {
     const host = PB.qs('#' + hostId);
@@ -2102,6 +2104,461 @@
       }, 2400);
     }
     return host;
+  };
+
+
+
+  /* ---------- 1. Live Search Preview Card ("Searching..." + Pop Card) ---------- */
+  PB.initLiveSearchDemo = function (hostId, entries) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(entries) || !entries.length) return null;
+    let idx = 0;
+
+    host.innerHTML = `
+      <div class="pb-lsearch-wrap" role="region" aria-label="Interactive quick search preview">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Instant Search</span>
+          <h2 class="display-md mt-2" style="margin-top:0.45rem">Try searching your favourite essential</h2>
+          <p class="text-sm muted mt-2">Every category stays synced — type a keyword or press <strong>Ctrl+K</strong> from any page to jump straight to studio specs.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="btn btn-primary btn-sm" data-open-search>${PB.icon('search')} Open Live Search</button>
+            <a href="#cat-product-grid" class="btn btn-outline btn-sm">Browse Grid ↓</a>
+          </div>
+        </div>
+        <div class="pb-lsearch-stage">
+          <div class="pb-lsearch-box">
+            <div class="pb-lsearch-input-fake">
+              ${PB.icon('search')}
+              <span id="${hostId}-term"></span>
+              <span class="pb-lsearch-caret" aria-hidden="true"></span>
+            </div>
+            <div class="pb-lsearch-status-pill is-pulsing" id="${hostId}-pill">Searching…</div>
+          </div>
+          <a href="#" class="pb-lsearch-pop-card" id="${hostId}-card">
+            <img id="${hostId}-img" src="" alt="">
+            <strong style="font-family:var(--font-display);font-size:0.88rem" id="${hostId}-name"></strong>
+            <span class="text-xs muted price-data" id="${hostId}-price"></span>
+          </a>
+        </div>
+      </div>
+    `;
+
+    const termEl = PB.qs('#' + hostId + '-term');
+    const pillEl = PB.qs('#' + hostId + '-pill');
+    const cardEl = PB.qs('#' + hostId + '-card');
+    const imgEl = PB.qs('#' + hostId + '-img');
+    const nameEl = PB.qs('#' + hostId + '-name');
+    const priceEl = PB.qs('#' + hostId + '-price');
+
+    function show(i) {
+      const e = entries[i];
+      if (!e) return;
+      termEl.textContent = e.query;
+      pillEl.textContent = 'Searching…';
+      pillEl.classList.add('is-pulsing');
+      cardEl.classList.add('is-swapping');
+      setTimeout(() => {
+        cardEl.href = e.href || '#';
+        imgEl.src = PB.asset(e.image);
+        imgEl.alt = e.name;
+        nameEl.textContent = e.name;
+        priceEl.textContent = e.priceText || '';
+        pillEl.textContent = 'Match Found ✓';
+        pillEl.classList.remove('is-pulsing');
+        cardEl.classList.remove('is-swapping');
+      }, PB.prefersReducedMotion() ? 60 : 520);
+    }
+
+    show(0);
+    if (!PB.prefersReducedMotion() && entries.length > 1) {
+      setInterval(() => {
+        idx = (idx + 1) % entries.length;
+        show(idx);
+      }, 3600);
+    }
+    return { show };
+  };
+
+  /* ---------- 2. Elevated Quote Spotlight ("Why people love our platform") ---------- */
+  PB.initQuoteSpotlight = function (hostId, reviews) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(reviews) || !reviews.length) return null;
+    let idx = 0;
+
+    host.innerHTML = `
+      <div class="pb-quote-wrap" role="region" aria-label="Featured customer quote">
+        <div class="pb-quote-card" id="${hostId}-card">
+          <span class="pb-quote-mark" aria-hidden="true">“</span>
+          <div id="${hostId}-stars"></div>
+          <p style="font-size:1.05rem;line-height:1.68;color:var(--color-black);font-weight:500" id="${hostId}-text"></p>
+          <div>
+            <strong style="display:block;font-family:var(--font-display)" id="${hostId}-author"></strong>
+            <span class="text-xs muted" id="${hostId}-meta"></span>
+          </div>
+          <div class="pb-quote-nav">
+            <button type="button" class="icon-btn" data-qs-prev aria-label="Previous quote">←</button>
+            <button type="button" class="icon-btn" data-qs-next aria-label="Next quote">→</button>
+            <span class="badge badge-blue" id="${hostId}-count">01 / ${String(reviews.length).padStart(2, '0')}</span>
+          </div>
+        </div>
+        <div class="pb-quote-halo-stage">
+          <div class="pb-quote-halo" id="${hostId}-halo">
+            <span class="pb-quote-initials" id="${hostId}-init">AK</span>
+            <span class="pb-quote-orb" aria-hidden="true">${PB.icon('star', 'is-filled')}</span>
+          </div>
+          <span class="text-xs muted" style="font-weight:600">Verified Demo Community Feedback</span>
+        </div>
+      </div>
+    `;
+
+    const cardEl = PB.qs('#' + hostId + '-card');
+    const starsEl = PB.qs('#' + hostId + '-stars');
+    const textEl = PB.qs('#' + hostId + '-text');
+    const authEl = PB.qs('#' + hostId + '-author');
+    const metaEl = PB.qs('#' + hostId + '-meta');
+    const countEl = PB.qs('#' + hostId + '-count');
+    const initEl = PB.qs('#' + hostId + '-init');
+
+    function paint(r) {
+      starsEl.innerHTML = PB.starsHtml(r.rating || 5);
+      textEl.textContent = r.text || '';
+      authEl.textContent = r.author || 'PrimeBazaar Shopper';
+      metaEl.textContent = `${r.city || 'India'} · ${r.title || 'Verified Demo'}`;
+      initEl.textContent = (r.author || 'PB').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      countEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(reviews.length).padStart(2, '0')}`;
+    }
+
+    function go(nextIdx) {
+      idx = ((nextIdx % reviews.length) + reviews.length) % reviews.length;
+      cardEl.classList.add('is-swapping');
+      setTimeout(() => {
+        paint(reviews[idx]);
+        cardEl.classList.remove('is-swapping');
+      }, PB.prefersReducedMotion() ? 40 : 200);
+    }
+
+    host.addEventListener('click', e => {
+      if (e.target.closest('[data-qs-prev]')) go(idx - 1);
+      else if (e.target.closest('[data-qs-next]')) go(idx + 1);
+    });
+
+    paint(reviews[0]);
+    return { go };
+  };
+
+  /* ---------- 3. Sculpted Soft-Blue Wave Newsletter CTA Band ---------- */
+  PB.initWaveNewsletter = function (hostId, opts) {
+    const host = PB.qs('#' + hostId);
+    if (!host) return null;
+    const o = opts || {};
+
+    host.innerHTML = `
+      <div class="pb-wave-cta">
+        <span class="pb-wave-orb is-l" aria-hidden="true"></span>
+        <span class="pb-wave-orb is-r" aria-hidden="true"></span>
+        <div class="pb-wave-cta-content">
+          <span class="badge badge-blue">${PB.esc(o.badge || 'Seasonal Drops')}</span>
+          <h2 class="display-md">${PB.esc(o.title || 'Ready for curated everyday essentials?')}</h2>
+          <p class="text-sm muted">${PB.esc(o.sub || 'Subscribe for new arrivals, calm buying guides and early access to promo codes.')}</p>
+          <form class="pb-wave-form" id="${hostId}-form" novalidate>
+            <label for="${hostId}-email" class="sr-only">Email address</label>
+            <input id="${hostId}-email" type="email" placeholder="Enter your email address" required>
+            <button type="submit" class="btn btn-primary btn-sm">${PB.esc(o.btnLabel || 'Subscribe')}</button>
+          </form>
+          <span class="text-xs muted" id="${hostId}-msg" style="min-height:1em"></span>
+        </div>
+        <svg class="pb-wave-svg" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,74 C240,140 520,8 820,66 C1080,116 1280,82 1440,36 L1440,140 L0,140 Z" fill="rgba(175,201,216,0.45)"/>
+          <path d="M0,96 C320,30 620,142 960,86 C1200,48 1340,94 1440,70 L1440,140 L0,140 Z" fill="rgba(88,121,140,0.22)"/>
+        </svg>
+      </div>
+    `;
+
+    const form = PB.qs('#' + hostId + '-form');
+    const inp = PB.qs('#' + hostId + '-email');
+    const msg = PB.qs('#' + hostId + '-msg');
+    if (form) {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const val = inp.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          msg.textContent = 'Please enter a valid email address.';
+          return;
+        }
+        PB.store.subscribeNewsletter(val);
+        inp.value = '';
+        msg.textContent = 'Subscribed locally! Watch for seasonal updates.';
+        PB.toast('Subscribed to PrimeBazaar offers!');
+      });
+    }
+    return host;
+  };
+
+  /* ---------- Curved Arch Ribbon Category Carousel ("AGREMEÀ" style) ---------- */
+  PB.initCategoryArcCarousel = function (hostId) {
+    const host = PB.qs('#' + hostId);
+    if (!host) return null;
+    const u = PB.pageUrl;
+    const all = PB.store.getAllProducts();
+    const cats = (PB.DATA && PB.DATA.categories) ? PB.DATA.categories : [];
+    if (!cats.length) return null;
+
+    let idx = 0;
+    let paused = false;
+    let timerId = null;
+    let touchStartX = null;
+
+    const pathId = `${hostId}-arch-path`;
+    const ribbonText = '  •  CURATED  •  FASHION  •  ELECTRONICS  •  BEAUTY  •  HOME  •  GROCERY  •  SPORTS  •  PRIMEBAZAAR  ';
+
+    host.className = 'pb-cat-arc-wrap';
+    host.innerHTML = `
+      <svg class="pb-cat-arc-ribbon-svg" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="${hostId}-arch-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6B8CA0"/>
+            <stop offset="50%" stop-color="#58798C"/>
+            <stop offset="100%" stop-color="#8FAEC2"/>
+          </linearGradient>
+          <path id="${pathId}" d="M -160,260 Q 720,40 1600,260" fill="none"/>
+        </defs>
+        <path d="M -160,260 Q 720,40 1600,260" fill="none" stroke="url(#${hostId}-arch-grad)" stroke-width="112" stroke-linecap="round"/>
+        <text class="pb-cat-arc-ribbon-text" dy="14">
+          <textPath href="#${pathId}" startOffset="6%" id="${hostId}-marquee">${PB.esc(ribbonText)}</textPath>
+        </text>
+      </svg>
+
+      <div class="pb-cat-arc-stage" role="region" aria-label="Rotating departments arch carousel">
+        ${cats.map((c, i) => {
+          const cnt = all.filter(p => p.category === c.id).length;
+          return `
+            <a href="${u(c.page)}" class="pb-cat-arc-card" data-arc-i="${i}" data-pos="back" aria-label="${PB.esc(c.name)} (${cnt} products)">
+              <span class="pb-cat-arc-badge">Explore →</span>
+              <img src="${PB.asset(c.image)}" alt="${PB.esc(c.name)}" loading="${i < 3 ? 'eager' : 'lazy'}">
+              <div class="pb-cat-arc-card-body">
+                <div class="pb-cat-arc-card-name">${PB.esc(c.name)}</div>
+                <div class="pb-cat-arc-card-count">${cnt} products</div>
+              </div>
+            </a>`;
+        }).join('')}
+      </div>
+
+      <div class="pb-cat-arc-foot">
+        <button type="button" class="pb-cat-arc-arrow" data-arc-prev aria-label="Previous category">←</button>
+        <div class="pb-cat-arc-dots">
+          ${cats.map((c, i) => `<button type="button" class="pb-cat-arc-dot ${i === 0 ? 'is-active' : ''}" data-arc-go="${i}" aria-label="Show ${PB.esc(c.name)}"></button>`).join('')}
+        </div>
+        <a href="${u(cats[0].page)}" class="btn btn-primary btn-sm pb-cat-arc-cta" id="${hostId}-open">Open ${PB.esc(cats[0].shortName || cats[0].name)} →</a>
+        <button type="button" class="pb-cat-arc-arrow" data-arc-next aria-label="Next category">→</button>
+      </div>
+    `;
+
+    const cards = PB.qsa('.pb-cat-arc-card', host);
+    const dots = PB.qsa('.pb-cat-arc-dot', host);
+    const openBtn = PB.qs('#' + hostId + '-open');
+    const marquee = PB.qs('#' + hostId + '-marquee');
+    const n = cats.length;
+
+    function posFor(i) {
+      let d = (i - idx + n) % n;
+      if (d > n / 2) d -= n;
+      if (d === 0) return '0';
+      if (d === -1) return '-1';
+      if (d === 1) return '1';
+      if (d === -2) return '-2';
+      if (d === 2) return '2';
+      return 'back';
+    }
+
+    function paint() {
+      cards.forEach((c, i) => c.setAttribute('data-pos', posFor(i)));
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+      if (openBtn && cats[idx]) {
+        openBtn.href = u(cats[idx].page);
+        openBtn.textContent = `Open ${cats[idx].shortName || cats[idx].name} →`;
+      }
+      if (marquee) {
+        const shift = ((idx * 6) % 24) - 8;
+        marquee.setAttribute('startOffset', `${shift}%`);
+      }
+    }
+
+    function go(nextIdx) {
+      idx = ((nextIdx % n) + n) % n;
+      paint();
+      restart();
+    }
+
+    function restart() {
+      if (timerId) clearInterval(timerId);
+      if (n <= 1 || PB.prefersReducedMotion()) return;
+      timerId = setInterval(() => { if (!paused) go(idx + 1); }, 3600);
+    }
+
+    host.addEventListener('click', e => {
+      if (e.target.closest('[data-arc-prev]')) { go(idx - 1); return; }
+      if (e.target.closest('[data-arc-next]')) { go(idx + 1); return; }
+      const dot = e.target.closest('[data-arc-go]');
+      if (dot) { go(+dot.dataset.arcGo); return; }
+      const card = e.target.closest('[data-arc-i]');
+      if (card) {
+        const target = +card.dataset.arcI;
+        if (target !== idx) {
+          e.preventDefault();
+          go(target);
+        }
+      }
+    });
+
+    host.addEventListener('mouseenter', () => { paused = true; });
+    host.addEventListener('mouseleave', () => { paused = false; });
+    host.addEventListener('touchstart', e => { touchStartX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    host.addEventListener('touchend', e => {
+      if (touchStartX === null || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 38) go(dx < 0 ? idx + 1 : idx - 1);
+    }, { passive: true });
+
+    paint();
+    restart();
+    return { go };
+  };
+
+  /* ---------- Organic Blob + Rotating Circular Deal Showcase ("Smoothies" style) ---------- */
+  PB.initBlobShowcase = function (hostId, slides) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(slides) || !slides.length) return null;
+    let idx = 0;
+
+    host.innerHTML = `
+      <div class="pb-blob-card" id="${hostId}-card" role="region" aria-label="Featured seasonal deals showcase">
+        <svg class="pb-blob-shape" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 L430,0 C390,90 480,150 450,260 C410,390 490,460 390,540 C290,610 120,560 0,600 Z"/>
+        </svg>
+        <span class="pb-blob-corner-arc" aria-hidden="true"></span>
+
+        <div class="pb-blob-copy" id="${hostId}-copy">
+          <span class="pb-blob-eyebrow" id="${hostId}-eye"></span>
+          <h2 class="pb-blob-title" id="${hostId}-title"></h2>
+          <p class="pb-blob-desc" id="${hostId}-desc"></p>
+          <div class="pb-blob-price price-data" id="${hostId}-price"></div>
+          <div class="pb-blob-thumbs" id="${hostId}-thumbs" role="tablist" aria-label="Choose featured deal">
+            ${slides.map((s, i) => `
+              <button type="button" class="pb-blob-thumb ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0}" data-blob-go="${i}" aria-label="${PB.esc(s.title)}">
+                <img src="${PB.asset(s.thumb || s.image)}" alt="${PB.esc(s.alt || s.title)}">
+              </button>
+            `).join('')}
+          </div>
+          <div class="pb-blob-actions">
+            <a href="#" class="btn btn-primary btn-sm" id="${hostId}-cta" style="background:#FFFFFF;color:#17191C">Shop Deal →</a>
+            <button type="button" class="pb-blob-ghost-btn" id="${hostId}-sec" hidden></button>
+            <a href="#" class="pb-blob-ghost-btn" id="${hostId}-seclink" style="display:inline-flex;align-items:center" hidden></a>
+          </div>
+        </div>
+
+        <div class="pb-blob-stage" id="${hostId}-stage" title="Click for next featured deal" role="button" tabindex="0" aria-label="Cycle to next featured deal">
+          <div class="pb-blob-disc" id="${hostId}-disc">
+            <div class="pb-blob-disc-inner" id="${hostId}-disc-inner">
+              <img id="${hostId}-img" src="" alt="">
+            </div>
+            <div class="pb-blob-badge" id="${hostId}-badge">
+              <strong id="${hostId}-off">−25%</strong>
+              <span>OFF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const cardEl = PB.qs('#' + hostId + '-card');
+    const copyEl = PB.qs('#' + hostId + '-copy');
+    const eyeEl = PB.qs('#' + hostId + '-eye');
+    const titleEl = PB.qs('#' + hostId + '-title');
+    const descEl = PB.qs('#' + hostId + '-desc');
+    const priceEl = PB.qs('#' + hostId + '-price');
+    const ctaEl = PB.qs('#' + hostId + '-cta');
+    const secBtn = PB.qs('#' + hostId + '-sec');
+    const secLink = PB.qs('#' + hostId + '-seclink');
+    const discEl = PB.qs('#' + hostId + '-disc');
+    const discInner = PB.qs('#' + hostId + '-disc-inner');
+    const imgEl = PB.qs('#' + hostId + '-img');
+    const offEl = PB.qs('#' + hostId + '-off');
+    const thumbsEl = PB.qs('#' + hostId + '-thumbs');
+
+    function apply(s) {
+      cardEl.style.setProperty('--blob-bg', s.bgColor || '#8AA9BC');
+      cardEl.style.setProperty('--blob-fill', s.blobColor || '#3B5666');
+      eyeEl.textContent = s.eyebrow || '';
+      titleEl.textContent = s.title || '';
+      descEl.textContent = s.desc || '';
+      priceEl.innerHTML = `${PB.esc(s.price || '')}${s.mrp ? ` <del>${PB.esc(s.mrp)}</del>` : ''}`;
+      ctaEl.textContent = s.primaryLabel || 'Shop Deal →';
+      ctaEl.href = s.primaryHref || '#';
+
+      if (s.secondaryCopy) {
+        secBtn.hidden = false;
+        secBtn.textContent = s.secondaryLabel || `Copy ${s.secondaryCopy}`;
+        secBtn.dataset.blobCopy = s.secondaryCopy;
+        secLink.hidden = true;
+      } else if (s.secondaryHref) {
+        secBtn.hidden = true;
+        secLink.hidden = false;
+        secLink.textContent = s.secondaryLabel || 'Learn More';
+        secLink.href = s.secondaryHref;
+      } else {
+        secBtn.hidden = true;
+        secLink.hidden = true;
+      }
+
+      discInner.classList.toggle('is-cutout', Boolean(s.isCutout));
+      imgEl.src = PB.asset(s.image);
+      imgEl.alt = s.alt || s.title || '';
+      offEl.textContent = s.offLabel || '';
+
+      PB.qsa('[data-blob-go]', thumbsEl).forEach((t, i) => {
+        t.classList.toggle('is-active', i === idx);
+        t.setAttribute('aria-selected', String(i === idx));
+      });
+    }
+
+    function go(nextIdx) {
+      const target = ((nextIdx % slides.length) + slides.length) % slides.length;
+      if (target === idx) return;
+      idx = target;
+      cardEl.classList.add('is-turning');
+      copyEl.classList.add('is-swapping');
+      discEl.classList.add('is-spinning');
+      setTimeout(() => {
+        apply(slides[idx]);
+        copyEl.classList.remove('is-swapping');
+        discEl.classList.remove('is-spinning');
+        cardEl.classList.remove('is-turning');
+      }, PB.prefersReducedMotion() ? 60 : 280);
+    }
+
+    host.addEventListener('click', e => {
+      const th = e.target.closest('[data-blob-go]');
+      if (th) { go(+th.dataset.blobGo); return; }
+      if (e.target.closest('[data-blob-copy]')) {
+        const code = e.target.closest('[data-blob-copy]').dataset.blobCopy;
+        navigator.clipboard?.writeText(code).catch(() => {});
+        PB.toast(`Copied coupon ${code}!`);
+        return;
+      }
+      if (e.target.closest('#' + hostId + '-stage')) {
+        go(idx + 1);
+      }
+    });
+    const stageEl = PB.qs('#' + hostId + '-stage');
+    if (stageEl) {
+      stageEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+      });
+    }
+
+    apply(slides[0]);
+    return { go };
   };
 
   /* ---------- Boot Shared Shell ---------- */

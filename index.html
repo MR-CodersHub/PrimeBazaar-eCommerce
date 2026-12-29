@@ -15,8 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/components.css?v=5">
-  <link rel="stylesheet" href="assets/css/pages.css?v=9">
+  <link rel="stylesheet" href="assets/css/components.css?v=10">
+  <link rel="stylesheet" href="assets/css/pages.css?v=11">
 </head>
 <body data-page="home" data-nav="home">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -170,7 +170,7 @@
           </div>
           <a href="pages/categories.html" class="btn btn-outline btn-sm">All Categories →</a>
         </div>
-        <div class="category-circle-row" id="home-categories"></div>
+        <div id="home-categories"></div>
       </div>
     </section>
 
@@ -231,24 +231,59 @@
 
         <div id="home-promo-slider" style="margin-top:2.5rem"></div>
 
-        <div class="promo-split mt-6 reveal" style="margin-top:2rem">
-          <div class="promo-card">
-            <img class="promo-bg" src="assets/images/prod-home-vase2.jpg" alt="Soft powder-blue stoneware collection">
-            <div class="promo-card-content">
-              <span class="badge badge-dark">Seasonal Sale · Save up to 25%</span>
-              <h3 class="display-md">Calm spaces, soft-blue glazes</h3>
-              <p class="text-sm muted">Bundle dining stoneware, warm task lamps and linen lounge seating with code <strong>PRIME10</strong>.</p>
-              <a href="pages/offers.html" class="btn btn-primary btn-sm">Claim Offers</a>
+        <div class="pb-bento-promo reveal" style="margin-top:2rem">
+          <!-- Left Editorial Card: Soft-Blue Glazes Seasonal Sale (Clean 2-pane split, zero washed overlay) -->
+          <article class="pb-bp-card is-light">
+            <div class="pb-bp-copy">
+              <div class="pb-bp-tags">
+                <span class="badge badge-dark">Seasonal Sale</span>
+                <span class="pb-bp-save">Save up to 25%</span>
+              </div>
+              <h3 class="pb-bp-title">
+                Calm spaces,
+                <span class="heading-light">soft-blue glazes</span>
+              </h3>
+              <p class="pb-bp-desc">
+                Bundle dining stoneware, warm task lamps and linen lounge seating for serene modern rooms.
+              </p>
+              <div class="pb-bp-actions">
+                <a href="pages/offers.html" class="btn btn-primary btn-sm">Claim Offers →</a>
+                <button type="button" class="pb-bp-coupon" id="home-copy-prime10" data-copy-prime="PRIME10" aria-label="Copy coupon code PRIME10">
+                  <span class="pb-bp-coupon-label">CODE</span>
+                  <strong>PRIME10</strong>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
             </div>
-          </div>
-          <div class="promo-card dark-overlay">
-            <img class="promo-bg" src="assets/images/prod-elec-smartwatch.jpg" alt="Minimalist aluminum smartwatch">
-            <div class="promo-card-content">
-              <span class="badge badge-blue">Tech Essentials</span>
-              <h3 class="display-md">Audio &amp; wearables built for focus</h3>
-              <a href="pages/category-electronics.html" class="btn btn-blue btn-sm">Shop Electronics</a>
+            <a href="pages/product.html?id=prod-home-04" class="pb-bp-media" aria-label="View Glaze Artisan Ceramic Plate Set">
+              <img src="assets/images/prod-home-vase2.jpg" alt="Soft powder-blue stoneware collection" loading="lazy">
+              <span class="pb-bp-float-pill">
+                <strong>Glaze Plate Set</strong>
+                <span class="price-data">₹2,199</span>
+              </span>
+            </a>
+          </article>
+
+          <!-- Right Editorial Card: Tech Essentials (Deep slate-blue w/ floating cutout) -->
+          <article class="pb-bp-card is-dark">
+            <span class="pb-bp-glow" aria-hidden="true"></span>
+            <div class="pb-bp-dark-media">
+              <img src="assets/images/hero-smartwatch-cut.png" alt="Pulse Minimal Aluminum Smartwatch" loading="lazy">
             </div>
-          </div>
+            <div class="pb-bp-copy">
+              <span class="pb-bp-tech-pill">Tech Essentials</span>
+              <h3 class="pb-bp-title">
+                Audio &amp; wearables
+                <span class="heading-light">built for focus</span>
+              </h3>
+              <p class="pb-bp-desc">
+                Quiet ANC acoustics and crisp aluminum wearables backed by verified specs.
+              </p>
+              <div class="pb-bp-actions">
+                <a href="pages/category-electronics.html" class="btn btn-blue btn-sm">Shop Electronics →</a>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -288,7 +323,7 @@
   <script src="assets/js/icons.js" defer></script>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/store.js" defer></script>
-  <script src="assets/js/components.js?v=5" defer></script>
-  <script src="assets/js/app.js?v=7" defer></script>
+  <script src="assets/js/components.js?v=10" defer></script>
+  <script src="assets/js/app.js?v=13" defer></script>
 </body>
 </html>

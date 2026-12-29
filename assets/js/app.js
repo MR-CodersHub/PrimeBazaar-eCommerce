@@ -41,7 +41,10 @@
   function initHome() {
     const all = PB.store.getAllProducts();
     const catHost = PB.qs('#home-categories');
-    if (catHost) catHost.innerHTML = PB.categoryCircleGridHtml();
+    if (catHost) {
+      if (typeof PB.initCategoryArcCarousel === 'function') PB.initCategoryArcCarousel('home-categories');
+      else catHost.innerHTML = PB.categoryCircleGridHtml();
+    }
 
     const bestHost = PB.qs('#home-bestsellers');
     if (bestHost) {
@@ -190,6 +193,15 @@
         exploreLabel: 'See Reviews',
         scrollTarget: '#home-reviews-section',
         sealText: 'BEST DESIGN • TRUSTED QUALITY • '
+      });
+    }
+
+    const primeCopyBtn = PB.qs('#home-copy-prime10');
+    if (primeCopyBtn) {
+      primeCopyBtn.addEventListener('click', () => {
+        const code = primeCopyBtn.dataset.copyPrime || 'PRIME10';
+        navigator.clipboard?.writeText(code).catch(() => {});
+        PB.toast(`Copied coupon ${code}!`);
       });
     }
   }
@@ -787,6 +799,15 @@
         scrollTarget: '#shop-collections-bar',
         sealText: 'EASY SHOPPING • TRUSTED GOODS • '
       });
+
+      if (typeof PB.initLiveSearchDemo === 'function') {
+        PB.initLiveSearchDemo('shop-live-search-demo', [
+          { query: 'Headphones', name: 'Aero Studio ANC Headphones', priceText: '₹8,999', image: 'assets/images/prod-elec-headphones.jpg', href: 'product.html?id=prod-elec-01' },
+          { query: 'Knit Set', name: 'Atelier Ribbed Knit Set', priceText: '₹4,999 · Outfit', image: 'assets/images/model-fitting-alt.jpg', href: 'product.html?id=prod-fashion-01' },
+          { query: 'Matcha', name: 'Ceremonial Uji Matcha Tin', priceText: '₹1,199', image: 'assets/images/prod-groc-matcha.jpg', href: 'product.html?id=prod-groc-03' },
+          { query: 'Serum', name: 'HydraDrop Hyaluronic Serum', priceText: '₹1,299', image: 'assets/images/prod-beauty-cream2-chk.jpg', href: 'product.html?id=prod-beauty-02' }
+        ]);
+      }
     }
   }
 
@@ -1113,12 +1134,37 @@
       specHost.innerHTML = Object.entries(prod.specs || {}).map(([k, v]) => `<tr><th>${PB.esc(k)}</th><td>${PB.esc(v)}</td></tr>`).join('');
     }
 
-    // Reviews
+    // Reviews (balanced summary + stacked cards beside sticky Write a Review form)
     const revHost = PB.qs('#pdp-reviews-list');
+    const revSummary = PB.qs('#pdp-reviews-summary');
     function paintReviews() {
       const revs = PB.store.getReviewsForProduct(prod.id);
+      if (revSummary) {
+        const dist = [84, 11, 3, 1, 1];
+        if (revs.length >= 2) {
+          const counts = [0, 0, 0, 0, 0];
+          revs.forEach(r => { const idx = Math.max(0, Math.min(4, 5 - Math.round(r.rating || 5))); counts[idx]++; });
+          dist.forEach((_, i) => { dist[i] = Math.round((counts[i] / revs.length) * 100); });
+        }
+        revSummary.innerHTML = `
+          <div class="pdp-rating-summary">
+            <div class="pdp-rating-big">
+              <strong>${prod.rating.toFixed(1)}</strong>
+              <div class="mt-2">${PB.starsHtml(prod.rating)}</div>
+              <span class="text-xs muted" style="display:block;margin-top:0.3rem">${prod.reviewsCount} catalog ratings · ${revs.length} written</span>
+            </div>
+            <div class="pdp-rating-bars" aria-label="Rating breakdown">
+              ${[5, 4, 3, 2, 1].map((stars, i) => `
+                <div class="pdp-rbar-row">
+                  <span>${stars}★</span>
+                  <div class="pdp-rbar-track"><span class="pdp-rbar-fill" style="width:${dist[i]}%"></span></div>
+                  <span style="text-align:right">${dist[i]}%</span>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
       if (!revs.length) {
-        revHost.innerHTML = `<div class="notice-banner">${PB.icon('star')}<span>No written reviews yet — share the first impression below!</span></div>`;
+        revHost.innerHTML = `<div class="notice-banner">${PB.icon('star')}<span>No written reviews yet — share the first impression on the right!</span></div>`;
         return;
       }
       revHost.innerHTML = revs.map(r => testimonialCardHtml(r)).join('');
@@ -1680,18 +1726,21 @@
     tick();
     setInterval(tick, 1000);
 
-    if (typeof PB.initParallaxSlider === 'function') {
-      PB.initParallaxSlider('offers-hero-slider', [
+    if (typeof PB.initBlobShowcase === 'function') {
+      PB.initBlobShowcase('offers-hero-slider', [
         {
           eyebrow: 'Flash Deal · Save 25%',
-          title: 'Aero Studio',
-          lightLine: 'ANC Headphones.',
-          desc: 'Active noise cancellation with 40-hour battery life — now ₹8,999 (MRP ₹11,999).',
+          title: 'AUDIO EDIT',
+          desc: 'Aero Studio Wireless ANC Headphones with 40-hour battery life and calm slate-blue finish.',
+          price: '₹8,999',
+          mrp: '₹11,999',
+          offLabel: '−25%',
           image: 'assets/images/hero-headphones-cut.png',
+          thumb: 'assets/images/prod-elec-headphones.jpg',
           alt: 'Aero Studio Wireless ANC Headphones',
           isCutout: true,
-          bgStyle: 'linear-gradient(125deg, #17191C 0%, #2C4353 56%, #58798C 100%)',
-          isDark: true,
+          bgColor: '#7F9FB2',
+          blobColor: '#3B5666',
           primaryLabel: 'Shop Deal · ₹8,999',
           primaryHref: 'product.html?id=prod-elec-01',
           secondaryLabel: 'Copy PRIME10',
@@ -1699,34 +1748,59 @@
         },
         {
           eyebrow: 'Outerwear Edit · Save 22%',
-          title: 'Coastal',
-          lightLine: 'Rain Trench.',
-          desc: 'Water-resistant shell with striped lining — eligible for AI Fitting Room preview.',
+          title: 'COASTAL COAT',
+          desc: 'Water-resistant Coastal Striped-Lining Rain Trench — eligible for AI Fitting Room UI prototype.',
+          price: '₹3,999',
+          mrp: '₹5,099',
+          offLabel: '−22%',
           image: 'assets/images/cutouts/prod-fsh-28.png',
+          thumb: 'assets/images/cutouts/prod-fsh-28.png',
           alt: 'Coastal Striped-Lining Rain Trench',
           isCutout: true,
-          bgStyle: 'linear-gradient(125deg, #FFFFFF 0%, #E4EEF4 55%, #BED3E2 100%)',
-          isDark: false,
+          bgColor: '#67849A',
+          blobColor: '#233647',
           primaryLabel: 'Shop Deal · ₹3,999',
           primaryHref: 'product.html?id=prod-fsh-28',
           secondaryLabel: 'Try On (Demo)',
           secondaryHref: 'fitting-room.html?id=prod-fsh-28'
         },
         {
-          eyebrow: 'Bundle Offer · Save ₹600',
-          title: 'Barrier Daily',
-          lightLine: 'Skincare Trio.',
-          desc: 'Gentle cleanser, hyaluronic serum and daily moisturizer curated for sensitive skin.',
+          eyebrow: 'Bundle Offer · Save 24%',
+          title: 'SKIN TRIO',
+          desc: 'Barrier Repair Daily Skincare Trio — gentle cleanser, hyaluronic serum and daily cream together.',
+          price: '₹1,899',
+          mrp: '₹2,499',
+          offLabel: '−24%',
           image: 'assets/images/prod-beauty-cleanser-chk.jpg',
+          thumb: 'assets/images/prod-beauty-cleanser-chk.jpg',
           alt: 'Barrier Repair Daily Skincare Trio',
-          bgStyle: 'linear-gradient(125deg, #F6F9FB 0%, #E6EFF5 56%, #C7DCE9 100%)',
-          isDark: false,
+          isCutout: false,
+          bgColor: '#9FBAC9',
+          blobColor: '#4E6D7F',
           primaryLabel: 'Shop Trio · ₹1,899',
           primaryHref: 'product.html?id=prod-beauty-01',
           secondaryLabel: 'Copy WELCOME200',
           secondaryCopy: 'WELCOME200'
+        },
+        {
+          eyebrow: 'Pantry Pick · Save 19%',
+          title: 'ROAST EDIT',
+          desc: 'Single-Origin Highland Whole Bean Coffee — small weekly roasts with cocoa notes and crisp crema.',
+          price: '₹649',
+          mrp: '₹799',
+          offLabel: '−19%',
+          image: 'assets/images/prod-groc-coffee.jpg',
+          thumb: 'assets/images/prod-groc-coffee.jpg',
+          alt: 'Single-Origin Highland Whole Bean Coffee',
+          isCutout: false,
+          bgColor: '#A68B78',
+          blobColor: '#4A3528',
+          primaryLabel: 'Shop Coffee · ₹649',
+          primaryHref: 'product.html?id=prod-groc-01',
+          secondaryLabel: 'Copy PRIME10',
+          secondaryCopy: 'PRIME10'
         }
-      ], { label: 'Seasonal flash deals slider', intervalMs: 4600 });
+      ]);
     }
 
     if (typeof PB.initConveyorCarousel === 'function') {
@@ -1742,6 +1816,15 @@
         title: 'Top deals of the week',
         sub: 'Click any item on the right queue to inspect the markdown before adding it to your bag.',
         queueLabel: 'Top 5 active offers'
+      });
+    }
+
+    if (typeof PB.initWaveNewsletter === 'function') {
+      PB.initWaveNewsletter('offers-wave-newsletter', {
+        badge: 'Promo Alerts',
+        title: 'Never miss a seasonal drop or coupon',
+        sub: 'Join our calm monthly digest for PRIME10 updates, curated bundles and new arrivals.',
+        btnLabel: 'Subscribe'
       });
     }
   }
@@ -1836,6 +1919,9 @@
       });
     }
     const car = PB.qs('#rev-carousel-track');
+    if (typeof PB.initQuoteSpotlight === 'function') {
+      PB.initQuoteSpotlight('reviews-quote-spotlight', (PB.store.getState().customReviews || []).concat(PB.DATA.reviews));
+    }
     const allHost = PB.qs('#all-reviews-grid');
     const form = PB.qs('#global-review-form');
     const prodSel = PB.qs('#gr-product');

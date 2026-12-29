@@ -14,8 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css?v=2">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=8">
+  <link rel="stylesheet" href="../assets/css/components.css?v=9">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=10">
 </head>
 <body data-page="product" data-nav="shop">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -67,16 +67,21 @@
             <h2 class="section-title">Customer ratings &amp; feedback</h2>
           </div>
         </div>
-        <div class="blog-grid mb-6" id="pdp-reviews-list" style="margin-bottom:2rem"></div>
-        <div class="card-soft" style="max-width:680px">
-          <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.85rem">Write a Review</h3>
-          <form id="pdp-review-form" class="form-grid">
-            <div class="field"><label for="rev-author">Your Name *</label><input id="rev-author" class="input" required placeholder="e.g. Rohan S."></div>
-            <div class="field"><label for="rev-rating">Rating</label><select id="rev-rating" class="select"><option value="5">5 Stars — Excellent</option><option value="4">4 Stars — Very Good</option><option value="3">3 Stars — Good</option><option value="2">2 Stars — Fair</option><option value="1">1 Star — Needs Work</option></select></div>
-            <div class="field span-2"><label for="rev-title">Headline *</label><input id="rev-title" class="input" required placeholder="Short summary of your experience"></div>
-            <div class="field span-2"><label for="rev-text">Review *</label><textarea id="rev-text" class="textarea" required placeholder="Share details about quality, fit, battery or finish..."></textarea></div>
-            <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Submit Review</button></div>
-          </form>
+        <div class="pdp-reviews-layout">
+          <div class="pdp-reviews-col">
+            <div id="pdp-reviews-summary"></div>
+            <div class="pdp-reviews-stack" id="pdp-reviews-list"></div>
+          </div>
+          <div class="card-soft pdp-write-review-card">
+            <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.85rem">Write a Review</h3>
+            <form id="pdp-review-form" class="form-grid">
+              <div class="field"><label for="rev-author">Your Name *</label><input id="rev-author" class="input" required placeholder="e.g. Rohan S."></div>
+              <div class="field"><label for="rev-rating">Rating</label><select id="rev-rating" class="select"><option value="5">5 Stars — Excellent</option><option value="4">4 Stars — Very Good</option><option value="3">3 Stars — Good</option><option value="2">2 Stars — Fair</option><option value="1">1 Star — Needs Work</option></select></div>
+              <div class="field span-2"><label for="rev-title">Headline *</label><input id="rev-title" class="input" required placeholder="Short summary of your experience"></div>
+              <div class="field span-2"><label for="rev-text">Review *</label><textarea id="rev-text" class="textarea" required placeholder="Share details about quality, fit, battery or finish..."></textarea></div>
+              <div class="span-2"><button type="submit" class="btn btn-primary btn-sm">Submit Review</button></div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -101,7 +106,7 @@
   <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
-  <script src="../assets/js/components.js?v=2" defer></script>
-  <script src="../assets/js/app.js?v=3" defer></script>
+  <script src="../assets/js/components.js?v=9" defer></script>
+  <script src="../assets/js/app.js?v=11" defer></script>
 </body>
 </html>
