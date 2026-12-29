@@ -112,53 +112,199 @@
       });
     }
 
-    if (typeof PB.initParallaxSlider === 'function') {
-      PB.initParallaxSlider('home-promo-slider', [
-        {
-          eyebrow: 'Artisan Roast · Pantry',
-          title: 'Fresh small',
-          lightLine: 'batch roasts.',
-          desc: 'Single-origin highland whole beans, ceremonial Uji matcha and evening herbal blends packed fresh weekly.',
-          image: 'assets/images/prod-groc-coffee.jpg',
-          alt: 'Highland whole bean coffee',
-          bgStyle: 'linear-gradient(125deg, #2C2119 0%, #573E2B 58%, #8F6B4E 100%)',
-          isDark: true,
-          primaryLabel: 'Shop Pantry',
-          primaryHref: 'pages/category-grocery.html',
-          secondaryLabel: 'Use PRIME10',
-          secondaryCopy: 'PRIME10'
-        },
-        {
-          eyebrow: 'Quiet Tech · Electronics',
-          title: 'Sound built',
-          lightLine: 'for deep focus.',
-          desc: 'Over-ear ANC headphones, minimal aluminum smartwatches and clean desk essentials with verified specs.',
-          image: 'assets/images/hero-headphones-cut.png',
-          alt: 'Aero ANC headphones',
-          isCutout: true,
-          bgStyle: 'linear-gradient(125deg, #17191C 0%, #2D4454 58%, #58798C 100%)',
-          isDark: true,
-          primaryLabel: 'Explore Tech',
-          primaryHref: 'pages/category-electronics.html',
-          secondaryLabel: 'View Offers',
-          secondaryHref: 'pages/offers.html'
-        },
-        {
-          eyebrow: 'Soft Blue Edit · Fashion',
-          title: 'Tailored layers',
-          lightLine: 'ready to try on.',
-          desc: 'Explore outerwear, ribbed knits and dresses with our outfit-only AI Fitting Room UI prototype.',
-          image: 'assets/images/cutouts/prod-fsh-28.png',
-          alt: 'Coastal rain trench coat',
-          isCutout: true,
-          bgStyle: 'linear-gradient(125deg, #FFFFFF 0%, #E7F0F6 54%, #BFD5E3 100%)',
-          isDark: false,
-          primaryLabel: 'Try Fitting Room',
-          primaryHref: 'pages/fitting-room.html?id=prod-fsh-28',
-          secondaryLabel: 'Browse Fashion',
-          secondaryHref: 'pages/category-fashion.html'
+    // Next-level Kinetic Editorial Banner (#home-promo-slider)
+    const kbHost = PB.qs('#home-promo-slider');
+    if (kbHost) {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DUR = 5600;
+      kbHost.innerHTML = `
+        <div class="kb-shell" id="kb-shell" style="--kb-dur:${DUR}ms" role="region" aria-roledescription="carousel" aria-label="Seasonal editorial highlights" tabindex="0">
+          <div class="kb-stage" id="kb-stage">
+            <!-- Slide 1: Artisan Pantry (Fanned 3-card depth stack) -->
+            <article class="kb-slide is-active" data-kb-light="0" style="--kb-bg:linear-gradient(128deg, #1B1511 0%, #3A2A20 56%, #6B503B 100%);--kb-glow:rgba(218,186,156,0.28);--kb-dot:#DFC1A6;--kb-cta-bg:#DFC1A6;--kb-cta-fg:#17191C">
+              <div class="kb-spot" aria-hidden="true"></div>
+              <div class="kb-mesh" aria-hidden="true"></div>
+              <div class="kb-copy">
+                <span class="kb-eyebrow"><span class="kb-eyebrow-dot"></span> Artisan Roast &middot; Pantry</span>
+                <h2 class="kb-title">Fresh small<span>batch roasts.</span></h2>
+                <p class="kb-desc">Single-origin highland whole beans, ceremonial Uji matcha and raw wildflower honey packed fresh weekly.</p>
+                <div class="kb-actions">
+                  <a href="pages/category-grocery.html" class="kb-btn is-primary">Shop Pantry &rarr;</a>
+                  <button type="button" class="kb-btn is-ghost" data-kb-copy="PRIME10">Use PRIME10</button>
+                </div>
+              </div>
+              <div class="kb-visual">
+                <div class="kb-pantry-fan" aria-hidden="true">
+                  <div class="kb-pf-card is-side-l"><img src="assets/images/prod-groc-matcha.jpg" alt="" loading="lazy"></div>
+                  <div class="kb-pf-card is-main"><img src="assets/images/prod-groc-coffee.jpg" alt="Highland whole bean coffee" loading="lazy"></div>
+                  <div class="kb-pf-card is-side-r"><img src="assets/images/extra-honey.jpg" alt="" loading="lazy"></div>
+                </div>
+                <span class="kb-float-pill">Small Batch &middot; Roasted Weekly</span>
+              </div>
+            </article>
+
+            <!-- Slide 2: Quiet Tech (Orbital rings + levitating cutout) -->
+            <article class="kb-slide" data-kb-light="0" style="--kb-bg:linear-gradient(128deg, #111519 0%, #1F3240 56%, #416175 100%);--kb-glow:rgba(175,201,216,0.3);--kb-dot:#AFC9D8;--kb-cta-bg:#AFC9D8;--kb-cta-fg:#17191C">
+              <div class="kb-spot" aria-hidden="true"></div>
+              <div class="kb-mesh" aria-hidden="true"></div>
+              <div class="kb-copy">
+                <span class="kb-eyebrow"><span class="kb-eyebrow-dot"></span> Quiet Tech &middot; Electronics</span>
+                <h2 class="kb-title">Sound built<span>for deep focus.</span></h2>
+                <p class="kb-desc">Over-ear ANC headphones, minimal aluminum smartwatches and clean desk essentials with verified specs.</p>
+                <div class="kb-actions">
+                  <a href="pages/category-electronics.html" class="kb-btn is-primary">Explore Tech &rarr;</a>
+                  <a href="pages/offers.html" class="kb-btn is-ghost">View Offers</a>
+                </div>
+              </div>
+              <div class="kb-visual">
+                <div class="kb-cutout-wrap">
+                  <svg class="kb-orbit" viewBox="0 0 310 310" fill="none" aria-hidden="true">
+                    <circle class="r1" cx="155" cy="155" r="144" stroke="rgba(175,201,216,0.28)" stroke-width="1" stroke-dasharray="6 9"/>
+                    <circle class="r2" cx="155" cy="155" r="106" stroke="rgba(227,237,243,0.22)" stroke-width="1" stroke-dasharray="3 7"/>
+                  </svg>
+                  <img class="kb-cutout-img" src="assets/images/hero-headphones-cut.png" alt="Aero Studio Wireless ANC Headphones" loading="lazy">
+                </div>
+                <span class="kb-float-pill">40h Battery &middot; Hybrid ANC</span>
+              </div>
+            </article>
+
+            <!-- Slide 3: Soft Blue Fashion (Frost luminous studio stage) -->
+            <article class="kb-slide is-light" data-kb-light="1" style="--kb-bg:linear-gradient(128deg, #F8FBFD 0%, #E4EFF6 56%, #BDD3E2 100%);--kb-glow:rgba(255,255,255,0.68);--kb-dot:#58798C;--kb-cta-bg:#17191C;--kb-cta-fg:#FFFFFF">
+              <div class="kb-spot" aria-hidden="true"></div>
+              <div class="kb-mesh" aria-hidden="true"></div>
+              <div class="kb-copy">
+                <span class="kb-eyebrow"><span class="kb-eyebrow-dot"></span> Soft Blue Edit &middot; Fashion</span>
+                <h2 class="kb-title">Tailored layers<span>ready to try on.</span></h2>
+                <p class="kb-desc">Explore outerwear, ribbed knits and dresses with our outfit-only AI Fitting Room UI prototype.</p>
+                <div class="kb-actions">
+                  <a href="pages/fitting-room.html?id=prod-fsh-28" class="kb-btn is-primary">Try Fitting Room &rarr;</a>
+                  <a href="pages/category-fashion.html" class="kb-btn is-ghost">Browse Fashion</a>
+                </div>
+              </div>
+              <div class="kb-visual">
+                <div class="kb-cutout-wrap">
+                  <svg class="kb-orbit" viewBox="0 0 310 310" fill="none" aria-hidden="true">
+                    <circle class="r1" cx="155" cy="155" r="144" stroke="rgba(59,86,102,0.22)" stroke-width="1" stroke-dasharray="6 9"/>
+                    <circle class="r2" cx="155" cy="155" r="106" stroke="rgba(88,121,140,0.22)" stroke-width="1" stroke-dasharray="3 7"/>
+                  </svg>
+                  <img class="kb-cutout-img" src="assets/images/cutouts/prod-fsh-28.png" alt="Coastal rain trench coat" loading="lazy">
+                </div>
+                <span class="kb-float-pill">AI Fitting Room &middot; Fashion Only</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="kb-controls">
+            <div class="kb-progress-dots" role="tablist" aria-label="Choose featured slide">
+              <button type="button" class="kb-dot is-active" role="tab" aria-selected="true" aria-label="Slide 1: Artisan Pantry" data-kb-go="0"><i></i></button>
+              <button type="button" class="kb-dot" role="tab" aria-selected="false" aria-label="Slide 2: Quiet Tech" data-kb-go="1"><i></i></button>
+              <button type="button" class="kb-dot" role="tab" aria-selected="false" aria-label="Slide 3: Soft Blue Fashion" data-kb-go="2"><i></i></button>
+            </div>
+            <div class="kb-arrows">
+              <button type="button" class="kb-arrow" data-kb-prev aria-label="Previous highlight">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="kb-arrow" data-kb-next aria-label="Next highlight">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const shell = PB.qs('#kb-shell');
+      const stage = PB.qs('#kb-stage');
+      const slides = PB.qsa('.kb-slide', shell);
+      const dots = PB.qsa('.kb-dot', shell);
+      let idx = 0;
+      let timer = null;
+      let paused = false;
+      let touchX = null;
+
+      const resetProgressAnim = (dot) => {
+        const bar = dot && dot.querySelector('i');
+        if (!bar) return;
+        bar.style.animation = 'none';
+        void bar.offsetWidth;
+        bar.style.animation = '';
+      };
+
+      const go = (next) => {
+        const target = ((next % slides.length) + slides.length) % slides.length;
+        if (target === idx) return;
+        const prev = slides[idx];
+        prev.classList.remove('is-active');
+        prev.classList.add('is-exit');
+        setTimeout(() => prev.classList.remove('is-exit'), 820);
+        idx = target;
+        slides[idx].classList.add('is-active');
+        shell.classList.toggle('is-light-mode', slides[idx].dataset.kbLight === '1');
+        dots.forEach((d, i) => {
+          d.classList.toggle('is-active', i === idx);
+          d.setAttribute('aria-selected', String(i === idx));
+        });
+        resetProgressAnim(dots[idx]);
+        restart();
+      };
+
+      const restart = () => {
+        if (timer) clearInterval(timer);
+        if (reduced) return;
+        timer = setInterval(() => { if (!paused) go(idx + 1); }, DUR);
+      };
+
+      shell.addEventListener('click', (e) => {
+        if (e.target.closest('[data-kb-prev]')) { go(idx - 1); return; }
+        if (e.target.closest('[data-kb-next]')) { go(idx + 1); return; }
+        const dot = e.target.closest('[data-kb-go]');
+        if (dot) { go(parseInt(dot.dataset.kbGo, 10) || 0); return; }
+        const copyBtn = e.target.closest('[data-kb-copy]');
+        if (copyBtn) {
+          const code = copyBtn.dataset.kbCopy;
+          navigator.clipboard?.writeText(code).catch(() => {});
+          copyBtn.textContent = `Copied ${code} ✓`;
+          PB.toast(`Coupon ${code} copied to clipboard!`);
+          setTimeout(() => { copyBtn.textContent = `Use ${code}`; }, 2200);
         }
-      ], { label: 'Seasonal editorial highlights', intervalMs: 5000 });
+      });
+
+      shell.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+      });
+
+      shell.addEventListener('pointerenter', () => { paused = true; shell.classList.add('is-paused'); });
+      shell.addEventListener('pointerleave', () => {
+        paused = false;
+        shell.classList.remove('is-paused');
+        stage.style.setProperty('--kb-rx', '0deg');
+        stage.style.setProperty('--kb-ry', '0deg');
+      });
+      shell.addEventListener('focusin', () => { paused = true; shell.classList.add('is-paused'); });
+      shell.addEventListener('focusout', () => { paused = false; shell.classList.remove('is-paused'); });
+
+      if (!reduced) {
+        shell.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          const r = shell.getBoundingClientRect();
+          const px = (e.clientX - r.left) / Math.max(1, r.width);
+          const py = (e.clientY - r.top) / Math.max(1, r.height);
+          shell.style.setProperty('--kb-mx', (px * 100).toFixed(1) + '%');
+          shell.style.setProperty('--kb-my', (py * 100).toFixed(1) + '%');
+          stage.style.setProperty('--kb-ry', ((px - 0.5) * 6).toFixed(2) + 'deg');
+          stage.style.setProperty('--kb-rx', ((0.5 - py) * 4).toFixed(2) + 'deg');
+        });
+      }
+
+      shell.addEventListener('touchstart', (e) => { touchX = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+      shell.addEventListener('touchend', (e) => {
+        if (touchX === null || !e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 40) go(dx < 0 ? idx + 1 : idx - 1);
+      }, { passive: true });
+
+      restart();
     }
 
     if (typeof PB.initFannedDeck === 'function') {
@@ -627,13 +773,13 @@
       if (!filterDrawer) return;
       filterDrawer.classList.remove('is-open');
       filterBackdrop.classList.remove('is-open');
-      document.body.classList.remove('modal-open');
+      if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
     };
     if (openBtn && filterDrawer) {
       openBtn.addEventListener('click', () => {
         filterDrawer.classList.add('is-open');
         filterBackdrop.classList.add('is-open');
-        document.body.classList.add('modal-open');
+        if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
       });
       PB.qsa('[data-close-filters]').forEach(b => b.addEventListener('click', closeDrawer));
       if (filterBackdrop) filterBackdrop.addEventListener('click', closeDrawer);
@@ -2172,6 +2318,133 @@
         sub: 'Join our calm monthly digest for PRIME10 updates, curated bundles and new arrivals.',
         btnLabel: 'Subscribe'
       });
+    }
+
+    // Section 4: Focus Tech Edit — 3D tilt, spotlight cursor & interactive gadget switcher
+    const techCard = PB.qs('#offers-tech-edit');
+    if (techCard) {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const editions = [
+        {
+          id: 'prod-elec-01',
+          off: '−25% OFF',
+          desc: 'Aero Studio Wireless ANC Headphones — studio clarity, plush cushions and up to 40h battery.',
+          price: '₹8,999',
+          mrp: '₹11,999',
+          spec: '40h Battery · Hybrid ANC',
+          img: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero Studio Wireless ANC Headphones',
+          isCutout: true
+        },
+        {
+          id: 'prod-elec-02',
+          off: '−24% OFF',
+          desc: 'Pulse Minimal Aluminum Smartwatch — crisp AMOLED dial, sleep insights and 7-day charge.',
+          price: '₹6,499',
+          mrp: '₹8,499',
+          spec: 'AMOLED Dial · 7-Day Power',
+          img: 'assets/images/hero-smartwatch-cut.png',
+          alt: 'Pulse Minimal Aluminum Smartwatch',
+          isCutout: true
+        },
+        {
+          id: 'prod-elec-03',
+          off: '−29% OFF',
+          desc: 'Nimbus Pro True Wireless Earbuds — pocket active noise cancellation with wireless charging case.',
+          price: '₹4,999',
+          mrp: '₹6,999',
+          spec: 'Pocket ANC · Qi Charging',
+          img: 'assets/images/extra-airpods.jpg',
+          alt: 'Nimbus Pro True Wireless Earbuds',
+          isCutout: false
+        }
+      ];
+
+      let cur = 0;
+      let timer = null;
+      let paused = false;
+
+      const tabs = PB.qsa('[data-ob-idx]', techCard);
+      const offEl = PB.qs('#ob-tech-off');
+      const descEl = PB.qs('#ob-tech-desc');
+      const priceEl = PB.qs('#ob-tech-price');
+      const mrpEl = PB.qs('#ob-tech-mrp');
+      const specEl = PB.qs('#ob-tech-spec');
+      const visualEl = PB.qs('#ob-tech-visual');
+      const imgEl = PB.qs('#ob-tech-img');
+      const prodLink = PB.qs('#ob-tech-prod-link');
+      const priceWrap = priceEl ? priceEl.closest('.ob-price-block') : null;
+
+      const applyEdition = (i) => {
+        const ed = editions[i];
+        const href = `product.html?id=${encodeURIComponent(ed.id)}`;
+        if (offEl) offEl.textContent = ed.off;
+        if (descEl) descEl.textContent = ed.desc;
+        if (priceEl) priceEl.textContent = ed.price;
+        if (mrpEl) mrpEl.textContent = ed.mrp;
+        if (specEl) specEl.textContent = ed.spec;
+        if (visualEl) {
+          visualEl.href = href;
+          visualEl.setAttribute('aria-label', `View ${ed.alt}`);
+          visualEl.classList.toggle('is-cutout', ed.isCutout);
+        }
+        if (imgEl) {
+          imgEl.src = PB.asset(ed.img);
+          imgEl.alt = ed.alt;
+        }
+        if (prodLink) prodLink.href = href;
+        tabs.forEach((t, idx) => {
+          t.classList.toggle('is-active', idx === i);
+          t.setAttribute('aria-selected', String(idx === i));
+        });
+      };
+
+      const switchTo = (next) => {
+        const target = ((next % editions.length) + editions.length) % editions.length;
+        if (target === cur) return;
+        cur = target;
+        if (visualEl) visualEl.classList.add('is-swapping');
+        if (descEl) descEl.classList.add('is-swapping');
+        if (priceWrap) priceWrap.classList.add('is-swapping');
+        setTimeout(() => {
+          applyEdition(cur);
+          if (visualEl) visualEl.classList.remove('is-swapping');
+          if (descEl) descEl.classList.remove('is-swapping');
+          if (priceWrap) priceWrap.classList.remove('is-swapping');
+        }, reduced ? 30 : 220);
+      };
+
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTo(parseInt(btn.dataset.obIdx, 10) || 0);
+        });
+      });
+
+      // Cursor-tracked radial spotlight + subtle 3D tilt (desktop fine pointer only)
+      if (!reduced) {
+        techCard.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          const r = techCard.getBoundingClientRect();
+          const px = (e.clientX - r.left) / Math.max(1, r.width);
+          const py = (e.clientY - r.top) / Math.max(1, r.height);
+          techCard.style.setProperty('--ob-mx', (px * 100).toFixed(1) + '%');
+          techCard.style.setProperty('--ob-my', (py * 100).toFixed(1) + '%');
+          techCard.style.setProperty('--ob-ry', ((px - 0.5) * 9).toFixed(2) + 'deg');
+          techCard.style.setProperty('--ob-rx', ((0.5 - py) * 7).toFixed(2) + 'deg');
+        });
+        techCard.addEventListener('pointerleave', () => {
+          paused = false;
+          techCard.style.setProperty('--ob-rx', '0deg');
+          techCard.style.setProperty('--ob-ry', '0deg');
+        });
+        techCard.addEventListener('pointerenter', () => { paused = true; });
+        techCard.addEventListener('focusin', () => { paused = true; });
+        techCard.addEventListener('focusout', () => { paused = false; });
+
+        timer = setInterval(() => {
+          if (!paused) switchTo(cur + 1);
+        }, 4600);
+      }
     }
   }
 

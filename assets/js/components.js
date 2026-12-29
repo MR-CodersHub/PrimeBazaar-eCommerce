@@ -396,7 +396,11 @@
       menuDrawer.setAttribute('aria-hidden', 'true');
       cartDrawer.setAttribute('aria-hidden', 'true');
       searchOverlay.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('modal-open');
+      const acct = PB.qs('#account-menu-wrap');
+      if (acct) acct.classList.remove('is-open');
+      const acctBtn = PB.qs('#account-menu-btn');
+      if (acctBtn) acctBtn.setAttribute('aria-expanded', 'false');
+      if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
     }
 
     PB.openMiniCart = function () {
@@ -405,7 +409,7 @@
       backdrop.classList.add('is-open');
       cartDrawer.classList.add('is-open');
       cartDrawer.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('modal-open');
+      if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
     };
 
     PB.openSearch = function () {
@@ -413,7 +417,7 @@
       renderSearchResults('');
       searchOverlay.classList.add('is-open');
       searchOverlay.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('modal-open');
+      if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
       setTimeout(() => searchInput.focus(), 60);
     };
 
@@ -423,7 +427,7 @@
         backdrop.classList.add('is-open');
         menuDrawer.classList.add('is-open');
         menuDrawer.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('modal-open');
+        if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
       } else if (e.target.closest('[data-open-cart]')) {
         PB.openMiniCart();
       } else if (e.target.closest('[data-open-search]')) {
@@ -621,6 +625,7 @@
     function setOpen(open) {
       wrap.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
+      if (typeof PB.syncScrollLock === 'function') PB.syncScrollLock();
     }
 
     btn.addEventListener('click', e => {
@@ -3015,11 +3020,67 @@
     });
   };
 
+  /* ---------- Global Overlay Scroll Lock (prevents background scroll chaining) ---------- */
+  PB.syncScrollLock = function () {
+    const anyOpen = Boolean(document.querySelector(
+      '#mobile-nav-drawer.is-open, #mini-cart-drawer.is-open, #search-overlay.is-open, #account-menu-wrap.is-open, #filter-drawer.is-open'
+    ));
+    const html = document.documentElement;
+    if (anyOpen) {
+      if (!html.classList.contains('modal-open')) {
+        const sb = Math.max(0, window.innerWidth - html.clientWidth);
+        html.style.setProperty('--sb-comp', sb + 'px');
+      }
+      html.classList.add('modal-open');
+      document.body.classList.add('modal-open');
+    } else {
+      html.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
+      html.style.removeProperty('--sb-comp');
+    }
+  };
+
+  PB.bindScrollGuard = function () {
+    if (document.body.dataset.scrollGuard === '1') return;
+    document.body.dataset.scrollGuard = '1';
+    const SCROLLER_SEL = '.drawer-body, .search-results, .account-dropdown, .modal-body';
+    let lastTouchY = null;
+
+    const canScroll = (el, dy) => {
+      if (!el || el.scrollHeight <= el.clientHeight + 1) return false;
+      if (dy < 0) return el.scrollTop > 0;
+      if (dy > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      return true;
+    };
+
+    document.addEventListener('wheel', (e) => {
+      if (!document.documentElement.classList.contains('modal-open')) return;
+      const scroller = e.target.closest ? e.target.closest(SCROLLER_SEL) : null;
+      if (!canScroll(scroller, e.deltaY)) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchstart', (e) => {
+      lastTouchY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!document.documentElement.classList.contains('modal-open')) return;
+      const curY = e.touches && e.touches[0] ? e.touches[0].clientY : lastTouchY;
+      const dy = lastTouchY === null ? 0 : lastTouchY - curY; // >0 scrolls down
+      lastTouchY = curY;
+      const scroller = e.target.closest ? e.target.closest(SCROLLER_SEL) : null;
+      if (!canScroll(scroller, dy)) e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener('pageshow', () => PB.syncScrollLock());
+  };
+
   /* ---------- Boot Shared Shell ---------- */
   PB.initShell = function () {
     PB.renderHeader();
     PB.renderFooter();
     bindGlobalCardEvents();
+    PB.bindScrollGuard();
     PB.store.subscribe(() => PB.syncHeaderCounts());
     PB.bindAccordions(document);
     PB.observeReveals();

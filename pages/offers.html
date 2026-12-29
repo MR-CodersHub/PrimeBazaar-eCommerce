@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
-  <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css?v=15">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=12">
+  <link rel="stylesheet" href="../assets/css/base.css?v=3">
+  <link rel="stylesheet" href="../assets/css/components.css?v=17">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=17">
 </head>
 <body data-page="offers" data-nav="offers">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -115,27 +115,112 @@
       </div>
     </section>
 
-    <!-- Section 4: Curated Bundles -->
-    <section class="section section-white">
+    <!-- Section 4: Next-Level Animated Curated Bundles Bento -->
+    <section class="section section-white" aria-label="Curated Bundles">
       <div class="container">
-        <div class="promo-split">
-          <div class="promo-card">
-            <img class="promo-bg" src="../assets/images/prod-beauty-cleanser-chk.jpg" alt="Skincare trio bundle">
-            <div class="promo-card-content">
-              <span class="badge badge-blue">Bundle Offer</span>
-              <h3 class="display-md">Barrier Skincare Trio</h3>
-              <p class="text-sm muted">Save ₹600 buying cleanser, cream and serum together.</p>
-              <a href="product.html?id=prod-beauty-01" class="btn btn-primary btn-sm">Shop Trio</a>
+        <div class="ob-bento">
+          <!-- Left Card: Barrier Skincare Trio with Fanned 3-Step Deck -->
+          <article class="ob-trio-card reveal">
+            <div class="ob-trio-head">
+              <div class="ob-trio-badges">
+                <span class="ob-pill is-light">Bundle Offer</span>
+                <span class="ob-pill is-save">Save ₹600</span>
+              </div>
+              <h3 class="ob-title is-dark">Barrier Skincare Trio</h3>
+              <p class="ob-sub is-dark">Cleanse, soothe and hydrate in one coordinated set — three pH-balanced essentials curated for sensitive routines.</p>
             </div>
-          </div>
-          <div class="promo-card dark-overlay">
-            <img class="promo-bg" src="../assets/images/prod-elec-headphones.jpg" alt="Focus Audio Bundle">
-            <div class="promo-card-content">
-              <span class="badge badge-blue">Festive Pick</span>
-              <h3 class="display-md">Focus Tech Edit</h3>
-              <a href="category-electronics.html" class="btn btn-blue btn-sm">View Gadgets</a>
+
+            <div class="ob-trio-fan" aria-hidden="true">
+              <div class="ob-fan-item is-l">
+                <img src="../assets/images/extra-skincare.jpg" alt="" loading="lazy">
+                <span>Step 01</span>
+              </div>
+              <div class="ob-fan-item is-c">
+                <img src="../assets/images/prod-beauty-cleanser-chk.jpg" alt="" loading="lazy">
+                <span>Full Trio</span>
+              </div>
+              <div class="ob-fan-item is-r">
+                <img src="../assets/images/prod-beauty-cream2-chk.jpg" alt="" loading="lazy">
+                <span>Step 02</span>
+              </div>
             </div>
-          </div>
+
+            <div class="ob-trio-foot">
+              <div class="ob-price-block">
+                <strong class="price-data">₹1,899</strong>
+                <del class="price-data">₹2,499</del>
+              </div>
+              <a href="product.html?id=prod-beauty-01" class="ob-btn is-dark">
+                <span>Shop Trio</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- Right Card: Focus Tech Edit — 3D Magnetic Orbital Spotlight Stage -->
+          <article class="ob-tech-card reveal" id="offers-tech-edit" aria-label="Festive Pick — Focus Tech Edit">
+            <div class="ob-tech-spotlight" aria-hidden="true"></div>
+            <div class="ob-tech-border-glow" aria-hidden="true"></div>
+
+            <!-- Counter-rotating orbital acoustic rings -->
+            <svg class="ob-orbit-svg" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+              <circle class="ob-ring is-outer" cx="210" cy="210" r="186" stroke="rgba(175,201,216,0.22)" stroke-width="1" stroke-dasharray="6 10"/>
+              <circle class="ob-ring is-inner" cx="210" cy="210" r="136" stroke="rgba(227,237,243,0.18)" stroke-width="1" stroke-dasharray="3 7"/>
+              <circle cx="210" cy="210" r="92" fill="url(#obHaloGrad)"/>
+              <defs>
+                <radialGradient id="obHaloGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#AFC9D8" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#58798C" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+            </svg>
+
+            <div class="ob-tech-grid">
+              <div class="ob-tech-copy">
+                <div class="ob-tech-badge-row">
+                  <span class="ob-pill is-glow">
+                    <span class="ob-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    Festive Pick
+                  </span>
+                  <span class="ob-pill is-discount" id="ob-tech-off">−25% OFF</span>
+                </div>
+
+                <h3 class="ob-title is-white">Focus Tech Edit</h3>
+                <p class="ob-sub is-white" id="ob-tech-desc">Aero Studio Wireless ANC Headphones — studio clarity, plush cushions and up to 40h battery.</p>
+
+                <!-- Interactive Edition Switcher -->
+                <div class="ob-tech-tabs" role="tablist" aria-label="Preview featured gadgets">
+                  <button type="button" class="ob-tech-tab is-active" role="tab" aria-selected="true" data-ob-idx="0">ANC Audio</button>
+                  <button type="button" class="ob-tech-tab" role="tab" aria-selected="false" data-ob-idx="1">Smartwatch</button>
+                  <button type="button" class="ob-tech-tab" role="tab" aria-selected="false" data-ob-idx="2">Earbuds</button>
+                </div>
+
+                <div class="ob-tech-foot">
+                  <div class="ob-price-block is-white">
+                    <strong class="price-data" id="ob-tech-price">₹8,999</strong>
+                    <del class="price-data" id="ob-tech-mrp">₹11,999</del>
+                  </div>
+                  <div class="ob-tech-actions">
+                    <a href="category-electronics.html" class="ob-btn is-sheen">
+                      <span>View Gadgets</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+                    </a>
+                    <a href="product.html?id=prod-elec-01" class="ob-mini-link" id="ob-tech-prod-link">View Item →</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ob-tech-stage">
+                <a href="product.html?id=prod-elec-01" class="ob-tech-visual is-cutout" id="ob-tech-visual" aria-label="View Aero Studio Wireless ANC Headphones">
+                  <img id="ob-tech-img" src="../assets/images/hero-headphones-cut.png" alt="Aero Studio Wireless ANC Headphones">
+                </a>
+                <div class="ob-float-chip" id="ob-tech-chip">
+                  <span class="ob-chip-dot" aria-hidden="true"></span>
+                  <span id="ob-tech-spec">40h Battery · Hybrid ANC</span>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -147,6 +232,6 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=16" defer></script><script src="../assets/js/app.js?v=14" defer></script>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=17" defer></script><script src="../assets/js/app.js?v=22" defer></script>
 </body>
 </html>
