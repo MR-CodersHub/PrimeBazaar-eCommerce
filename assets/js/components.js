@@ -141,7 +141,7 @@
                 <aside class="nav-mega-side" aria-label="Featured experiences">
                   <a href="${u('fitting-room.html?id=prod-fashion-01')}" class="nav-mega-promo">
                     <span class="nav-mega-badge">Fashion Only</span>
-                    <div class="nav-mega-promo-img"><img src="${PB.asset('assets/images/model-fitting-alt.jpg')}" alt="" loading="lazy"></div>
+                    <div class="nav-mega-promo-img"><img src="${PB.asset('assets/images/extra-fashion-hero.jpg')}" alt="" loading="lazy"></div>
                     <strong>AI Fitting Room</strong>
                     <span>Preview outfits &amp; sizing in our UI prototype.</span>
                     <span class="nav-mega-promo-cta">Launch Studio ${PB.icon('arrowRight')}</span>
@@ -2787,29 +2787,29 @@
     const pad2 = n => String(n + 1).padStart(2, '0');
 
     host.innerHTML = `
-      <div class="pb-ps-band" id="${hostId}-wrap" role="region" aria-roledescription="carousel" aria-label="${PB.esc(opts.ariaLabel || 'Editorial showcase stack')}" tabindex="0">
-        <div class="container pb-ps-grid">
+      <div class="pb-vstack-band" id="${hostId}-wrap" role="region" aria-roledescription="carousel" aria-label="${PB.esc(opts.ariaLabel || 'Editorial showcase stack')}" tabindex="0">
+        <div class="container pb-vstack-grid">
           <!-- Left Editorial Rail -->
-          <div class="pb-ps-rail is-left">
-            <div class="pb-ps-stamp">
-              <span class="pb-ps-rule" aria-hidden="true"></span>
-              <div class="pb-ps-micro">${fmtLines(opts.leftTop, ['STYLE', 'PLACES', 'STORIES', 'CRAFT'])}</div>
+          <div class="pb-vstack-rail is-left">
+            <div class="pb-vstack-stamp">
+              <span class="pb-vstack-rule" aria-hidden="true"></span>
+              <div class="pb-vstack-micro">${fmtLines(opts.leftTop, ['STYLE', 'PLACES', 'STORIES', 'CRAFT'])}</div>
             </div>
 
-            <div class="pb-ps-info" id="${hostId}-info">
-              <div class="pb-ps-num" id="${hostId}-num">${pad2(idx)}</div>
-              <span class="pb-ps-rule" aria-hidden="true"></span>
-              <h2 class="pb-ps-title" id="${hostId}-title"></h2>
-              <div class="pb-ps-sub" id="${hostId}-sub"></div>
-              <div class="pb-ps-ctas">
-                <a href="#" class="pb-ps-cta is-solid" id="${hostId}-primary">Explore →</a>
-                <a href="#" class="pb-ps-cta is-ghost" id="${hostId}-secondary" hidden>Try On</a>
+            <div class="pb-vstack-info" id="${hostId}-info">
+              <div class="pb-vstack-num" id="${hostId}-num">${pad2(idx)}</div>
+              <span class="pb-vstack-rule" aria-hidden="true"></span>
+              <h2 class="pb-vstack-title" id="${hostId}-title"></h2>
+              <div class="pb-vstack-sub" id="${hostId}-sub"></div>
+              <div class="pb-vstack-ctas">
+                <a href="#" class="pb-vstack-cta is-solid" id="${hostId}-primary">Explore →</a>
+                <a href="#" class="pb-vstack-cta is-ghost" id="${hostId}-secondary" hidden>Try On</a>
               </div>
-              <div class="pb-ps-nav">
-                <button type="button" class="pb-ps-arrow" data-ps-prev aria-label="Previous look">
+              <div class="pb-vstack-nav">
+                <button type="button" class="pb-vstack-arrow" data-vs-prev aria-label="Previous look">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
                 </button>
-                <button type="button" class="pb-ps-arrow" data-ps-next aria-label="Next look">
+                <button type="button" class="pb-vstack-arrow" data-vs-next aria-label="Next look">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
               </div>
@@ -2817,30 +2817,30 @@
           </div>
 
           <!-- Center 3D Perspective Vertical Card Stack -->
-          <div class="pb-ps-stage" id="${hostId}-stage">
+          <div class="pb-vstack-stage" id="${hostId}-stage">
             ${items.map((it, i) => `
-              <button type="button" class="pb-ps-card" data-ps-i="${i}" aria-label="${PB.esc(it.title)}">
+              <button type="button" class="pb-vstack-card" data-vs-i="${i}" aria-label="${PB.esc(it.title)}">
                 <img src="${PB.asset(it.image)}" alt="${PB.esc(it.alt || it.title)}">
-                <span class="pb-ps-card-tag price-data">${PB.esc(it.priceBadge || '')}</span>
+                <span class="pb-vstack-card-tag price-data">${PB.esc(it.priceBadge || '')}</span>
               </button>
             `).join('')}
           </div>
 
           <!-- Right Editorial Rail -->
-          <div class="pb-ps-rail is-right">
-            <div class="pb-ps-stamp is-end">
-              <div class="pb-ps-micro">${fmtLines(opts.rightTop, ['EST.', '2026'])}</div>
-              <span class="pb-ps-rule" aria-hidden="true"></span>
+          <div class="pb-vstack-rail is-right">
+            <div class="pb-vstack-stamp is-end">
+              <div class="pb-vstack-micro">${fmtLines(opts.rightTop, ['EST.', '2026'])}</div>
+              <span class="pb-vstack-rule" aria-hidden="true"></span>
             </div>
 
-            <div class="pb-ps-vertical-note">
-              <span class="pb-ps-vline" aria-hidden="true"></span>
-              <div class="pb-ps-micro is-spaced" id="${hostId}-note"></div>
+            <div class="pb-vstack-vertical-note">
+              <span class="pb-vstack-vline" aria-hidden="true"></span>
+              <div class="pb-vstack-micro is-spaced" id="${hostId}-note"></div>
             </div>
 
-            <div class="pb-ps-stamp is-end">
-              <div class="pb-ps-micro">${fmtLines(opts.rightBottom, ['LOOKS', 'MOVE', 'IDEAS', 'STAY'])}</div>
-              <span class="pb-ps-rule" aria-hidden="true"></span>
+            <div class="pb-vstack-stamp is-end">
+              <div class="pb-vstack-micro">${fmtLines(opts.rightBottom, ['LOOKS', 'MOVE', 'IDEAS', 'STAY'])}</div>
+              <span class="pb-vstack-rule" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -2855,7 +2855,7 @@
     const primaryEl = PB.qs('#' + hostId + '-primary');
     const secondaryEl = PB.qs('#' + hostId + '-secondary');
     const noteEl = PB.qs('#' + hostId + '-note');
-    const cards = PB.qsa('[data-ps-i]', wrap);
+    const cards = PB.qsa('[data-vs-i]', wrap);
 
     function circularOffset(i) {
       let diff = i - idx;
@@ -2903,11 +2903,11 @@
     }
 
     wrap.addEventListener('click', e => {
-      if (e.target.closest('[data-ps-prev]')) { go(idx - 1); return; }
-      if (e.target.closest('[data-ps-next]')) { go(idx + 1); return; }
-      const card = e.target.closest('[data-ps-i]');
+      if (e.target.closest('[data-vs-prev]')) { go(idx - 1); return; }
+      if (e.target.closest('[data-vs-next]')) { go(idx + 1); return; }
+      const card = e.target.closest('[data-vs-i]');
       if (card) {
-        const target = +card.dataset.psI;
+        const target = +card.dataset.vsI;
         if (target === idx && items[idx].primaryHref) {
           window.location.href = items[idx].primaryHref;
         } else {
