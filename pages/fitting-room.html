@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Fitting room — PrimeBazaar</title>
-  <meta name="description" content="PrimeBazaar AI Fitting room UI prototype with interactive 3D parametric mannequin exclusively for fashion and clothing outfits.">
+  <title>AI Virtual Fitting Room — PrimeBazaar</title>
+  <meta name="description" content="Upload your photo and try on eligible PrimeBazaar fashion outfits powered by FASHN AI via a secure Cloudflare Worker proxy.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16x16.png">
@@ -16,17 +16,16 @@
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=4">
 </head>
 <body data-page="fitting-room" data-nav="categories" class="rush-body">
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Atmospheric Blurred Backdrop matching Reference 4 presentation -->
   <div class="rush-backdrop" aria-hidden="true"></div>
 
   <main id="main-content" class="rush-viewport">
-    <section class="rush-window" aria-label="AI Fitting room">
-      <!-- Single Clean Top Bar: Left (Title + Back) | Center (Brand) | Right (Bag + Account) -->
+    <section class="rush-window" aria-label="AI Virtual Fitting Room">
+      <!-- Clean Top Bar -->
       <header class="rush-topbar">
         <div class="rush-top-left">
           <h1>AI Fitting room</h1>
@@ -48,14 +47,25 @@
 
       <!-- Main 2-Column Workspace -->
       <div class="rush-grid">
-        <!-- LEFT / CENTER: Interactive 3D Parametric Mannequin OR Studio Lookbook Photo -->
+        <!-- LEFT / CENTER STAGE -->
         <div class="rush-stage">
-          <div class="fitting-loading-overlay" id="fr-loading">
+          <!-- Loading / FASHN Processing Overlay -->
+          <div class="fitting-loading-overlay" id="fr-loading" role="status" aria-live="polite">
             <div class="spinner"></div>
-            <span class="text-xs" id="fr-loading-text" style="font-weight:600">Updating preview...</span>
+            <strong class="text-sm" id="fr-loading-text">Submitting to FASHN AI...</strong>
+            <span class="text-xs muted" id="fr-loading-sub">Do not close this tab — typical runtime ~10s</span>
+            <button type="button" class="rush-chip-btn" id="fr-cancel-job" hidden>Cancel</button>
           </div>
 
-          <!-- Left Floating Zoom + Discreet Model / 3D Toggle -->
+          <!-- Compact 6-step Progress Strip -->
+          <ol class="vton-stepper" id="fr-stepper" aria-label="Try-on steps">
+            <li data-step="1" class="is-active"><span>1</span> Upload</li>
+            <li data-step="2"><span>2</span> Select</li>
+            <li data-step="3"><span>3</span> Try On</li>
+            <li data-step="4"><span>4</span> Result</li>
+          </ol>
+
+          <!-- Left Floating Zoom + Optional 3D Toggle -->
           <div class="rush-zoom-col">
             <button type="button" class="rush-round-btn" id="fr-zoom-in" aria-label="Zoom in" title="Zoom in">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -63,36 +73,61 @@
             <button type="button" class="rush-round-btn" id="fr-zoom-out" aria-label="Zoom out" title="Zoom out">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
             </button>
-            <button type="button" class="rush-mode-btn" id="fr-mode-toggle" title="Switch between studio model photo and 3D mannequin" aria-pressed="false">3D</button>
+            <button type="button" class="rush-mode-btn" id="fr-mode-toggle" title="Toggle optional 3D parametric mannequin preview" aria-pressed="false">3D</button>
           </div>
 
-          <!-- Graceful Curved 360° Rotate Arcs (matching RUSH!) -->
-          <button type="button" class="rush-arc rush-arc-left" id="fr-angle-prev" aria-label="Rotate mannequin left">
+          <!-- Curved Switch / Rotate Arcs -->
+          <button type="button" class="rush-arc rush-arc-left" id="fr-angle-prev" aria-label="Previous view or rotate left">
             <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M104 38 C 46 32, 16 18, 12 8"/><polyline points="6,15 12,7 19,13"/></svg>
           </button>
-          <button type="button" class="rush-arc rush-arc-right" id="fr-angle-next" aria-label="Rotate mannequin right">
+          <button type="button" class="rush-arc rush-arc-right" id="fr-angle-next" aria-label="Next view or rotate right">
             <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M6 38 C 64 32, 94 18, 98 8"/><polyline points="91,13 98,7 104,15"/></svg>
           </button>
 
-          <!-- Center Stage: Exact VTON / Verified Model / Clean Catalog Garment OR 3D Parametric Mannequin -->
+          <!-- Center Stage: Actual FASHN Result / Customer Photo / Exact Catalog Garment OR Optional 3D -->
           <div class="rush-model-area" id="fr-model-area">
-            <div id="fr-3d-host" class="rush-3d-host" aria-label="Interactive 3D parametric mannequin preview — drag to rotate" hidden></div>
+            <div id="fr-3d-host" class="rush-3d-host" aria-label="Optional 3D parametric mannequin preview — drag to rotate" hidden></div>
+
             <div id="fr-studio-rig" class="rush-studio-rig">
-              <img id="fr-model-img" src="" alt="Selected garment preview" class="rush-studio-base">
               <div id="fr-stage-badge" class="rush-stage-badge" aria-live="polite" hidden></div>
+              <img id="fr-model-img" src="" alt="Virtual fitting stage preview" class="rush-studio-base">
+              <!-- Real Result / Error Action Bar (shown only on live AI result or honest error state) -->
+              <div id="fr-result-actions" class="vton-result-actions" hidden>
+                <button type="button" class="rush-chip-btn is-active" id="fr-view-result">AI Result</button>
+                <button type="button" class="rush-chip-btn" id="fr-view-before">Your Photo</button>
+                <button type="button" class="rush-chip-btn" id="fr-view-garment">Garment</button>
+                <button type="button" class="rush-chip-btn" id="fr-regenerate-btn">Regenerate</button>
+                <a class="rush-chip-btn" id="fr-download-btn" download="primebazaar-tryon.png" hidden>Save</a>
+              </div>
+              <div id="fr-error-banner" class="vton-error-banner" role="alert" hidden>
+                <strong id="fr-error-title">Try-on could not complete</strong>
+                <p id="fr-error-msg"></p>
+                <div class="vton-error-actions">
+                  <button type="button" class="rush-chip-btn is-active" id="fr-retry-btn">Retry</button>
+                  <button type="button" class="rush-chip-btn" id="fr-dismiss-err">Dismiss</button>
+                </div>
+              </div>
             </div>
             <div id="fr-hotspots" class="rush-hotspots"></div>
           </div>
 
-          <!-- Floating Circular Macro Fabric Loupe (matching RUSH!) -->
-          <div class="rush-loupe" title="Fabric detail close-up">
+          <!-- Circular Macro Fabric Loupe -->
+          <div class="rush-loupe" title="Selected garment fabric close-up">
             <img id="fr-loupe-img" src="../assets/images/extra-knit.jpg" alt="Fabric close-up swatch">
           </div>
 
-          <!-- Bottom Frosted Glass "On a hanger" Card -->
+          <!-- Bottom Frosted "On a hanger" Carousel with Category Filter Pills -->
           <div class="rush-hanger-card">
             <div class="rush-hanger-head">
-              <strong>On a hanger</strong>
+              <div class="vton-hanger-title-row">
+                <strong>On a hanger</strong>
+                <div class="vton-cat-pills" role="tablist" aria-label="Filter outfits by category">
+                  <button type="button" class="is-active" data-hanger-cat="all">All</button>
+                  <button type="button" data-hanger-cat="dresses">Dresses</button>
+                  <button type="button" data-hanger-cat="upper_body">Shirts &amp; Tops</button>
+                  <button type="button" data-hanger-cat="lower_body">Trousers</button>
+                </div>
+              </div>
               <div class="rush-hanger-tools">
                 <input type="search" id="fr-hanger-search" class="rush-hanger-search" placeholder="Search outfits..." aria-label="Search outfits on hanger">
                 <button type="button" class="rush-search-toggle" id="fr-search-toggle" aria-label="Toggle outfit search">
@@ -108,52 +143,82 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: Two Ultra-Clean White Cards (Your parameters + You are wearing) -->
+        <!-- RIGHT COLUMN -->
         <aside class="rush-sidebar">
-          <div class="rush-card">
+          <!-- CARD 1: STEP 1 — Upload Your Photo & Consent + API Status -->
+          <div class="rush-card vton-upload-card">
             <div class="rush-card-head-row">
-              <h2 class="rush-card-title">Your parameters</h2>
-              <div class="rush-mini-gender" role="group" aria-label="Mannequin model">
-                <button type="button" class="is-active" data-fr-gender="female">Girl</button>
-                <button type="button" data-fr-gender="male">Boy</button>
+              <h2 class="rush-card-title">Step 1 · Your photo</h2>
+              <span class="vton-status-dot" id="fr-api-status" data-state="unconfigured" title="FASHN Worker connection status">Setup needed</span>
+            </div>
+
+            <div class="vton-upload-zone" id="fr-upload-zone">
+              <img id="fr-photo-thumb" class="vton-photo-thumb" alt="Uploaded customer photo preview" hidden>
+              <div class="vton-upload-copy" id="fr-upload-copy">
+                <strong>Upload a clear full or half-body photo</strong>
+                <span>Front-facing · even light · plain background · JPEG, PNG or WebP (max 8 MB)</span>
+              </div>
+              <div class="vton-upload-btns">
+                <label class="rush-cta-btn vton-upload-btn" id="fr-upload-lbl">
+                  <span id="fr-upload-btn-text">Upload Photo</span>
+                  <input type="file" id="fr-photo-input" accept="image/jpeg,image/png,image/webp" hidden>
+                </label>
+                <button type="button" class="rush-chip-btn" id="fr-reset-photo" hidden>Remove</button>
               </div>
             </div>
-            <form id="fr-params-form">
-              <div class="rush-param-grid">
-                <label class="rush-param-pill"><span>Chest (cm)</span><input id="fr-chest" type="number" min="68" max="136" value="88"></label>
-                <label class="rush-param-pill"><span>Waist (cm)</span><input id="fr-waist" type="number" min="52" max="126" value="68"></label>
-                <label class="rush-param-pill"><span>Hips (cm)</span><input id="fr-hips" type="number" min="72" max="146" value="94"></label>
-                <label class="rush-param-pill"><span>Height (cm)</span><input id="fr-height" type="number" min="142" max="208" value="168"></label>
-              </div>
-              <button type="submit" class="rush-cta-btn">Confirm</button>
-              <p class="rush-fit-note" id="fr-fit-note" aria-live="polite"></p>
-            </form>
+
+            <p class="vton-file-meta" id="fr-file-meta" aria-live="polite"></p>
+            <p class="vton-file-err" id="fr-file-err" role="alert" hidden></p>
+
+            <label class="vton-consent-row">
+              <input type="checkbox" id="fr-privacy-consent">
+              <span>I consent to sending my photo securely to <strong>FASHN AI</strong> for virtual try-on generation (never stored publicly; EXIF stripped locally).</span>
+            </label>
+
+            <!-- Collapsible Size Guide & Optional 3D Body Parameters -->
+            <details class="vton-params-details">
+              <summary>
+                <span>Body parameters &amp; size helper</span>
+                <div class="rush-mini-gender" role="group" aria-label="3D model gender">
+                  <button type="button" class="is-active" data-fr-gender="female">Girl</button>
+                  <button type="button" data-fr-gender="male">Boy</button>
+                </div>
+              </summary>
+              <form id="fr-params-form" class="vton-params-inner">
+                <div class="rush-param-grid">
+                  <label class="rush-param-pill"><span>Chest (cm)</span><input id="fr-chest" type="number" min="68" max="136" value="88"></label>
+                  <label class="rush-param-pill"><span>Waist (cm)</span><input id="fr-waist" type="number" min="52" max="126" value="68"></label>
+                  <label class="rush-param-pill"><span>Hips (cm)</span><input id="fr-hips" type="number" min="72" max="146" value="94"></label>
+                  <label class="rush-param-pill"><span>Height (cm)</span><input id="fr-height" type="number" min="142" max="208" value="168"></label>
+                </div>
+                <button type="submit" class="rush-chip-btn is-full">Recommend Size</button>
+                <p class="rush-fit-note" id="fr-fit-note" aria-live="polite"></p>
+              </form>
+            </details>
           </div>
 
+          <!-- CARD 2: STEP 2–6 — Selected Outfit, Try On CTA & Add to Bag -->
           <div class="rush-card rush-wearing-card">
-            <h2 class="rush-card-title">You are wearing</h2>
+            <h2 class="rush-card-title">Step 2 · Selected outfit</h2>
             <div class="rush-wearing-layout">
               <div class="rush-worn-thumbs" id="fr-worn-thumbs"></div>
               <div class="rush-worn-detail" id="fr-worn-detail"></div>
             </div>
-            <button type="button" class="rush-cta-btn rush-cta-bag" id="fr-add-bag">Add to bag</button>
+
+            <div class="vton-cta-stack">
+              <button type="button" class="rush-cta-btn vton-tryon-btn" id="fr-tryon-btn">Try On with FASHN AI</button>
+              <button type="button" class="rush-cta-btn rush-cta-bag vton-bag-secondary" id="fr-add-bag">Add to bag</button>
+            </div>
+            <p class="vton-cost-hint" id="fr-cost-hint">FASHN tryon-v1.6: 1 credit ($0.075) per completed image · failed jobs cost 0 credits.</p>
           </div>
         </aside>
       </div>
 
-      <!-- Subtle Bottom Prototype Disclosure & Optional Local Photo Preview -->
+      <!-- Bottom Honest Architecture & Privacy Disclosure -->
       <div class="rush-footnote">
-        <span id="fr-stage-notice"><strong>UI Prototype:</strong> Interactive 3D parametric mannequin preview. Real AI photo warping requires a live VTON API integration.</span>
+        <span id="fr-stage-notice"><strong>Setup Required:</strong> Set your Cloudflare Worker URL in <code>assets/js/vton-config.js</code> (see <code>worker/README.md</code>). Private API keys are never stored in frontend code.</span>
         <div class="rush-footnote-actions">
-          <label class="rush-consent-lbl">
-            <input type="checkbox" id="fr-privacy-consent">
-            <span>Preview my photo locally</span>
-          </label>
-          <label class="rush-upload-link" id="fr-upload-lbl" style="opacity:0.45;pointer-events:none">
-            Upload
-            <input type="file" id="fr-photo-input" accept="image/*" hidden disabled>
-          </label>
-          <button type="button" id="fr-reset-photo" class="rush-upload-link" style="display:none">Reset</button>
+          <a href="../worker/README.md" class="rush-upload-link" target="_blank" rel="noopener">Worker Setup Guide</a>
         </div>
       </div>
     </section>
@@ -164,8 +229,9 @@
   <script src="../assets/js/store.js" defer></script>
   <script src="../assets/js/components.js" defer></script>
   <script src="../assets/js/vendor/three.min.js" defer></script>
+  <script src="../assets/js/vton-config.js" defer></script>
   <script src="../assets/js/vton-service.js" defer></script>
   <script src="../assets/js/mannequin-3d.js" defer></script>
-  <script src="../assets/js/fitting-room.js" defer></script>
+  <script src="../assets/js/fitting-room.js?v=4" defer></script>
 </body>
 </html>
