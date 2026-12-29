@@ -1460,15 +1460,56 @@
   function initLogin() {
     const form = PB.qs('#login-form');
     const feedback = PB.qs('#login-feedback');
+    const roleBtns = PB.qsa('[data-auth-role]');
+    const adminHint = PB.qs('#login-admin-hint');
+    const googleWrap = PB.qs('#login-google-wrap');
+    const forgotLink = PB.qs('#login-forgot-link');
+    const heading = PB.qs('#login-heading');
+    const submitBtn = PB.qs('#login-submit-btn');
+    const demoNote = PB.qs('#login-demo-note');
+    const switchLink = PB.qs('#login-switch-link');
+    const emailInp = PB.qs('#login-email');
+    let loginRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
+
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
 
-    // Pre-fill remembered email when returning
+    function applyLoginRole(role) {
+      loginRole = role === 'admin' ? 'admin' : 'user';
+      const isAdmin = loginRole === 'admin';
+      roleBtns.forEach(b => {
+        const active = b.dataset.authRole === loginRole;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if (adminHint) adminHint.hidden = !isAdmin;
+      if (googleWrap) googleWrap.hidden = isAdmin;
+      if (forgotLink) forgotLink.hidden = isAdmin;
+      if (submitBtn) submitBtn.textContent = isAdmin ? 'Login as Admin' : 'Login';
+      if (heading) {
+        heading.innerHTML = isAdmin
+          ? 'Admin Portal <span class="heading-light">sign in to manage store.</span>'
+          : 'Welcome back <span class="heading-light">sign in to continue.</span>';
+      }
+      if (demoNote) {
+        demoNote.textContent = isAdmin
+          ? 'Demo admin login redirects directly to the Admin Console (frontend prototype only).'
+          : 'Demo note: No password is verified on a server or stored locally. Enter any valid email and password (6+ chars) to sign in as a customer.';
+      }
+      if (switchLink) switchLink.href = isAdmin ? 'signup.html?role=admin' : 'signup.html';
+      if (feedback) feedback.classList.remove('is-visible');
+      if (emailInp && isAdmin && !emailInp.value.trim()) emailInp.placeholder = 'admin@primebazaar.demo';
+      else if (emailInp) emailInp.placeholder = 'you@example.com';
+    }
+
+    roleBtns.forEach(b => b.addEventListener('click', () => applyLoginRole(b.dataset.authRole)));
+
+    // Pre-fill remembered email when returning in User mode
     const st = PB.store.getState();
-    const emailInp = PB.qs('#login-email');
-    if (emailInp && st.user && st.user.rememberMe && st.user.email && !st.user.email.endsWith('.example')) {
+    if (emailInp && loginRole === 'user' && st.user && st.user.rememberMe && st.user.email && !st.user.email.endsWith('.example')) {
       emailInp.value = st.user.email;
     }
+    applyLoginRole(loginRole);
 
     form.addEventListener('submit', e => {
       e.preventDefault();
@@ -1484,21 +1525,32 @@
         return;
       }
 
-      const btn = PB.qs('#login-submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Signing in...';
+      if (loginRole === 'admin') {
+        if (email.toLowerCase() !== 'admin@primebazaar.demo' || pw !== 'PrimeDemo2026') {
+          showAuthFeedback(feedback, 'danger', 'Invalid demo admin credentials. Use <strong>admin@primebazaar.demo</strong> / <strong>PrimeDemo2026</strong>.');
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Opening Admin Console...';
+        PB.store.setAdminLoggedIn(true);
+        showAuthFeedback(feedback, 'success', '<strong>Admin login successful (Demo)!</strong> Redirecting to Admin Console...');
+        PB.toast('Signed in as Admin (Demo).');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 650);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
 
       const user = PB.store.loginDemo(email, '', remember);
       showAuthFeedback(
         feedback,
         'success',
-        `<strong>Login successful (Demo)!</strong> Welcome back, ${PB.esc(user.name)}. Redirecting to My Account...`
+        `<strong>Login successful (Demo)!</strong> Welcome back, ${PB.esc(user.name)}. Redirecting to Home...`
       );
       PB.toast(`Welcome back, ${user.name}!`);
 
-      const nextParam = PB.getParam('next');
-      const target = nextParam && /^[a-z0-9_-]+\.html$/i.test(nextParam) ? nextParam : 'account.html';
-      setTimeout(() => { window.location.href = target; }, 700);
+      setTimeout(() => { window.location.href = '../index.html'; }, 700);
     });
   }
 
@@ -1508,9 +1560,41 @@
     const pwInp = PB.qs('#su-password');
     const bars = PB.qsa('#su-pw-bars .pw-strength-bar');
     const pwLabel = PB.qs('#su-pw-label');
+    const roleBtns = PB.qsa('[data-su-role]');
+    const adminHint = PB.qs('#signup-admin-hint');
+    const adminCodeWrap = PB.qs('#su-admin-code-wrap');
+    const googleWrap = PB.qs('#signup-google-wrap');
+    const heading = PB.qs('#signup-heading');
+    const submitBtn = PB.qs('#signup-submit-btn');
+    const switchLink = PB.qs('#signup-switch-link');
+    let signupRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
 
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
+
+    function applySignupRole(role) {
+      signupRole = role === 'admin' ? 'admin' : 'user';
+      const isAdmin = signupRole === 'admin';
+      roleBtns.forEach(b => {
+        const active = b.dataset.suRole === signupRole;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if (adminHint) adminHint.hidden = !isAdmin;
+      if (adminCodeWrap) adminCodeWrap.hidden = !isAdmin;
+      if (googleWrap) googleWrap.hidden = isAdmin;
+      if (submitBtn) submitBtn.textContent = isAdmin ? 'Create Admin Account (Demo)' : 'Create Account';
+      if (heading) {
+        heading.innerHTML = isAdmin
+          ? 'Create Admin Account <span class="heading-light">demo store management access.</span>'
+          : 'Create Your Account <span class="heading-light">join PrimeBazaar today.</span>';
+      }
+      if (switchLink) switchLink.href = isAdmin ? 'login.html?role=admin' : 'login.html';
+      if (feedback) feedback.classList.remove('is-visible');
+    }
+
+    roleBtns.forEach(b => b.addEventListener('click', () => applySignupRole(b.dataset.suRole)));
+    applySignupRole(signupRole);
 
     const strengthLabels = [
       'Use 8+ chars with letters & numbers.',
@@ -1537,6 +1621,8 @@
       const pw = PB.qs('#su-password').value;
       const confirmPw = PB.qs('#su-confirm').value;
       const terms = PB.qs('#su-terms').checked;
+      const adminCodeEl = PB.qs('#su-admin-code');
+      const adminCode = adminCodeEl ? adminCodeEl.value.trim() : '';
 
       const okName = setFieldState('su-name', name.length >= 2, 'Please enter your full name.');
       const okEmail = setFieldState('su-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'Please enter a valid email address.');
@@ -1544,26 +1630,41 @@
       const okPhone = setFieldState('su-phone', digits.length >= 10 && digits.length <= 15, 'Enter a valid 10–15 digit mobile number.');
       const okPw = setFieldState('su-password', pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw), 'Use at least 8 characters with letters and numbers.');
       const okConfirm = setFieldState('su-confirm', confirmPw.length > 0 && confirmPw === pw, 'Passwords do not match.');
+      const okAdminCode = signupRole === 'admin'
+        ? setFieldState('su-admin-code', adminCode === 'PrimeDemo2026', 'Enter the valid demo invite code: PrimeDemo2026.')
+        : true;
       const termsErr = PB.qs('#su-terms-err');
       if (termsErr) termsErr.textContent = terms ? '' : 'Please accept the Terms & Conditions to continue.';
 
-      if (!okName || !okEmail || !okPhone || !okPw || !okConfirm || !terms) {
+      if (!okName || !okEmail || !okPhone || !okPw || !okConfirm || !okAdminCode || !terms) {
         showAuthFeedback(feedback, 'danger', 'Please review the highlighted fields before creating your account.');
         return;
       }
 
-      const btn = PB.qs('#signup-submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Creating account...';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
 
-      PB.store.registerDemo({ name, email, phone });
+      if (signupRole === 'admin') {
+        PB.store.registerDemo({ name, email, phone, role: 'admin' });
+        PB.store.setAdminLoggedIn(true);
+        showAuthFeedback(
+          feedback,
+          'success',
+          `<strong>Admin account created (Demo)!</strong> Welcome, ${PB.esc(name)}. Redirecting to Admin Console...`
+        );
+        PB.toast(`Admin access granted (Demo) for ${name}.`);
+        setTimeout(() => { window.location.href = 'admin.html'; }, 700);
+        return;
+      }
+
+      PB.store.registerDemo({ name, email, phone, role: 'user' });
       showAuthFeedback(
         feedback,
         'success',
-        `<strong>Account created (Demo)!</strong> Welcome to PrimeBazaar, ${PB.esc(name)}. Redirecting to your dashboard...`
+        `<strong>Account created (Demo)!</strong> Welcome to PrimeBazaar, ${PB.esc(name)}. Redirecting to Home...`
       );
       PB.toast(`Welcome to PrimeBazaar, ${name}!`);
-      setTimeout(() => { window.location.href = 'account.html'; }, 750);
+      setTimeout(() => { window.location.href = '../index.html'; }, 750);
     });
   }
 

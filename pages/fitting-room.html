@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Virtual Fitting Room (UI Prototype) — PrimeBazaar</title>
-  <meta name="description" content="Frontend-only AI Virtual Fitting Room UI prototype exclusively for PrimeBazaar fashion and clothing outfits.">
+  <meta name="description"
+    content="Frontend-only AI Virtual Fitting Room UI prototype exclusively for PrimeBazaar fashion and clothing outfits.">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16x16.png">
@@ -19,7 +20,7 @@
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=6">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=7">
 </head>
 
 <body data-page="fitting-room" data-nav="categories" class="rush-body">
@@ -66,7 +67,8 @@
           <div class="fitting-loading-overlay" id="fr-loading" role="status" aria-live="polite">
             <div class="spinner"></div>
             <strong class="text-sm" id="fr-loading-text">Preparing demo preview…</strong>
-            <span class="text-xs muted" id="fr-loading-sub">Frontend UI prototype only — no external AI service called</span>
+            <span class="text-xs muted" id="fr-loading-sub">Frontend UI prototype only — no external AI service
+              called</span>
             <button type="button" class="rush-chip-btn" id="fr-cancel-job" hidden>Cancel</button>
           </div>
 
@@ -139,7 +141,8 @@
                   </figure>
                 </div>
                 <p class="proto-demo-disclaimer">
-                  <strong>Demo Preview Only — Not Real AI:</strong> This frontend prototype displays your uploaded photo alongside the selected garment sample without applying AI garment transformation.
+                  <strong>Demo Preview Only — Not Real AI:</strong> This frontend prototype displays your uploaded photo
+                  alongside the selected garment sample without applying AI garment transformation.
                 </p>
               </div>
 
@@ -208,7 +211,8 @@
           <div class="rush-card vton-upload-card">
             <div class="rush-card-head-row">
               <h2 class="rush-card-title">Step 1 · Your photo</h2>
-              <span class="vton-status-dot" id="fr-api-status" data-state="prototype" title="Frontend-only UI prototype — no backend connected">UI Prototype</span>
+              <span class="vton-status-dot" id="fr-api-status" data-state="prototype"
+                title="Frontend-only UI prototype — no backend connected">UI Prototype</span>
             </div>
 
             <div class="vton-upload-zone" id="fr-upload-zone">
@@ -231,7 +235,8 @@
 
             <label class="vton-consent-row">
               <input type="checkbox" id="fr-privacy-consent">
-              <span>I understand this is a <strong>frontend demo preview</strong>. My photo stays locally in my browser and is never uploaded to any external AI server.</span>
+              <span>I understand this is a <strong>frontend demo preview</strong>. My photo stays locally in my browser
+                and is never uploaded to any external AI server.</span>
             </label>
 
             <!-- Collapsible Size Guide & Optional 3D Body Parameters -->
@@ -273,14 +278,17 @@
               <button type="button" class="rush-cta-btn rush-cta-bag vton-bag-secondary" id="fr-add-bag">Add to
                 bag</button>
             </div>
-            <p class="vton-cost-hint">Frontend UI prototype only · No API keys, credits, or external AI backend required.</p>
+            <p class="vton-cost-hint">Frontend UI prototype only · No API keys, credits, or external AI backend
+              required.</p>
           </div>
         </aside>
       </div>
 
       <!-- Bottom Honest Prototype Disclosure -->
       <div class="rush-footnote">
-        <span id="fr-stage-notice"><strong>UI Prototype (Frontend Only):</strong> Fashion &amp; clothing outfits only. Shows a clearly labelled demo preview — real AI garment transformation requires a future backend AI provider.</span>
+        <span id="fr-stage-notice"><strong>UI Prototype (Frontend Only):</strong> Fashion &amp; clothing outfits only.
+          Shows a clearly labelled demo preview — real AI garment transformation requires a future backend AI
+          provider.</span>
         <div class="rush-footnote-actions">
           <a id="fr-close-link" href="category-fashion.html" class="rush-upload-link">Close Fitting Room</a>
         </div>
@@ -294,7 +302,7 @@
   <script src="../assets/js/components.js" defer></script>
   <script src="../assets/js/vendor/three.min.js" defer></script>
   <script src="../assets/js/mannequin-3d.js" defer></script>
-  <script src="../assets/js/fitting-room.js?v=6" defer></script>
+  <script src="../assets/js/fitting-room.js?v=7" defer></script>
 </body>
 
 </html>

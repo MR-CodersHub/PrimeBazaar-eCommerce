@@ -240,7 +240,7 @@
       }
       if (!personPhotoDataUri) {
         tryOnBtn.disabled = false;
-        tryOnBtn.textContent = 'Step 1 · Upload your photo first';
+        tryOnBtn.textContent = 'Upload photo to Try On';
         return;
       }
       if (!consentChecked) {

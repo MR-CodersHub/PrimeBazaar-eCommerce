@@ -281,7 +281,8 @@
         name: (payload.name || '').trim(),
         email: cleanEmail,
         phone: (payload.phone || '').trim(),
-        tier: 'Prime Member (Demo)',
+        role: payload.role === 'admin' ? 'admin' : 'user',
+        tier: payload.role === 'admin' ? 'Admin (Demo)' : 'Prime Member (Demo)',
         createdAt: new Date().toISOString().slice(0, 10)
       };
       if (existing) {

@@ -1430,19 +1430,25 @@
 
 .vton-cta-stack {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
   margin-top: auto;
 }
+.vton-cta-stack > * { min-width: 0; }
 .vton-tryon-btn { background: var(--color-black); color: var(--color-white); }
 .vton-tryon-btn:hover:not(:disabled) { background: #2D3238; color: var(--color-white); }
 .vton-bag-secondary { margin-top: 0; background: var(--color-blue); color: var(--color-black); }
-.vton-cost-hint { font-size: 0.64rem; color: var(--color-muted); text-align: center; margin: 0.45rem 0 0; }
+.vton-cost-hint { font-size: 0.64rem; color: var(--color-muted); text-align: center; margin: 0.5rem 0 0; line-height: 1.35; }
 
 @media (max-width: 640px) {
   .vton-stepper { display: none; }
-  .vton-cta-stack { grid-template-columns: 1fr; }
-  .vton-result-actions { bottom: 138px; width: 92%; }
+  .rush-studio-rig, .rush-studio-rig.is-garment-only { padding: 24px 18px 206px; min-height: 490px; }
+  .rush-stage-badge { bottom: 166px; max-width: calc(100% - 1.5rem); white-space: normal; text-align: center; line-height: 1.25; }
+  .vton-result-actions { bottom: 204px; width: calc(100% - 1.5rem); border-radius: 16px; }
+  .vton-upload-zone { flex-wrap: wrap; }
+  .vton-upload-btns { flex-direction: row; width: 100%; margin-left: 0; }
+  .vton-upload-btn { flex: 1; }
+  .vton-cat-pills { flex-wrap: wrap; }
 }
 
 .rush-3d-host {
@@ -1790,7 +1796,9 @@
 
 .rush-cta-btn {
   width: 100%;
-  height: 38px;
+  min-height: 40px;
+  height: auto;
+  padding: 0.62rem 1rem;
   border-radius: var(--radius-pill);
   background: var(--color-blue);
   color: var(--color-black);
@@ -1798,6 +1806,9 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   letter-spacing: 0.01em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 .rush-cta-btn:hover:not(:disabled) {
@@ -2013,7 +2024,9 @@
   .rush-topbar { grid-template-columns: 1fr auto; }
   .rush-brand { display: none; }
   .rush-wearing-layout { grid-template-columns: 1fr; }
-  .rush-worn-thumbs { flex-direction: row; overflow-x: auto; }
+  .rush-worn-thumbs { flex-direction: row; overflow-x: auto; padding-top: 8px; }
+  .rush-param-grid { grid-template-columns: 1fr; }
+  .rush-loupe { width: 70px; height: 70px; top: 0.75rem; right: 0.75rem; }
 }
 
 /* ---------- 6. CART, CHECKOUT & INVOICE ---------- */
@@ -2404,7 +2417,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center center;
 }
 
 .auth-perks {
@@ -2456,6 +2469,46 @@
 .auth-header p {
   font-size: var(--fs-sm);
   color: var(--color-muted);
+}
+
+.auth-role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-grey-100);
+  border: 1px solid var(--color-grey-200);
+}
+.auth-role-btn {
+  height: 38px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-muted);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.auth-role-btn:hover { color: var(--color-black); }
+.auth-role-btn.is-active {
+  background: var(--color-black);
+  color: var(--color-white);
+  box-shadow: var(--shadow-xs);
+}
+
+.auth-admin-hint {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--color-blue-50);
+  border: 1px solid var(--color-blue-100);
+  font-size: var(--fs-xs);
+  color: var(--color-blue-deep);
+  line-height: 1.45;
+}
+.auth-admin-hint[hidden] { display: none; }
+.auth-admin-hint code {
+  font-weight: var(--fw-semibold);
+  color: var(--color-black);
 }
 
 .pw-input-wrap {
