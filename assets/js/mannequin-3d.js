@@ -277,7 +277,8 @@
   // Eliminates transparent side holes on 3D shells by horizontally bleeding the
   // nearest opaque garment pixel across transparent margins + extracting a clean
   // cropped torso swatch texture for sleeves. Also supports garment-only recolor.
-  function createPaddedCanvasTextures(img, fallbackHex, tintHex, recolor) {
+  function createPaddedCanvasTextures(img, fallbackHex, tintHex, recolor, opts) {
+    opts = opts || {};
     const W = 512, H = 512;
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -288,8 +289,12 @@
     ctx.fillStyle = `rgb(${fb.r},${fb.g},${fb.b})`;
     ctx.fillRect(0, 0, W, H);
 
-    // Draw cutout centered preserving aspect ratio inside 512x512
-    const aspect = (img.naturalWidth || 1) / (img.naturalHeight || 1);
+    // Optional bottom crop (e.g. prod-fashion-08 joggers have baked-in ankles/heels at bottom)
+    const cropBot = clamp(opts.cropBottomFrac || 0, 0, 0.35);
+    const srcW = img.naturalWidth || 1;
+    const srcH = Math.max(1, Math.round((img.naturalHeight || 1) * (1 - cropBot)));
+
+    const aspect = srcW / srcH;
     let dw = W, dh = H;
     if (aspect > 1) dh = Math.round(W / aspect);
     else dw = Math.round(H * aspect);
@@ -299,13 +304,29 @@
     const tmp = document.createElement('canvas');
     tmp.width = W; tmp.height = H;
     const tctx = tmp.getContext('2d');
-    tctx.drawImage(img, dx, dy, dw, dh);
+    tctx.drawImage(img, 0, 0, srcW, srcH, dx, dy, dw, dh);
 
     let pixelsOk = false;
     let avgR = fb.r, avgG = fb.g, avgB = fb.b;
     try {
       const id = tctx.getImageData(0, 0, W, H);
       const d = id.data;
+
+      // Optional strip of baked-in outer human arm skin tones (e.g. prod-fashion-03 denim shirt dress)
+      if (opts.stripOuterSkin) {
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            if (d[i + 3] < 120) continue;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const isWarmSkin = (r > g + 14) && (g > b + 6) && (r > 125) && (b / Math.max(1, r) < 0.78);
+            const isEdgeBand = x < W * 0.32 || x > W * 0.68 || y > H * 0.85;
+            if (isWarmSkin && isEdgeBand) {
+              d[i + 3] = 0;
+            }
+          }
+        }
+      }
 
       // Average opaque color from center bodice region
       let sr = 0, sg = 0, sb = 0, sc = 0;
@@ -486,13 +507,13 @@
     const texPairCache = new Map();
     let lastOpts = null;
 
-    function getCutoutTextures(url, fallbackHex, tintHex, recolor) {
-      const cacheKey = `${url}|${recolor ? tintHex : 'ORIG'}`;
+    function getCutoutTextures(url, fallbackHex, tintHex, recolor, texOpts) {
+      const cacheKey = `${url}|${recolor ? tintHex : 'ORIG'}|${texOpts && texOpts.stripOuterSkin ? 'NS' : ''}${texOpts && texOpts.cropBottomFrac ? 'CB' : ''}`;
       if (texPairCache.has(cacheKey)) return texPairCache.get(cacheKey);
 
       const raw = rawImgCache.get(url);
       if (raw && raw.complete && raw.naturalWidth > 0) {
-        const pair = createPaddedCanvasTextures(raw, fallbackHex, tintHex, recolor);
+        const pair = createPaddedCanvasTextures(raw, fallbackHex, tintHex, recolor, texOpts);
         texPairCache.set(cacheKey, pair);
         return pair;
       }
@@ -711,9 +732,35 @@
       const isFirst = !baseColor || !colorObj || colorObj.name === baseColor.name;
       const hex = (colorObj && colorObj.hex) || fallbackHex || (baseColor && baseColor.hex) || '#AFC9D8';
 
-      if (cutoutPath) {
+      // Per-product texture cleanup rules verified against actual PNG contents
+      const texOpts = {
+        stripOuterSkin: prod.id === 'prod-fashion-03',
+        cropBottomFrac: prod.id === 'prod-fashion-08' ? 0.14 : 0
+      };
+
+      // Colorblock maxi dress (prod-fsh-24): preserve exact burgundy body + magenta right sleeve + cream left sleeve
+      if (prod.garmentType === 'colorblock-maxi' && isFirst) {
+        const bodyMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#4D0812'), roughness: 0.78, side: THREE.DoubleSide });
+        const rightSleeveMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#C80D68'), roughness: 0.78, side: THREE.DoubleSide });
+        const leftSleeveMat  = new THREE.MeshStandardMaterial({ color: new THREE.Color('#D8D4CC'), roughness: 0.78, side: THREE.DoubleSide });
+        bodyMat.userData.dynamic = true;
+        rightSleeveMat.userData.dynamic = true;
+        leftSleeveMat.userData.dynamic = true;
+        return { bodyMat, sleeveMat: rightSleeveMat, leftSleeveMat, rightSleeveMat, collarHex: '#DFC2A2' };
+      }
+
+      // Raglan two-tone henley (prod-fsh-30): preserve heather body + black sleeves on base color
+      if (prod.garmentType === 'raglan' && isFirst) {
+        const bodyMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#D0D5DA'), roughness: 0.78, side: THREE.DoubleSide });
+        const sleeveMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#1E2228'), roughness: 0.78, side: THREE.DoubleSide });
+        bodyMat.userData.dynamic = true;
+        sleeveMat.userData.dynamic = true;
+        return { bodyMat, sleeveMat, collarHex: '#1E2228' };
+      }
+
+      if (cutoutPath && prod.id !== 'prod-fashion-08') {
         const url = global.PB.asset ? global.PB.asset(cutoutPath) : '../' + cutoutPath;
-        const pair = getCutoutTextures(url, baseColor ? baseColor.hex : hex, hex, !isFirst);
+        const pair = getCutoutTextures(url, baseColor ? baseColor.hex : hex, hex, !isFirst, texOpts);
         if (pair) {
           const bodyMat = new THREE.MeshStandardMaterial({
             map: pair.bodyTex,
@@ -801,17 +848,19 @@
       const prod = entry.product;
       const slot = prod.garmentSlot || 'top';
       const type = prod.garmentType || 'tshirt';
+      const lengthKind = prod.garmentLength || (slot === 'dress' ? 'knee' : 'hip');
+      const sleeveKind = prod.sleeves || 'short-sleeve';
+      const neckKind   = prod.neckline || 'crew';
       const fit = computeFitMetrics(p.gender, { chest: p.chestCm, waist: p.waistCm, hips: p.hipsCm, height: p.heightCm }, entry.size, slot);
       const mats = buildGarmentMaterialPair(prod, entry.colorObj);
       const accentHex = (entry.colorObj && entry.colorObj.hex) || '#58798C';
-
-      const isLongSleeve = !/(tshirt|graphic-tee|boatneck|short-shirt|summer-dress|gown|corset-skirt|polka-frock|short-frock|tartan-dress|chambray-dress|gray-dress|sheath-dress)/i.test(type);
-      const isSleeveless = /(summer-dress|gown|corset-skirt|sheath-dress|short-frock|tartan-dress|gray-dress)/i.test(type);
+      const leftSlvMat  = mats.leftSleeveMat  || mats.sleeveMat;
+      const rightSlvMat = mats.rightSleeveMat || mats.sleeveMat;
 
       if (slot === 'full') {
         const topHex = (entry.colorObj && entry.colorObj.topHex) || accentHex;
         const botHex = (entry.colorObj && entry.colorObj.bottomHex) || '#AFC9D8';
-        const topMat = CUTOUT_FILES[prod.id] ? mats.bodyMat : new THREE.MeshStandardMaterial({ color: new THREE.Color(topHex), roughness: 0.78, side: THREE.DoubleSide });
+        const topMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(topHex), roughness: 0.78, side: THREE.DoubleSide });
         const botMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(botHex), roughness: 0.80, side: THREE.DoubleSide });
         topMat.userData.dynamic = true; botMat.userData.dynamic = true;
 
@@ -826,77 +875,121 @@
         const topMesh = new THREE.Mesh(buildLoftGeometry(topStations, 36, { mirrorBackUV: true }), topMat);
         topMesh.castShadow = true;
         grp.add(topMesh);
-        grp.add(build3DSleeve(armCurves.left, p, fit, 0.94, CUTOUT_FILES[prod.id] ? mats.sleeveMat : topMat));
-        grp.add(build3DSleeve(armCurves.right, p, fit, 0.94, CUTOUT_FILES[prod.id] ? mats.sleeveMat : topMat));
+        grp.add(build3DSleeve(armCurves.left, p, fit, 0.92, topMat));
+        grp.add(build3DSleeve(armCurves.right, p, fit, 0.92, topMat));
         [-1, 1].forEach(side => grp.add(buildTrouserTube(side, p, fit, true, botMat)));
         return grp;
       }
 
       if (slot === 'dress') {
-        const isMaxi = /(gown|summer-dress|gray-dress|sheath-dress|corset-skirt)/i.test(type);
-        const yHemBase = type === 'gown' ? p.yAnkle + 0.01 : (isMaxi ? lerp(p.yAnkle, p.yKnee, 0.35) : p.yKnee + 0.02);
-        const yHem = clamp(yHemBase - fit.hemDropM * 1.15, 0.04, p.yCrotch - 0.02);
-        const yTop = isSleeveless ? p.yChest + 0.042 : p.yShoulder + 0.012;
-        const flareExtra = (type === 'gown' ? 0.25 : (isMaxi ? 0.15 : 0.18)) + fit.hipEaseM * 0.78;
+        // Explicit silhouette & length mapping from verified product metadata (NEVER trousers!)
+        let yHemBase = p.yKnee + 0.01;
+        if (lengthKind === 'mini') yHemBase = p.yKnee + 0.14;
+        else if (lengthKind === 'midi') yHemBase = lerp(p.yAnkle, p.yKnee, 0.44);
+        else if (lengthKind === 'maxi') yHemBase = p.yAnkle + 0.015;
+        const yHem = clamp(yHemBase - fit.hemDropM * 1.05, 0.035, p.yCrotch - 0.02);
+
+        const isStrapless = neckKind === 'strapless';
+        const isOffShoulder = neckKind === 'off-shoulder';
+        const yTop = isStrapless ? p.yChest + 0.026 : (isOffShoulder ? p.yChest + 0.048 : p.yShoulder + 0.014);
+
+        const isFlared = /(polka-frock|chambray-dress|plaid-mini-dress|strapless-mini-dress|strapless-polka-midi)/i.test(type);
+        const flareExtra = (type === 'colorblock-maxi' ? 0.09 : (lengthKind === 'maxi' ? 0.15 : (isFlared ? 0.19 : 0.12))) + fit.hipEaseM * 0.72;
+        const pleatAmpBase = type === 'colorblock-maxi' ? 0.012 : (isFlared ? 0.048 : 0.028);
 
         const stations = [];
-        for (let i = 0; i <= 28; i++) {
-          const y = lerp(yHem, yTop, i / 28);
+        for (let i = 0; i <= 30; i++) {
+          const y = lerp(yHem, yTop, i / 30);
           if (y >= p.yWaist) {
             const s = sampleTorso(p, y);
-            const ease = lerp(fit.waistEaseM * 0.72, fit.chestEaseM, smoothstep(p.yWaist, p.yChest, y));
-            // Narrower uSpan on bodice keeps real printed center bodice clean (skips empty margins around frock!)
-            stations.push({ y, rx: s.rx + ease, rz: s.rz + ease * 0.86, fz: s.fz, uSpan: 0.26 });
+            const ease = lerp(fit.waistEaseM * 0.68, fit.chestEaseM * 0.92, smoothstep(p.yWaist, p.yChest, y));
+            stations.push({ y, rx: s.rx + ease, rz: s.rz + ease * 0.86, fz: s.fz, uSpan: type === 'chambray-dress' ? 0.22 : 0.28 });
           } else {
             const tSkirt = (p.yWaist - y) / Math.max(0.05, p.yWaist - yHem);
             const wBase = sampleTorso(p, p.yWaist);
             const hBase = sampleTorso(p, p.yHip);
-            const rx = lerp(wBase.rx + fit.waistEaseM * 0.76, hBase.rx + fit.hipEaseM + flareExtra, Math.pow(tSkirt, 0.85));
-            const rz = lerp(wBase.rz + fit.waistEaseM * 0.72, hBase.rz + fit.hipEaseM * 0.9 + flareExtra * 0.80, Math.pow(tSkirt, 0.85));
-            stations.push({ y, rx, rz, fz: 0, pleatAmp: 0.045 * tSkirt, pleatFreq: 10, uSpan: lerp(0.28, 0.44, tSkirt) });
+            const rx = lerp(wBase.rx + fit.waistEaseM * 0.72, hBase.rx + fit.hipEaseM * 0.95 + flareExtra, Math.pow(tSkirt, 0.82));
+            const rz = lerp(wBase.rz + fit.waistEaseM * 0.68, hBase.rz + fit.hipEaseM * 0.85 + flareExtra * 0.78, Math.pow(tSkirt, 0.82));
+            stations.push({ y, rx, rz, fz: 0, pleatAmp: pleatAmpBase * tSkirt, pleatFreq: 10, uSpan: lerp(0.24, type === 'chambray-dress' ? 0.34 : 0.44, tSkirt) });
           }
         }
-        const mesh = new THREE.Mesh(buildLoftGeometry(stations, 44, { mirrorBackUV: true }), mats.bodyMat);
+        const mesh = new THREE.Mesh(buildLoftGeometry(stations, 46, { mirrorBackUV: true }), mats.bodyMat);
         mesh.castShadow = true;
         grp.add(mesh);
 
-        // Subtle crisp waist seam & hem ring so size drop/flare reads clearly
-        const wSt = sampleTorso(p, p.yWaist);
-        grp.add(buildHemTrim(p.yWaist, wSt.rx + fit.waistEaseM * 0.74, wSt.rz + fit.waistEaseM * 0.70, wSt.fz, accentHex));
+        // Waist seam / belt accent for structured shirt-dresses, frocks, midi & bow dresses
+        if (type !== 'colorblock-maxi') {
+          const wSt = sampleTorso(p, p.yWaist);
+          grp.add(buildHemTrim(p.yWaist, wSt.rx + fit.waistEaseM * 0.72, wSt.rz + fit.waistEaseM * 0.68, wSt.fz, accentHex));
+        }
 
-        if (!isSleeveless) {
-          grp.add(build3DSleeve(armCurves.left, p, fit, 0.27, mats.sleeveMat));
-          grp.add(build3DSleeve(armCurves.right, p, fit, 0.27, mats.sleeveMat));
+        // Collared neckline band (e.g. prod-fashion-03 chambray shirt dress) or colorblock collar
+        if (neckKind === 'collared' || mats.collarHex) {
+          const nSt = sampleTorso(p, p.yShoulder + 0.022);
+          grp.add(buildHemTrim(p.yShoulder + 0.022, nSt.rx + 0.012, nSt.rz + 0.010, nSt.fz, mats.collarHex || accentHex));
+        }
+
+        // Product-specific sleeve lengths (NEVER generic!)
+        if (sleeveKind === 'long-sleeve') {
+          grp.add(build3DSleeve(armCurves.left, p, fit, clamp(0.90 + fit.hemDropM * 0.5, 0.80, 0.96), leftSlvMat));
+          grp.add(build3DSleeve(armCurves.right, p, fit, clamp(0.90 + fit.hemDropM * 0.5, 0.80, 0.96), rightSlvMat));
+        } else if (sleeveKind === 'short-sleeve') {
+          grp.add(build3DSleeve(armCurves.left, p, fit, 0.34, leftSlvMat));
+          grp.add(build3DSleeve(armCurves.right, p, fit, 0.34, rightSlvMat));
+        } else if (sleeveKind === 'cap-sleeve') {
+          grp.add(build3DSleeve(armCurves.left, p, fit, 0.24, leftSlvMat));
+          grp.add(build3DSleeve(armCurves.right, p, fit, 0.24, rightSlvMat));
+        } else if (sleeveKind === 'off-shoulder') {
+          // Subtle off-shoulder strap bands on upper arms
+          const bandMat = mats.bodyMat;
+          grp.add(build3DSleeve(armCurves.left, p, fit, 0.22, bandMat));
+          grp.add(build3DSleeve(armCurves.right, p, fit, 0.22, bandMat));
         }
         return grp;
       }
 
       if (slot === 'bottom') {
-        [-1, 1].forEach(side => grp.add(buildTrouserTube(side, p, fit, false, mats.sleeveMat)));
-        // Matching waistband belt around live hips/waist
+        // Fitted trousers/joggers (waist -> ankle) + clean white fitted studio tee on top
+        [-1, 1].forEach(side => grp.add(buildTrouserTube(side, p, fit, type !== 'joggers', mats.sleeveMat)));
         const wSt = sampleTorso(p, p.yWaist);
         const hSt = sampleTorso(p, p.yHip);
         const band = new THREE.Mesh(buildLoftGeometry([
           { y: p.yHip + 0.01, rx: hSt.rx + fit.hipEaseM * 0.65, rz: hSt.rz + fit.hipEaseM * 0.62, fz: hSt.fz },
-          { y: p.yWaist + 0.015, rx: wSt.rx + fit.waistEaseM * 0.60, rz: wSt.rz + fit.waistEaseM * 0.56, fz: wSt.fz }
+          { y: p.yWaist + 0.018, rx: wSt.rx + fit.waistEaseM * 0.60, rz: wSt.rz + fit.waistEaseM * 0.56, fz: wSt.fz }
         ], 32), mats.sleeveMat);
         band.castShadow = true;
         grp.add(band);
+
+        // Clean fitted neutral white crew tee on upper body
+        const teeMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.80, side: THREE.DoubleSide });
+        teeMat.userData.dynamic = true;
+        const teeStations = [];
+        for (let i = 0; i <= 14; i++) {
+          const y = lerp(p.yWaist + 0.01, p.yShoulder + 0.01, i / 14);
+          const s = sampleTorso(p, y);
+          teeStations.push({ y, rx: s.rx + 0.012, rz: s.rz + 0.010, fz: s.fz });
+        }
+        grp.add(new THREE.Mesh(buildLoftGeometry(teeStations, 30), teeMat));
+        grp.add(build3DSleeve(armCurves.left, p, { sleeveEaseM: 0.008 }, 0.34, teeMat));
+        grp.add(build3DSleeve(armCurves.right, p, { sleeveEaseM: 0.008 }, 0.34, teeMat));
         return grp;
       }
 
-      // TOP (Tee, Shirt, Hoodie, Jacket, Blazer, Trench!)
-      const isTrench = type === 'trench';
-      const yBotBase = isTrench ? p.yKnee + 0.03 : (type === 'blazer' || type === 'field-jacket' ? p.yHip - 0.04 : p.yHip + 0.015);
+      // TOP / SHIRT / JACKET / TRENCH
+      const isOuter = /(trench|field-jacket|hooded-moto|moto-jacket|bomber|blazer)/i.test(type);
+      const yBotBase = lengthKind === 'mid-thigh'
+        ? p.yKnee + 0.08
+        : (lengthKind === 'low-hip' ? p.yHip - 0.05 : p.yHip + 0.015);
       const yBot = clamp(yBotBase - fit.hemDropM, 0.24, p.yWaist + 0.02);
+      const outerBoost = isOuter ? 0.010 : 0;
+
       const stations = [];
       for (let i = 0; i <= 22; i++) {
         const y = lerp(yBot, p.yShoulder + 0.012, i / 22);
         const s = sampleTorso(p, Math.max(p.yCrotch - 0.01, y));
         const tWaist = smoothstep(p.yWaist, p.yChest, y);
-        const ease = lerp(fit.waistEaseM, fit.chestEaseM, tWaist);
-        const flare = isTrench && y < p.yHip ? (p.yHip - y) * 0.26 : 0;
-        // Crop uSpan cleanly onto torso center so shirt buttons/checks/floral map seamlessly without sleeve bleed
+        const ease = lerp(fit.waistEaseM, fit.chestEaseM, tWaist) + outerBoost;
+        const flare = type === 'trench' && y < p.yHip ? (p.yHip - y) * 0.26 : 0;
         stations.push({ y, rx: s.rx + ease + flare, rz: s.rz + ease * 0.88 + flare * 0.65, fz: s.fz, uSpan: 0.30 });
       }
       const torsoMesh = new THREE.Mesh(buildLoftGeometry(stations, 38, { mirrorBackUV: true }), mats.bodyMat);
@@ -906,9 +999,16 @@
       const botSt = stations[0];
       grp.add(buildHemTrim(botSt.y, botSt.rx, botSt.rz, botSt.fz, accentHex));
 
-      const sleeveFrac = isLongSleeve ? clamp(0.88 + fit.hemDropM * 0.68, 0.78, 0.98) : 0.36;
-      grp.add(build3DSleeve(armCurves.left, p, fit, sleeveFrac, mats.sleeveMat));
-      grp.add(build3DSleeve(armCurves.right, p, fit, sleeveFrac, mats.sleeveMat));
+      if (neckKind === 'collared' || neckKind === 'stand-collar' || mats.collarHex) {
+        const nSt = sampleTorso(p, p.yShoulder + 0.024);
+        grp.add(buildHemTrim(p.yShoulder + 0.024, nSt.rx + 0.014, nSt.rz + 0.012, nSt.fz, mats.collarHex || accentHex));
+      }
+
+      const sleeveFrac = sleeveKind === 'long-sleeve'
+        ? clamp(0.88 + fit.hemDropM * 0.68, 0.78, 0.98)
+        : (sleeveKind === 'three-quarter' ? 0.62 : 0.36);
+      grp.add(build3DSleeve(armCurves.left, p, fit, sleeveFrac, leftSlvMat));
+      grp.add(build3DSleeve(armCurves.right, p, fit, sleeveFrac, rightSlvMat));
       return grp;
     }
 
@@ -933,16 +1033,18 @@
       torsoMesh.receiveShadow = true;
       grp.add(torsoMesh);
 
-      // Modest neutral studio inner base (tank covers torso cleanly under bottoms/strapless dresses)
+      // Modest neutral studio inner base ONLY on tops/full/empty (NEVER poking above strapless/scoop dresses!)
       const wornSlot = opts.entry ? (opts.entry.product.garmentSlot || 'top') : 'top';
-      const tankTopY = wornSlot === 'bottom' ? p.yShoulder - 0.01 : p.yChest + 0.025;
-      const baseStations = [];
-      for (let i = 0; i <= 18; i++) {
-        const y = lerp(p.yCrotch, tankTopY, i / 18);
-        const s = sampleTorso(p, y);
-        baseStations.push({ y, rx: s.rx + 0.0025, rz: s.rz + 0.0025, fz: s.fz });
+      if (wornSlot !== 'dress') {
+        const tankTopY = wornSlot === 'bottom' ? p.yWaist + 0.04 : p.yChest + 0.025;
+        const baseStations = [];
+        for (let i = 0; i <= 18; i++) {
+          const y = lerp(p.yCrotch, tankTopY, i / 18);
+          const s = sampleTorso(p, y);
+          baseStations.push({ y, rx: s.rx + 0.0025, rz: s.rz + 0.0025, fz: s.fz });
+        }
+        grp.add(new THREE.Mesh(buildLoftGeometry(baseStations, 30), baseTankMat));
       }
-      grp.add(new THREE.Mesh(buildLoftGeometry(baseStations, 30), baseTankMat));
 
       // 2. Sculpted Arms attached to LIVE shoulder coordinates
       const armL = buildArm(-1, p);

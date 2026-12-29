@@ -198,7 +198,12 @@
     "storeAvailability": "In stock online · Ready for click-and-collect in Chennai, Bengaluru & Mumbai.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day size exchange or return.",
     "gender": "female",
-    "garmentType": "knit-set"
+    "garmentType": "knit-set",
+    "tryonCategory": "overall",
+    "garmentLength": "full",
+    "neckline": "crew",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Two-piece oatmeal ribbed knit sweater with soft powder-blue tailored trousers"
   },
   {
     "id": "prod-fashion-02",
@@ -275,7 +280,12 @@
     "storeAvailability": "Available across all flagship pickup counters.",
     "deliveryNote": "Dispatched within 24 hours · 30-day returns.",
     "gender": "unisex",
-    "garmentType": "hoodie"
+    "garmentType": "hoodie",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "hooded",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Relaxed heavyweight pullover hoodie with drawstring hood & kangaroo pocket"
   },
   {
     "id": "prod-fashion-03",
@@ -347,7 +357,12 @@
     "storeAvailability": "Low stock at Mumbai · Full stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · Hassle-free exchanges.",
     "gender": "female",
-    "garmentType": "chambray-dress"
+    "garmentType": "chambray-dress",
+    "tryonCategory": "dresses",
+    "garmentLength": "knee",
+    "neckline": "collared",
+    "sleeves": "short-sleeve",
+    "garmentDetails": "One-piece light-wash denim A-line shirt dress with snap-button front, chest flap pockets & gathered waist"
   },
   {
     "id": "prod-fashion-04",
@@ -420,7 +435,12 @@
     "storeAvailability": "In stock online and at Bengaluru Studio.",
     "deliveryNote": "Protective garment-box dispatch · 30-day returns.",
     "gender": "female",
-    "garmentType": "moto-jacket"
+    "garmentType": "moto-jacket",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "lapel-zip",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Structured faux-leather moto jacket with asymmetrical zip & lapel collar"
   },
   {
     "id": "prod-fashion-05",
@@ -497,7 +517,12 @@
     "storeAvailability": "In stock across all sizes.",
     "deliveryNote": "Standard 3–5 days or Express next-day.",
     "gender": "unisex",
-    "garmentType": "tshirt"
+    "garmentType": "tshirt",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "crew",
+    "sleeves": "short-sleeve",
+    "garmentDetails": "Classic relaxed organic cotton crew-neck t-shirt"
   },
   {
     "id": "prod-fashion-06",
@@ -568,7 +593,12 @@
     "storeAvailability": "Limited seasonal batch — ready to ship.",
     "deliveryNote": "Free shipping · 30-day size swap.",
     "gender": "unisex",
-    "garmentType": "fair-isle"
+    "garmentType": "fair-isle",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "crew",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Patterned heritage Fair-Isle knit pullover sweater"
   },
   {
     "id": "prod-fashion-07",
@@ -639,7 +669,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Express dispatch within 24–48 hours.",
     "gender": "unisex",
-    "garmentType": "bomber"
+    "garmentType": "bomber",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "stand-collar",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Utility bomber jacket with zip front & ribbed cuffs"
   },
   {
     "id": "prod-fashion-08",
@@ -709,7 +744,12 @@
     "storeAvailability": "Restocking next week.",
     "deliveryNote": "Notify-me via wishlist supported.",
     "gender": "female",
-    "garmentType": "joggers"
+    "garmentType": "joggers",
+    "tryonCategory": "lower_body",
+    "garmentLength": "ankle",
+    "neckline": "waistband",
+    "sleeves": "none",
+    "garmentDetails": "Soft blush high-waist lounge joggers with patch pockets & elastic ankle cuffs"
   },
   {
     "id": "prod-fashion-09",
@@ -780,7 +820,12 @@
     "storeAvailability": "Available online & flagship fitting rooms.",
     "deliveryNote": "Complimentary garment hanger & cover.",
     "gender": "female",
-    "garmentType": "blazer"
+    "garmentType": "blazer",
+    "tryonCategory": "upper_body",
+    "garmentLength": "low-hip",
+    "neckline": "notch-lapel",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Tailored single-breasted blazer with notch lapel"
   },
   {
     "id": "prod-elec-01",
@@ -2153,7 +2198,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "male",
-    "garmentType": "check-shirt"
+    "garmentType": "check-shirt",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "collared",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Blue, black & white plaid button-down dress shirt with crisp collar & cuffs"
   },
   {
     "id": "prod-fsh-11",
@@ -2183,16 +2233,16 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Graphite Black",
-        "hex": "#22262C"
+        "name": "Optic White Print",
+        "hex": "#F3F5F7"
       },
       {
         "name": "Steel Blue",
         "hex": "#58798C"
       },
       {
-        "name": "Crisp White",
-        "hex": "#F3F5F7"
+        "name": "Graphite Black",
+        "hex": "#22262C"
       },
       {
         "name": "Navy Slate",
@@ -2222,7 +2272,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "male",
-    "garmentType": "graphic-tee"
+    "garmentType": "graphic-tee",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "crew",
+    "sleeves": "short-sleeve",
+    "garmentDetails": "White crew-neck short-sleeve tee with black geometric eagle print"
   },
   {
     "id": "prod-fsh-12",
@@ -2252,12 +2307,12 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Slate Plaid",
-        "hex": "#5E788B"
+        "name": "Crimson Plaid",
+        "hex": "#9E1B1F"
       },
       {
-        "name": "Crimson Plaid",
-        "hex": "#8F3E44"
+        "name": "Slate Plaid",
+        "hex": "#5E788B"
       },
       {
         "name": "Olive Plaid",
@@ -2291,7 +2346,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "male",
-    "garmentType": "plaid-shirt"
+    "garmentType": "plaid-shirt",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "collared",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Red & black buffalo-plaid button-down flannel shirt"
   },
   {
     "id": "prod-fsh-13",
@@ -2360,7 +2420,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "male",
-    "garmentType": "short-shirt"
+    "garmentType": "short-shirt",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "collared",
+    "sleeves": "short-sleeve",
+    "garmentDetails": "Navy & powder-blue hibiscus floral short-sleeve button-down shirt"
   },
   {
     "id": "prod-fsh-14",
@@ -2390,16 +2455,16 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
+        "name": "Sage Teal Check",
+        "hex": "#5D8C8B"
+      },
+      {
         "name": "Navy Check",
         "hex": "#364F6B"
       },
       {
         "name": "Mist Blue Check",
         "hex": "#AFC9D8"
-      },
-      {
-        "name": "Burgundy Check",
-        "hex": "#7A3B43"
       },
       {
         "name": "Charcoal Check",
@@ -2429,7 +2494,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "male",
-    "garmentType": "check-shirt"
+    "garmentType": "check-shirt",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "collared",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Sage, teal & white tartan button-down shirt with button-down collar"
   },
   {
     "id": "prod-fsh-15",
@@ -2502,7 +2572,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "polka-frock"
+    "garmentType": "polka-frock",
+    "tryonCategory": "dresses",
+    "garmentLength": "knee",
+    "neckline": "crew",
+    "sleeves": "cap-sleeve",
+    "garmentDetails": "White & blue painterly polka-dot cap-sleeve frock with pleated tiered skirt"
   },
   {
     "id": "prod-fsh-16",
@@ -2532,12 +2607,12 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Pastel Sky",
-        "hex": "#B7D3E3"
+        "name": "Palm Ivory & Black",
+        "hex": "#ECECEB"
       },
       {
-        "name": "Soft Buttercream",
-        "hex": "#F1E8CE"
+        "name": "Pastel Sky",
+        "hex": "#B7D3E3"
       },
       {
         "name": "Dusty Rose",
@@ -2571,7 +2646,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "summer-dress"
+    "garmentType": "summer-dress",
+    "tryonCategory": "dresses",
+    "garmentLength": "maxi",
+    "neckline": "off-shoulder",
+    "sleeves": "off-shoulder",
+    "garmentDetails": "Off-white & black palm-leaf botanical maxi dress with thin straps & draped flounce"
   },
   {
     "id": "prod-fsh-17",
@@ -2601,8 +2681,8 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Cool Grey",
-        "hex": "#8A929A"
+        "name": "Stone Sage",
+        "hex": "#B4B5AA"
       },
       {
         "name": "Deep Slate",
@@ -2640,7 +2720,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "sheath-dress"
+    "garmentType": "button-midi-dress",
+    "tryonCategory": "dresses",
+    "garmentLength": "midi",
+    "neckline": "scoop",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Sleeveless stone-sage button-front belted midi dress"
   },
   {
     "id": "prod-fsh-18",
@@ -2709,7 +2794,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "short-frock"
+    "garmentType": "strapless-mini-dress",
+    "tryonCategory": "dresses",
+    "garmentLength": "mini",
+    "neckline": "strapless",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Strapless sage textured tiered mini dress with front tie bow"
   },
   {
     "id": "prod-fsh-19",
@@ -2739,8 +2829,8 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Berry Tartan",
-        "hex": "#863B43"
+        "name": "Monochrome Plaid",
+        "hex": "#D8D8D8"
       },
       {
         "name": "Navy Tartan",
@@ -2778,7 +2868,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "tartan-dress"
+    "garmentType": "plaid-mini-dress",
+    "tryonCategory": "dresses",
+    "garmentLength": "mini",
+    "neckline": "crew",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Sleeveless monochrome plaid mini dress with black satin waist bow"
   },
   {
     "id": "prod-fsh-20",
@@ -2847,7 +2942,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "gown"
+    "garmentType": "offshoulder-floral-gown",
+    "tryonCategory": "dresses",
+    "garmentLength": "maxi",
+    "neckline": "off-shoulder",
+    "sleeves": "off-shoulder",
+    "garmentDetails": "Floor-length off-shoulder black floral rose maxi gown"
   },
   {
     "id": "prod-fsh-21",
@@ -2878,8 +2978,8 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Noir Leather",
-        "hex": "#1F2227"
+        "name": "Crimson Leather",
+        "hex": "#A81F1A"
       },
       {
         "name": "Espresso",
@@ -2917,7 +3017,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "corset-skirt"
+    "garmentType": "strapless-corset-maxi",
+    "tryonCategory": "dresses",
+    "garmentLength": "maxi",
+    "neckline": "strapless",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Strapless crimson leather lace-up corset bodice with flowing maxi skirt"
   },
   {
     "id": "prod-fsh-22",
@@ -2948,24 +3053,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Ivory & Black",
-        "hex": "#F2EFE9",
-        "bottomHex": "#1D2025"
+        "name": "Noir Leather",
+        "hex": "#1D1E22"
       },
       {
-        "name": "Powder Blue & Black",
-        "hex": "#AFC9D8",
-        "bottomHex": "#1D2025"
+        "name": "Espresso",
+        "hex": "#4E3930"
       },
       {
-        "name": "Dusty Rose & Black",
-        "hex": "#D8B4BC",
-        "bottomHex": "#1D2025"
+        "name": "Deep Slate",
+        "hex": "#3B5666"
       },
       {
-        "name": "All Noir",
-        "hex": "#24282F",
-        "bottomHex": "#17191C"
+        "name": "Oxblood",
+        "hex": "#5F2B34"
       }
     ],
     "sizes": [
@@ -2991,7 +3092,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "corset-skirt"
+    "garmentType": "strapless-corset-maxi",
+    "tryonCategory": "dresses",
+    "garmentLength": "maxi",
+    "neckline": "strapless",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Strapless noir leather lace-up corset bodice with flowing maxi skirt"
   },
   {
     "id": "prod-fsh-23",
@@ -3021,8 +3127,8 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Pea Sage",
-        "hex": "#88A48F"
+        "name": "Ivory & Crimson Dot",
+        "hex": "#EFECE8"
       },
       {
         "name": "Soft Blue",
@@ -3060,7 +3166,12 @@
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "pea-dress"
+    "garmentType": "strapless-polka-midi",
+    "tryonCategory": "dresses",
+    "garmentLength": "midi",
+    "neckline": "strapless",
+    "sleeves": "sleeveless",
+    "garmentDetails": "Strapless white & red polka-dot midi dress with side waist bow"
   },
   {
     "id": "prod-fsh-24",
@@ -3090,28 +3201,20 @@
     "meta": "Tailored apparel · Fitting room ready",
     "colors": [
       {
-        "name": "Crimson & Black",
-        "hex": "#8E2D35",
-        "topHex": "#8E2D35",
-        "bottomHex": "#1D2025"
+        "name": "Burgundy / Colorblock",
+        "hex": "#4D0812"
       },
       {
         "name": "Slate & Noir",
-        "hex": "#58798C",
-        "topHex": "#58798C",
-        "bottomHex": "#1D2025"
+        "hex": "#58798C"
       },
       {
-        "name": "Powder Blue Suit",
-        "hex": "#AFC9D8",
-        "topHex": "#AFC9D8",
-        "bottomHex": "#3B5666"
+        "name": "Powder Blue",
+        "hex": "#AFC9D8"
       },
       {
         "name": "Classic Charcoal",
-        "hex": "#353B43",
-        "topHex": "#353B43",
-        "bottomHex": "#202429"
+        "hex": "#353B43"
       }
     ],
     "sizes": [
@@ -3132,12 +3235,17 @@
     },
     "fittingImage": "assets/images/catalog/dj-fashion-181.webp",
     "fabricImage": "assets/images/catalog/dj-fashion-181.webp",
-    "garmentSlot": "full",
+    "garmentSlot": "dress",
     "materialsNote": "Breathable tailored fabric curated for everyday wear. Preview size guidance inside AI Fitting Room.",
     "storeAvailability": "In stock online · Eligible for 30-day size exchange.",
     "deliveryNote": "Free express shipping above ₹1,499 · Easy 30-day returns.",
     "gender": "female",
-    "garmentType": "suit"
+    "garmentType": "colorblock-maxi",
+    "tryonCategory": "dresses",
+    "garmentLength": "maxi",
+    "neckline": "crew",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Long-sleeve colorblock maxi dress — burgundy body, magenta right sleeve & cream left sleeve"
   },
   {
     "id": "prod-fsh-25",
@@ -3204,7 +3312,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "male",
-    "garmentType": "field-jacket"
+    "garmentType": "field-jacket",
+    "tryonCategory": "upper_body",
+    "garmentLength": "low-hip",
+    "neckline": "stand-collar",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Sand-khaki zip utility field jacket with buttoned flap pockets & shoulder tabs"
   },
   {
     "id": "prod-fsh-26",
@@ -3271,7 +3384,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "male",
-    "garmentType": "long-tee"
+    "garmentType": "long-tee",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "v-neck",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Steel-blue slim long-sleeve V-neck jersey tee"
   },
   {
     "id": "prod-fsh-27",
@@ -3338,7 +3456,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "female",
-    "garmentType": "hooded-moto"
+    "garmentType": "hooded-moto",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "hooded-zip",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Matte black hooded moto zip jacket with quilted shoulder panels"
   },
   {
     "id": "prod-fsh-28",
@@ -3405,7 +3528,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "female",
-    "garmentType": "trench"
+    "garmentType": "trench",
+    "tryonCategory": "upper_body",
+    "garmentLength": "mid-thigh",
+    "neckline": "collared",
+    "sleeves": "long-sleeve",
+    "garmentDetails": "Coastal navy rain trench coat with striped cotton lining & turn-back cuffs"
   },
   {
     "id": "prod-fsh-29",
@@ -3472,7 +3600,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "female",
-    "garmentType": "boatneck"
+    "garmentType": "boatneck",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "boat-neck",
+    "sleeves": "short-sleeve",
+    "garmentDetails": "Draped ivory boat-neck short-sleeve top with ruched side waist"
   },
   {
     "id": "prod-fsh-30",
@@ -3543,7 +3676,12 @@
     "storeAvailability": "In stock online.",
     "deliveryNote": "Free delivery above ₹1,499 · 30-day size exchanges.",
     "gender": "male",
-    "garmentType": "raglan"
+    "garmentType": "raglan",
+    "tryonCategory": "upper_body",
+    "garmentLength": "hip",
+    "neckline": "henley",
+    "sleeves": "three-quarter",
+    "garmentDetails": "Heather-grey & black raglan 3/4-sleeve button-placket henley shirt"
   },
   {
     "id": "prod-elc-08",

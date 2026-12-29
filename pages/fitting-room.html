@@ -69,12 +69,12 @@
             <svg viewBox="0 0 110 46" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"><path d="M6 38 C 64 32, 94 18, 98 8"/><polyline points="91,13 98,7 104,15"/></svg>
           </button>
 
-          <!-- Center Stage: Photorealistic Studio Model (default) + Live Garment Layer + 3D Toggle -->
+          <!-- Center Stage: Exact VTON / Verified Model / Clean Catalog Garment OR 3D Parametric Mannequin -->
           <div class="rush-model-area" id="fr-model-area">
             <div id="fr-3d-host" class="rush-3d-host" aria-label="Interactive 3D parametric mannequin preview — drag to rotate" hidden></div>
             <div id="fr-studio-rig" class="rush-studio-rig">
-              <img id="fr-model-img" src="../assets/images/models/rush-girl-base.jpg" alt="Studio fitting model preview" class="rush-studio-base">
-              <img id="fr-garment-overlay" src="" alt="" class="rush-garment-overlay" hidden>
+              <img id="fr-model-img" src="" alt="Selected garment preview" class="rush-studio-base">
+              <div id="fr-stage-badge" class="rush-stage-badge" aria-live="polite" hidden></div>
             </div>
             <div id="fr-hotspots" class="rush-hotspots"></div>
           </div>
@@ -159,6 +159,7 @@
   <script src="../assets/js/store.js" defer></script>
   <script src="../assets/js/components.js" defer></script>
   <script src="../assets/js/vendor/three.min.js" defer></script>
+  <script src="../assets/js/vton-service.js" defer></script>
   <script src="../assets/js/mannequin-3d.js" defer></script>
   <script src="../assets/js/fitting-room.js" defer></script>
 </body>
