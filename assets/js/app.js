@@ -1470,9 +1470,18 @@
     const switchLink = PB.qs('#login-switch-link');
     const emailInp = PB.qs('#login-email');
     let loginRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
+    let redirectTimer = null;
 
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
+
+    function resetLoginBtn() {
+      if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = loginRole === 'admin' ? 'Login as Admin' : 'Login';
+      }
+    }
 
     function applyLoginRole(role) {
       loginRole = role === 'admin' ? 'admin' : 'user';
@@ -1485,7 +1494,7 @@
       if (adminHint) adminHint.hidden = !isAdmin;
       if (googleWrap) googleWrap.hidden = isAdmin;
       if (forgotLink) forgotLink.hidden = isAdmin;
-      if (submitBtn) submitBtn.textContent = isAdmin ? 'Login as Admin' : 'Login';
+      resetLoginBtn();
       if (heading) {
         heading.innerHTML = isAdmin
           ? 'Admin Portal <span class="heading-light">sign in to manage store.</span>'
@@ -1493,8 +1502,8 @@
       }
       if (demoNote) {
         demoNote.textContent = isAdmin
-          ? 'Demo admin login redirects directly to the Admin Console (frontend prototype only).'
-          : 'Demo note: No password is verified on a server or stored locally. Enter any valid email and password (6+ chars) to sign in as a customer.';
+          ? 'Demo note: Enter any valid email and password (6+ chars) to open the Admin Console (no server verification).'
+          : 'Demo note: No password is verified on a server or stored locally. Enter any valid email and password (6+ chars) to open your customer dashboard.';
       }
       if (switchLink) switchLink.href = isAdmin ? 'signup.html?role=admin' : 'signup.html';
       if (feedback) feedback.classList.remove('is-visible');
@@ -1503,6 +1512,14 @@
     }
 
     roleBtns.forEach(b => b.addEventListener('click', () => applyLoginRole(b.dataset.authRole)));
+
+    // Restore button state when navigating back via browser bfcache
+    window.addEventListener('pageshow', e => {
+      if (e.persisted || (submitBtn && submitBtn.disabled)) {
+        resetLoginBtn();
+        if (feedback) feedback.classList.remove('is-visible');
+      }
+    });
 
     // Pre-fill remembered email when returning in User mode
     const st = PB.store.getState();
@@ -1513,6 +1530,7 @@
 
     form.addEventListener('submit', e => {
       e.preventDefault();
+      if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
       const email = PB.qs('#login-email').value.trim();
       const pw = PB.qs('#login-password').value;
       const remember = PB.qs('#login-remember').checked;
@@ -1521,36 +1539,51 @@
       const okPw = setFieldState('login-password', pw.length >= 6, 'Please enter your password (minimum 6 characters).');
 
       if (!okEmail || !okPw) {
+        resetLoginBtn();
         showAuthFeedback(feedback, 'danger', 'Please correct the highlighted fields and try again.');
         return;
       }
 
       if (loginRole === 'admin') {
-        if (email.toLowerCase() !== 'admin@primebazaar.demo' || pw !== 'PrimeDemo2026') {
-          showAuthFeedback(feedback, 'danger', 'Invalid demo admin credentials. Use <strong>admin@primebazaar.demo</strong> / <strong>PrimeDemo2026</strong>.');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Opening Admin Console...';
+        }
+        try {
+          PB.store.loginDemo(email, '', remember, 'admin');
+          PB.store.setAdminLoggedIn(true);
+        } catch (err) {
+          resetLoginBtn();
+          showAuthFeedback(feedback, 'danger', 'Unable to save session in this browser. Please allow local storage and try again.');
           return;
         }
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Opening Admin Console...';
-        PB.store.setAdminLoggedIn(true);
-        showAuthFeedback(feedback, 'success', '<strong>Admin login successful (Demo)!</strong> Redirecting to Admin Console...');
+        showAuthFeedback(feedback, 'success', '<strong>Admin login successful (Demo)!</strong> Redirecting to Admin Dashboard...');
         PB.toast('Signed in as Admin (Demo).');
-        setTimeout(() => { window.location.href = 'admin.html'; }, 650);
+        redirectTimer = setTimeout(() => { window.location.href = 'admin.html'; }, 650);
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Signing in...';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+      }
 
-      const user = PB.store.loginDemo(email, '', remember);
+      let user;
+      try {
+        user = PB.store.loginDemo(email, '', remember, 'user');
+      } catch (err) {
+        resetLoginBtn();
+        showAuthFeedback(feedback, 'danger', 'Unable to save session in this browser. Please allow local storage and try again.');
+        return;
+      }
       showAuthFeedback(
         feedback,
         'success',
-        `<strong>Login successful (Demo)!</strong> Welcome back, ${PB.esc(user.name)}. Redirecting to Home...`
+        `<strong>Login successful (Demo)!</strong> Welcome back, ${PB.esc(user.name)}. Redirecting to Customer Dashboard...`
       );
       PB.toast(`Welcome back, ${user.name}!`);
 
-      setTimeout(() => { window.location.href = '../index.html'; }, 700);
+      redirectTimer = setTimeout(() => { window.location.href = 'account.html'; }, 650);
     });
   }
 
@@ -1568,9 +1601,18 @@
     const submitBtn = PB.qs('#signup-submit-btn');
     const switchLink = PB.qs('#signup-switch-link');
     let signupRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
+    let redirectTimer = null;
 
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
+
+    function resetSignupBtn() {
+      if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = signupRole === 'admin' ? 'Create Admin Account (Demo)' : 'Create Account';
+      }
+    }
 
     function applySignupRole(role) {
       signupRole = role === 'admin' ? 'admin' : 'user';
@@ -1583,7 +1625,7 @@
       if (adminHint) adminHint.hidden = !isAdmin;
       if (adminCodeWrap) adminCodeWrap.hidden = !isAdmin;
       if (googleWrap) googleWrap.hidden = isAdmin;
-      if (submitBtn) submitBtn.textContent = isAdmin ? 'Create Admin Account (Demo)' : 'Create Account';
+      resetSignupBtn();
       if (heading) {
         heading.innerHTML = isAdmin
           ? 'Create Admin Account <span class="heading-light">demo store management access.</span>'
@@ -1594,6 +1636,12 @@
     }
 
     roleBtns.forEach(b => b.addEventListener('click', () => applySignupRole(b.dataset.suRole)));
+    window.addEventListener('pageshow', e => {
+      if (e.persisted || (submitBtn && submitBtn.disabled)) {
+        resetSignupBtn();
+        if (feedback) feedback.classList.remove('is-visible');
+      }
+    });
     applySignupRole(signupRole);
 
     const strengthLabels = [
@@ -1615,6 +1663,7 @@
 
     form.addEventListener('submit', e => {
       e.preventDefault();
+      if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
       const name = PB.qs('#su-name').value.trim();
       const email = PB.qs('#su-email').value.trim();
       const phone = PB.qs('#su-phone').value.trim();
@@ -1630,41 +1679,54 @@
       const okPhone = setFieldState('su-phone', digits.length >= 10 && digits.length <= 15, 'Enter a valid 10–15 digit mobile number.');
       const okPw = setFieldState('su-password', pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw), 'Use at least 8 characters with letters and numbers.');
       const okConfirm = setFieldState('su-confirm', confirmPw.length > 0 && confirmPw === pw, 'Passwords do not match.');
-      const okAdminCode = signupRole === 'admin'
-        ? setFieldState('su-admin-code', adminCode === 'PrimeDemo2026', 'Enter the valid demo invite code: PrimeDemo2026.')
-        : true;
+      const okAdminCode = true;
       const termsErr = PB.qs('#su-terms-err');
       if (termsErr) termsErr.textContent = terms ? '' : 'Please accept the Terms & Conditions to continue.';
 
       if (!okName || !okEmail || !okPhone || !okPw || !okConfirm || !okAdminCode || !terms) {
+        resetSignupBtn();
         showAuthFeedback(feedback, 'danger', 'Please review the highlighted fields before creating your account.');
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Creating account...';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating account...';
+      }
 
       if (signupRole === 'admin') {
-        PB.store.registerDemo({ name, email, phone, role: 'admin' });
-        PB.store.setAdminLoggedIn(true);
+        try {
+          PB.store.registerDemo({ name, email, phone, role: 'admin', department: adminCode });
+          PB.store.setAdminLoggedIn(true);
+        } catch (err) {
+          resetSignupBtn();
+          showAuthFeedback(feedback, 'danger', 'Unable to save session in this browser. Please allow local storage and try again.');
+          return;
+        }
         showAuthFeedback(
           feedback,
           'success',
-          `<strong>Admin account created (Demo)!</strong> Welcome, ${PB.esc(name)}. Redirecting to Admin Console...`
+          `<strong>Admin account created (Demo)!</strong> Welcome, ${PB.esc(name)}. Redirecting to Admin Dashboard...`
         );
         PB.toast(`Admin access granted (Demo) for ${name}.`);
-        setTimeout(() => { window.location.href = 'admin.html'; }, 700);
+        redirectTimer = setTimeout(() => { window.location.href = 'admin.html'; }, 650);
         return;
       }
 
-      PB.store.registerDemo({ name, email, phone, role: 'user' });
+      try {
+        PB.store.registerDemo({ name, email, phone, role: 'user' });
+      } catch (err) {
+        resetSignupBtn();
+        showAuthFeedback(feedback, 'danger', 'Unable to save session in this browser. Please allow local storage and try again.');
+        return;
+      }
       showAuthFeedback(
         feedback,
         'success',
-        `<strong>Account created (Demo)!</strong> Welcome to PrimeBazaar, ${PB.esc(name)}. Redirecting to Home...`
+        `<strong>Account created (Demo)!</strong> Welcome to PrimeBazaar, ${PB.esc(name)}. Redirecting to Customer Dashboard...`
       );
       PB.toast(`Welcome to PrimeBazaar, ${name}!`);
-      setTimeout(() => { window.location.href = '../index.html'; }, 750);
+      redirectTimer = setTimeout(() => { window.location.href = 'account.html'; }, 650);
     });
   }
 

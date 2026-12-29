@@ -295,11 +295,15 @@
       saveState();
       return profile;
     },
-    loginDemo(email, name, rememberMe) {
+    loginDemo(email, name, rememberMe, role) {
       const cleanEmail = (email || '').trim().toLowerCase();
       const reg = this.findRegisteredUser(cleanEmail);
       state.user.isLoggedIn = true;
       state.user.rememberMe = !!rememberMe;
+      if (role === 'admin' || role === 'user') {
+        state.user.role = role;
+        state.user.tier = role === 'admin' ? 'Admin (Demo)' : 'Prime Member (Demo)';
+      }
       if (cleanEmail) state.user.email = cleanEmail;
       if (name) state.user.name = name;
       else if (reg && reg.name) state.user.name = reg.name;
