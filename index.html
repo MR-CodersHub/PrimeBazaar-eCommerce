@@ -16,63 +16,110 @@
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
-  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/pages.css?v=5">
 </head>
 <body data-page="home" data-nav="home">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header id="site-header"></header>
 
   <main id="main-content">
-    <!-- Section 1: Hero Banner with Promotional Offer & Reference 1 Typography Contrast -->
-    <section class="home-hero">
-      <div class="container home-hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> Winter Edit 2026 · Up to 30% Off</span>
-          <h1 class="display-xl">
-            Everyday essentials
-            <span class="heading-light">curated with care.</span>
-          </h1>
-          <p class="hero-lead">
-            Discover calm, thoughtfully designed fashion, electronics, skincare, home furniture, pantry staples and fitness gear — all in one seamless multi-category store.
-          </p>
-          <div class="hero-cta-row">
-            <a href="pages/shop.html" class="btn btn-primary btn-lg">Explore Products</a>
-            <a href="pages/offers.html" class="btn btn-blue btn-lg">Seasonal Offers</a>
+    <!-- Section 1: Sculptural Editorial Hero (BROWN composition + PrimeBazaar soft-blue palette) -->
+    <section class="home-hero brown-hero" aria-label="Featured Collection">
+      <div class="container brown-hero-inner">
+        <div class="brown-hero-left">
+          <div class="hero-copy">
+            <h1 class="brown-hero-title">
+              Everyday essentials
+              <span class="heading-light">curated with care!</span>
+            </h1>
+            <p class="brown-hero-lead">
+              Thoughtfully designed fashion, electronics, beauty, home, pantry &amp; fitness gear — easy shopping, trusted products, seamless experience.
+            </p>
+            <div class="brown-hero-cta">
+              <a href="pages/shop.html" class="btn btn-primary btn-lg brown-pill-btn">Explore Products</a>
+              <a href="pages/offers.html" class="brown-offers-link">Winter Edit · Up to 30% Off →</a>
+            </div>
           </div>
-          <div class="hero-metrics">
-            <div class="hero-metric"><strong>180</strong><span>Curated items</span></div>
-            <div class="hero-metric"><strong>6</strong><span>Core categories</span></div>
-            <div class="hero-metric"><strong>4.8★</strong><span>Demo avg. rating</span></div>
+
+          <!-- Two signature floating white rounded cards with pop-out product cutouts -->
+          <div class="brown-float-row">
+            <article class="brown-pop-card">
+              <a href="pages/product.html?id=prod-elec-02" class="brown-pop-media" aria-label="View Pulse Smartwatch">
+                <img src="assets/images/hero-smartwatch-cut.png" alt="Pulse Minimal Aluminum Smartwatch">
+              </a>
+              <div class="brown-pop-body">
+                <a href="pages/product.html?id=prod-elec-02" class="brown-pop-name">Pulse Smartwatch</a>
+                <strong class="brown-pop-price price-data">₹6,499</strong>
+                <span class="brown-pop-disc">−24%</span>
+              </div>
+              <button type="button" class="brown-pop-add" data-quick-add="prod-elec-02" aria-label="Add Pulse Smartwatch to bag">+</button>
+            </article>
+
+            <article class="brown-pop-card">
+              <a href="pages/product.html?id=prod-fsh-28" class="brown-pop-media" aria-label="View Coastal Rain Trench">
+                <img src="assets/images/cutouts/prod-fsh-28.png" alt="Coastal Striped-Lining Rain Trench">
+              </a>
+              <div class="brown-pop-body">
+                <a href="pages/product.html?id=prod-fsh-28" class="brown-pop-name">Coastal Trench</a>
+                <strong class="brown-pop-price price-data">₹3,999</strong>
+                <span class="brown-pop-disc">−22%</span>
+              </div>
+              <button type="button" class="brown-pop-add" data-quick-add="prod-fsh-28" aria-label="Add Coastal Trench to bag">+</button>
+            </article>
           </div>
         </div>
 
-        <div class="hero-visual">
-          <div class="hero-img-frame">
-            <img src="assets/images/hero-editorial.jpg" alt="Curated PrimeBazaar essentials in powder blue, ivory and slate: knitwear, wireless headphones, frosted skincare serum, ceramic vase and mug" style="object-position:center 62%">
-          </div>
-          <div class="hero-float-cards">
-            <a href="pages/product.html?id=prod-elec-01" class="float-product-pill">
-              <img src="assets/images/prod-elec-headphones.jpg" alt="Aero Studio Wireless Headphones">
-              <div class="float-product-info">
-                <strong>Aero ANC Headphones</strong>
-                <span class="price-data">₹8,999 · −25%</span>
-              </div>
-              <span class="quick-add-btn" style="width:32px;height:32px" aria-hidden="true">+</span>
-            </a>
-            <a href="pages/fitting-room.html?id=prod-fashion-01" class="float-product-pill">
-              <img src="assets/images/extra-knit.jpg" alt="Atelier Ribbed Knit Set">
-              <div class="float-product-info">
-                <strong>AI Fitting Room</strong>
-                <span>Fashion outfits only →</span>
-              </div>
-            </a>
-          </div>
+        <!-- Right: Open Floating Centerpiece rising out of sculptural soft mist/silk splash -->
+        <div class="brown-hero-right">
+          <svg class="brown-splash-svg" viewBox="0 0 600 420" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pbSplashGrad" x1="120" y1="60" x2="520" y2="360" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                <stop offset="55%" stop-color="#EAF1F6" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#C9DBE7" stop-opacity="0.72"/>
+              </linearGradient>
+              <linearGradient id="pbRibbonGrad" x1="0" y1="200" x2="600" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#AFC9D8" stop-opacity="0.45"/>
+              </linearGradient>
+            </defs>
+            <path d="M52 246 C36 330, 148 398, 294 388 C438 378, 540 302, 566 196 C578 148, 558 106, 526 118 C496 130, 504 202, 434 252 C346 316, 174 328, 118 242 C96 208, 108 176, 86 178 C64 180, 62 198, 52 246 Z" fill="url(#pbSplashGrad)"/>
+            <path d="M128 326 C214 396, 396 392, 496 286 C546 232, 566 168, 584 128 C590 112, 574 106, 564 122 C522 196, 466 288, 356 322 C264 352, 182 346, 128 326 Z" fill="url(#pbRibbonGrad)"/>
+            <path d="M84 218 C64 180, 74 134, 96 108 C104 98, 114 104, 108 118 C92 152, 88 186, 98 220 Z" fill="#FFFFFF" fill-opacity="0.82"/>
+            <path d="M518 164 C544 132, 558 92, 554 64 C552 54, 542 56, 538 68 C528 102, 514 134, 498 164 Z" fill="#FFFFFF" fill-opacity="0.85"/>
+          </svg>
+
+          <!-- Delicate floating white/soft-blue geometric petal accents -->
+          <span class="brown-petal p1" aria-hidden="true"></span>
+          <span class="brown-petal p2" aria-hidden="true"></span>
+          <span class="brown-petal p3" aria-hidden="true"></span>
+          <span class="brown-petal p4" aria-hidden="true"></span>
+          <span class="brown-orb o1" aria-hidden="true"></span>
+          <span class="brown-orb o2" aria-hidden="true"></span>
+
+          <a href="pages/product.html?id=prod-elec-01" class="brown-hero-product" aria-label="Shop Aero Studio Wireless ANC Headphones">
+            <img src="assets/images/hero-headphones-cut.png" alt="Aero Studio Wireless ANC Headphones in slate blue and matte silver">
+          </a>
         </div>
+      </div>
+
+      <!-- Bottom-center Scroll Down indicator -->
+      <a href="#home-pillars" class="brown-scroll-hint" aria-label="Scroll down to explore PrimeBazaar">
+        <span class="brown-scroll-label">Scroll Down</span>
+        <span class="brown-scroll-mouse" aria-hidden="true"><span class="brown-scroll-dot"></span></span>
+      </a>
+
+      <!-- Far-right rotated social links strip -->
+      <div class="brown-social-strip" aria-label="Social links">
+        Follow us —
+        <a href="https://facebook.com" target="_blank" rel="noopener">Fb.</a> /
+        <a href="https://x.com" target="_blank" rel="noopener">Tw.</a> /
+        <a href="https://instagram.com" target="_blank" rel="noopener">Inst.</a>
       </div>
     </section>
 
     <!-- Section 2: Soft-Blue Brand Pillars Strip (Image 3 Textured Band) -->
-    <section class="section-sm section-blue-band" aria-label="PrimeBazaar Pillars">
+    <section id="home-pillars" class="section-sm section-blue-band" aria-label="PrimeBazaar Pillars">
       <div class="container pillars-grid reveal">
         <div class="pillar-item">
           <span class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
