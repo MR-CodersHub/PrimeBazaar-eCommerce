@@ -14,17 +14,104 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css?v=12">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=15">
+  <link rel="stylesheet" href="../assets/css/components.css?v=14">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=16">
 </head>
 <body data-page="category" data-category="grocery" data-nav="categories">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header id="site-header"></header>
   <main id="main-content">
-    <section class="section-sm section-white">
-      <div class="container">
-        <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Grocery &amp; Daily Essentials</span></nav>
-        <div id="grocery-hero-slider"></div>
+    <section class="groc-reel-hero" aria-label="Grocery &amp; Daily Essentials">
+      <div class="container groc-reel-head">
+        <nav class="breadcrumb groc-reel-crumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Grocery &amp; Daily Essentials</span></nav>
+
+        <span class="groc-reel-pill">Small-batch pantry &middot; 30 curated staples</span>
+
+        <div class="groc-reel-title-wrap">
+          <svg class="groc-sparkle is-left" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2v7M14 19v7M2 14h7M19 14h7" stroke="#AFC9D8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h1 class="groc-reel-title">Elevate Everyday<br>Pantry Essentials</h1>
+          <div class="groc-note-right" aria-hidden="true">
+            <span>Fresh<br>weekly</span>
+            <svg width="46" height="44" viewBox="0 0 46 44" fill="none">
+              <path d="M36 4 C34 22 24 31 6 35" stroke="#58798C" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3"/>
+              <path d="M11 29 L5 35 L13 38" stroke="#58798C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <p class="groc-reel-sub">Single-origin Highland coffee, stone-milled Uji matcha, cold-pressed olive oil and raw wildflower honey &mdash; thoughtfully packed for calmer daily mornings.</p>
+      </div>
+
+      <!-- Edge-to-edge continuous horizontal scrolling portrait strip -->
+      <div class="groc-reel-stage" aria-label="Curated pantry highlights">
+        <div class="groc-reel-fade is-left" aria-hidden="true"></div>
+        <div class="groc-reel-fade is-right" aria-hidden="true"></div>
+        <div class="groc-reel-track">
+          <a class="groc-reel-card" href="product.html?id=prod-groc-01">
+            <img src="../assets/images/prod-groc-coffee.jpg" alt="Single-Origin Highland Whole Bean Coffee">
+            <div class="groc-reel-meta"><strong>Highland Coffee</strong><span class="price-data">₹649</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-03">
+            <img src="../assets/images/prod-groc-matcha.jpg" alt="Ceremonial Uji Matcha Green Tea Tin">
+            <div class="groc-reel-meta"><strong>Uji Matcha Tin</strong><span class="price-data">₹1,199</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-05">
+            <img src="../assets/images/extra-honey.jpg" alt="Raw Wildflower Amber Honey">
+            <div class="groc-reel-meta"><strong>Wildflower Honey</strong><span class="price-data">₹599</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-02">
+            <img src="../assets/images/prod-groc-coffee2-chk.jpg" alt="Morning Crema Ground Espresso Blend">
+            <div class="groc-reel-meta"><strong>Morning Espresso</strong><span class="price-data">₹549</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-04">
+            <img src="../assets/images/prod-groc-oliveoil.jpg" alt="Cold-Pressed Reserve Extra Virgin Olive Oil">
+            <div class="groc-reel-meta"><strong>Reserve Olive Oil</strong><span class="price-data">₹949</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-06">
+            <img src="../assets/images/prod-groc-tea-chk.jpg" alt="Calm Evening Herbal Loose-Leaf Tea">
+            <div class="groc-reel-meta"><strong>Evening Herbal Tea</strong><span class="price-data">₹449</span></div>
+          </a>
+
+          <!-- Seamless loop duplicate set -->
+          <a class="groc-reel-card" href="product.html?id=prod-groc-01" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/prod-groc-coffee.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Highland Coffee</strong><span class="price-data">₹649</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-03" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/prod-groc-matcha.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Uji Matcha Tin</strong><span class="price-data">₹1,199</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-05" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/extra-honey.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Wildflower Honey</strong><span class="price-data">₹599</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-02" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/prod-groc-coffee2-chk.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Morning Espresso</strong><span class="price-data">₹549</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-04" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/prod-groc-oliveoil.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Reserve Olive Oil</strong><span class="price-data">₹949</span></div>
+          </a>
+          <a class="groc-reel-card" href="product.html?id=prod-groc-06" aria-hidden="true" tabindex="-1">
+            <img src="../assets/images/prod-groc-tea-chk.jpg" alt="">
+            <div class="groc-reel-meta"><strong>Evening Herbal Tea</strong><span class="price-data">₹449</span></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="container groc-reel-cta-row">
+        <div class="groc-note-left" aria-hidden="true">
+          <span>Use PRIME10</span>
+          <svg width="46" height="30" viewBox="0 0 46 30" fill="none">
+            <path d="M4 22 C16 26 28 22 40 8" stroke="#58798C" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3"/>
+            <path d="M33 7 L41 7 L40 15" stroke="#58798C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <a href="#cat-product-grid" class="groc-reel-btn">Explore Pantry</a>
+        <a href="blog-detail.html?id=blog-5" class="groc-reel-link">Read Brewing Guide &rarr;</a>
       </div>
     </section>
 
@@ -79,6 +166,6 @@
   <div class="drawer-backdrop" id="filter-drawer-backdrop"></div>
   <aside class="drawer drawer-left" id="filter-drawer"><div class="drawer-head"><span class="drawer-title">Filter Grocery</span><button type="button" class="icon-btn" data-close-filters>×</button></div><div class="drawer-body" id="filter-drawer-body"></div><div class="drawer-foot"><button type="button" class="btn btn-primary btn-block" data-close-filters>Show Results</button></div></aside>
   <footer id="site-footer"></footer>
-  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=12" defer></script><script src="../assets/js/app.js?v=17" defer></script>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=15" defer></script><script src="../assets/js/app.js?v=18" defer></script>
 </body>
 </html>

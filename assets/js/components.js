@@ -74,11 +74,35 @@
     const active = document.body.dataset.nav || '';
     const u = PB.pageUrl;
 
+    const allProducts = PB.store.getAllProducts();
+    const catShort = {
+      fashion: 'Fashion & Clothing',
+      electronics: 'Electronics & Gadgets',
+      beauty: 'Beauty & Personal Care',
+      home: 'Home & Furniture',
+      grocery: 'Grocery & Essentials',
+      sports: 'Sports & Accessories'
+    };
+    const catHint = {
+      fashion: 'Outfits & AI Try-On',
+      electronics: 'Audio, watches & desk',
+      beauty: 'Clean skin & scents',
+      home: 'Seating, lamps & glaze',
+      grocery: 'Coffee, tea & pantry',
+      sports: 'Active gear & packs'
+    };
+
     const catLinks = (PB.DATA.categories || []).map(c => {
-      const count = PB.store.getAllProducts().filter(p => p.category === c.id).length;
-      return `<a class="nav-dropdown-item" href="${u(c.page)}">
-        <span>${PB.esc(c.name)}</span>
-        <span class="meta">${count} items</span>
+      const count = allProducts.filter(p => p.category === c.id).length;
+      const label = catShort[c.id] || c.name;
+      const hint = catHint[c.id] || 'Explore collection';
+      return `<a class="nav-mega-item" href="${u(c.page)}" role="menuitem">
+        <span class="nav-mega-thumb"><img src="${PB.asset(c.image)}" alt="" loading="lazy"></span>
+        <span class="nav-mega-info">
+          <span class="nav-mega-title">${PB.esc(label)}</span>
+          <span class="nav-mega-sub">${PB.esc(hint)}</span>
+        </span>
+        <span class="nav-mega-count">${count} items</span>
       </a>`;
     }).join('');
 
@@ -101,17 +125,46 @@
 
         <nav class="primary-nav" aria-label="Primary Navigation">
           <a href="${u('index.html')}" class="nav-pill ${active === 'home' ? 'is-active' : ''}">Home</a>
-          <div class="nav-dropdown-wrap">
-            <a href="${u('categories.html')}" class="nav-pill ${active === 'categories' ? 'is-active' : ''}">
+          <div class="nav-dropdown-wrap" id="cat-menu-wrap">
+            <a href="${u('categories.html')}" class="nav-pill nav-cat-trigger ${active === 'categories' ? 'is-active' : ''}" id="cat-menu-trigger" aria-haspopup="true" aria-expanded="false">
               Categories ${PB.icon('chevronDown')}
             </a>
-            <div class="nav-dropdown" role="menu">
-              ${catLinks}
-              <hr class="divider" style="margin-block:0.45rem">
-              <a class="nav-dropdown-item" href="${u('categories.html')}">
-                <strong>Explore All 6 Categories</strong>
-                ${PB.icon('arrowRight')}
-              </a>
+            <div class="nav-dropdown nav-mega" id="cat-mega-menu" role="menu" aria-label="Product categories">
+              <div class="nav-mega-head">
+                <span class="nav-mega-kicker">Browse 6 Curated Departments</span>
+                <span class="nav-mega-total">${allProducts.length} products</span>
+              </div>
+              <div class="nav-mega-body">
+                <div class="nav-mega-grid">
+                  ${catLinks}
+                </div>
+                <aside class="nav-mega-side" aria-label="Featured experiences">
+                  <a href="${u('fitting-room.html?id=prod-fashion-01')}" class="nav-mega-promo">
+                    <span class="nav-mega-badge">Fashion Only</span>
+                    <div class="nav-mega-promo-img"><img src="${PB.asset('assets/images/model-fitting-alt.jpg')}" alt="" loading="lazy"></div>
+                    <strong>AI Fitting Room</strong>
+                    <span>Preview outfits &amp; sizing in our UI prototype.</span>
+                    <span class="nav-mega-promo-cta">Launch Studio ${PB.icon('arrowRight')}</span>
+                  </a>
+                  <a href="${u('offers.html')}" class="nav-mega-offer">
+                    <div>
+                      <strong>Seasonal Offers</strong>
+                      <span>Use code <b>PRIME10</b> &middot; 10% off</span>
+                    </div>
+                    ${PB.icon('arrowRight')}
+                  </a>
+                </aside>
+              </div>
+              <div class="nav-mega-foot">
+                <div class="nav-mega-quick">
+                  <a href="${u('shop.html')}">Shop All</a>
+                  <a href="${u('blog.html')}">Buying Guides</a>
+                  <a href="${u('reviews.html')}">Reviews</a>
+                </div>
+                <a class="nav-mega-all" href="${u('categories.html')}">
+                  Explore All 6 Categories ${PB.icon('arrowRight')}
+                </a>
+              </div>
             </div>
           </div>
           <a href="${u('shop.html')}" class="nav-pill ${active === 'shop' ? 'is-active' : ''}">Shop</a>
@@ -147,6 +200,7 @@
     PB.ensureOverlays();
     PB.syncHeaderCounts();
     PB.bindAccountMenu();
+    if (typeof PB.bindCategoriesMenu === 'function') PB.bindCategoriesMenu();
 
     window.addEventListener('scroll', () => {
       host.classList.toggle('is-scrolled', window.scrollY > 12);
@@ -2875,6 +2929,90 @@
 
     paint();
     return { go };
+  };
+
+  /* ---------- Continuous Portrait Filmstrip Reel (reuses .groc-reel-* styles) ---------- */
+  PB.initReelStrip = function (hostId, items, opts) {
+    const host = PB.qs('#' + hostId);
+    if (!host || !Array.isArray(items) || !items.length) return null;
+    opts = opts || {};
+    const dur = opts.durationSec ? ` style="animation-duration:${opts.durationSec}s"` : '';
+    const cardHtml = (it, dup) => `
+      <a class="groc-reel-card" href="${PB.esc(it.href || '#')}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>
+        <img src="${PB.asset(it.image)}" alt="${dup ? '' : PB.esc(it.alt || it.title)}" loading="lazy">
+        <div class="groc-reel-meta">
+          <strong>${PB.esc(it.title)}</strong>
+          ${it.badge ? `<span class="price-data">${PB.esc(it.badge)}</span>` : ''}
+        </div>
+      </a>`;
+
+    host.innerHTML = `
+      <div class="groc-reel-stage" role="region" aria-label="${PB.esc(opts.ariaLabel || 'Curated product reel')}">
+        <div class="groc-reel-fade is-left" aria-hidden="true"></div>
+        <div class="groc-reel-fade is-right" aria-hidden="true"></div>
+        <div class="groc-reel-track"${dur}>
+          ${items.map(it => cardHtml(it, false)).join('')}
+          ${items.map(it => cardHtml(it, true)).join('')}
+        </div>
+      </div>`;
+    return host;
+  };
+
+  /* ---------- User-Friendly Categories Mega-Menu Interactions ---------- */
+  PB.bindCategoriesMenu = function () {
+    const wrap = PB.qs('#cat-menu-wrap');
+    const trigger = PB.qs('#cat-menu-trigger');
+    const menu = PB.qs('#cat-mega-menu');
+    if (!wrap || !trigger || !menu || wrap.dataset.bound === '1') return;
+    wrap.dataset.bound = '1';
+
+    let closeTimer = null;
+    const setOpen = (open) => {
+      wrap.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+    const scheduleClose = () => {
+      if (closeTimer) clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => setOpen(false), 160);
+    };
+    const cancelClose = () => {
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    };
+
+    wrap.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      cancelClose();
+      setOpen(true);
+    });
+    wrap.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      scheduleClose();
+    });
+    wrap.addEventListener('focusin', () => { cancelClose(); setOpen(true); });
+    wrap.addEventListener('focusout', (e) => {
+      if (!wrap.contains(e.relatedTarget)) scheduleClose();
+    });
+
+    // Touch-friendly: first tap opens menu; second tap navigates to categories.html
+    trigger.addEventListener('click', (e) => {
+      const coarse = window.matchMedia && window.matchMedia('(hover: none)').matches;
+      if (coarse && !wrap.classList.contains('is-open')) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (wrap.classList.contains('is-open') && !wrap.contains(e.target)) {
+        setOpen(false);
+      }
+    });
   };
 
   /* ---------- Boot Shared Shell ---------- */

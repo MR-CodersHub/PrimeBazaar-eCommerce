@@ -5299,3 +5299,297 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Grocery & Daily Essentials — Airy Scrolling Portrait Reel Hero
+   Inspired by uploaded "Brandlyft" hero video, styled in PrimeBazaar soft blue
+   ========================================================================== */
+.groc-reel-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 64%, #F6FAFC 100%);
+  border-bottom: 1px solid var(--color-grey-200);
+  padding-block: clamp(1.6rem, 3.2vw, 2.5rem) clamp(2.6rem, 4.8vw, 3.8rem);
+}
+
+.groc-reel-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.groc-reel-crumb {
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.groc-reel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid #CFE0EA;
+  background: #F3F8FB;
+  color: #3B5666;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 12px rgba(88, 121, 140, 0.08);
+}
+
+.groc-reel-title-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.15rem;
+}
+
+.groc-reel-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+  font-weight: var(--fw-extrabold);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: #17191C;
+  margin: 0;
+}
+
+.groc-sparkle.is-left {
+  position: absolute;
+  left: -3.2rem;
+  top: 0.4rem;
+  opacity: 0.85;
+}
+
+.groc-note-right {
+  position: absolute;
+  right: -6.4rem;
+  top: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  color: #58798C;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.86rem;
+  line-height: 1.15;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+
+.groc-reel-sub {
+  max-width: 56ch;
+  margin: 1rem auto 0;
+  font-size: clamp(0.9rem, 1.15vw, 1rem);
+  line-height: 1.62;
+  color: var(--color-muted);
+}
+
+/* Edge-to-edge continuous scrolling filmstrip */
+.groc-reel-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: clamp(1.9rem, 3.5vw, 2.8rem) clamp(1.6rem, 3vw, 2.3rem);
+}
+
+.groc-reel-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(36px, 9vw, 150px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.groc-reel-fade.is-left {
+  left: 0;
+  background: linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.groc-reel-fade.is-right {
+  right: 0;
+  background: linear-gradient(270deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.groc-reel-track {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(0.9rem, 1.5vw, 1.3rem);
+  width: max-content;
+  animation: grocReelScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.groc-reel-stage:hover .groc-reel-track,
+.groc-reel-stage:focus-within .groc-reel-track {
+  animation-play-state: paused;
+}
+
+@keyframes grocReelScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.groc-reel-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(180px, 16.5vw, 260px);
+  aspect-ratio: 3 / 3.7;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #E9F0F5;
+  border: 1px solid #E4E8EC;
+  box-shadow: 0 18px 36px rgba(23, 25, 28, 0.09);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
+}
+
+.groc-reel-card:hover,
+.groc-reel-card:focus-visible {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 26px 48px rgba(38, 59, 72, 0.18);
+  z-index: 4;
+}
+
+.groc-reel-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 520ms var(--ease-out);
+}
+
+.groc-reel-card:hover img {
+  transform: scale(1.06);
+}
+
+.groc-reel-meta {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: rgba(23, 25, 28, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+}
+
+.groc-reel-meta strong {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.groc-reel-meta span {
+  font-weight: var(--fw-bold);
+  color: #CFE0EA;
+  flex-shrink: 0;
+}
+
+/* Bottom CTA row with subtle handwritten-style coupon callout */
+.groc-reel-cta-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  padding-top: 0.2rem;
+}
+
+.groc-note-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #58798C;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  transform: rotate(-7deg);
+  margin-right: 0.2rem;
+  pointer-events: none;
+}
+
+.groc-reel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.85rem;
+  border-radius: var(--radius-pill);
+  background: #17191C;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  box-shadow: 0 14px 28px rgba(23, 25, 28, 0.18);
+  transition: transform 220ms var(--ease-out), background-color 200ms ease, box-shadow 220ms ease;
+}
+
+.groc-reel-btn:hover {
+  background: #3B5666;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(59, 86, 102, 0.26);
+}
+
+.groc-reel-link {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: #3B5666;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.groc-reel-link:hover {
+  color: #17191C;
+}
+
+@media (max-width: 960px) {
+  .groc-sparkle.is-left,
+  .groc-note-right,
+  .groc-note-left {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .groc-reel-card {
+    width: 158px;
+    border-radius: 18px;
+  }
+  .groc-reel-meta {
+    padding: 0.34rem 0.56rem;
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .groc-reel-stage {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: 1rem;
+  }
+  .groc-reel-track {
+    animation: none !important;
+  }
+  .groc-reel-card {
+    scroll-snap-align: center;
+  }
+  .groc-reel-fade {
+    display: none;
+  }
+}

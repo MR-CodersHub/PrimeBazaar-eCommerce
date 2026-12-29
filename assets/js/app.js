@@ -1223,6 +1223,17 @@
         { eyebrow: 'Sports · 30 items', title: 'Active Lifestyle', sub: 'Hydration, mats, packs & sneakers', image: 'assets/images/prod-sport-sneakers.jpg', bg: '#5C7382', href: 'category-sports.html' }
       ]);
     }
+
+    if (typeof PB.initReelStrip === 'function') {
+      PB.initReelStrip('categories-world-reel', [
+        { title: 'Fashion Edit', badge: '30 items', image: 'assets/images/extra-fashion-hero.jpg', href: 'category-fashion.html' },
+        { title: 'Audio & Tech', badge: '30 items', image: 'assets/images/prod-elec-headphones.jpg', href: 'category-electronics.html' },
+        { title: 'Beauty Rituals', badge: '30 items', image: 'assets/images/extra-skincare.jpg', href: 'category-beauty.html' },
+        { title: 'Home Living', badge: '30 items', image: 'assets/images/prod-home-chair2.jpg', href: 'category-home.html' },
+        { title: 'Pantry & Brews', badge: '30 items', image: 'assets/images/prod-groc-coffee.jpg', href: 'category-grocery.html' },
+        { title: 'Active Gear', badge: '30 items', image: 'assets/images/prod-sport-sneakers.jpg', href: 'category-sports.html' }
+      ], { ariaLabel: 'Highlights across all six departments', durationSec: 36 });
+    }
   }
 
   /* ==================== 5. PRODUCT DETAILS (STANDARD vs OUTFIT AI ENTRY!) ==================== */
@@ -1619,6 +1630,17 @@
     if (recHost) {
       recHost.innerHTML = PB.store.getAllProducts().filter(p => p.featured).slice(0, 4).map(PB.productCardHtml).join('');
     }
+    if (typeof PB.initReelStrip === 'function') {
+      const addOnIds = ['prod-groc-01', 'prod-groc-05', 'prod-groc-06', 'prod-beauty-03', 'prod-home-02', 'prod-sport-01'];
+      const addOns = addOnIds.map(id => PB.store.getProductById(id)).filter(Boolean).map(p => ({
+        title: p.name.split(' ').slice(0, 2).join(' '),
+        badge: PB.formatPrice(p.price),
+        image: p.image,
+        alt: p.name,
+        href: `product.html?id=${encodeURIComponent(p.id)}`
+      }));
+      PB.initReelStrip('cart-quick-reel', addOns, { ariaLabel: 'Everyday studio add-ons', durationSec: 32 });
+    }
     render();
   }
 
@@ -1998,6 +2020,17 @@
       PB.observeReveals();
     }
     if (recHost) recHost.innerHTML = PB.store.getAllProducts().filter(p => p.featured).slice(0, 4).map(PB.productCardHtml).join('');
+    if (typeof PB.initReelStrip === 'function') {
+      const picks = ['prod-fashion-09', 'prod-elec-02', 'prod-beauty-05', 'prod-home-04', 'prod-groc-03', 'prod-sport-02'];
+      const items = picks.map(id => PB.store.getProductById(id)).filter(Boolean).map(p => ({
+        title: p.name.split(' ').slice(0, 2).join(' '),
+        badge: PB.formatPrice(p.price),
+        image: p.image,
+        alt: p.name,
+        href: `product.html?id=${encodeURIComponent(p.id)}`
+      }));
+      PB.initReelStrip('wishlist-inspire-reel', items, { ariaLabel: 'Trending picks across PrimeBazaar', durationSec: 34 });
+    }
     render();
   }
 
