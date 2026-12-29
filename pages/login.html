@@ -15,8 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=4">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=9">
 </head>
 <body data-page="login">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -43,8 +43,22 @@
             </p>
           </div>
 
-          <div class="auth-brand-visual">
-            <img src="../assets/images/auth-login-visual.jpg" alt="PrimeBazaar minimalist entryway console with folded powder-blue scarf, leather cardholder, frosted boutique bag and sunglasses">
+          <div class="auth-visual-orbit" id="login-visual-orbit">
+            <div class="auth-brand-visual">
+              <img src="../assets/images/auth-login-visual.jpg" alt="PrimeBazaar minimalist entryway console with folded powder-blue scarf, leather cardholder, frosted boutique bag and sunglasses">
+            </div>
+            <span class="auth-float-chip auth-orb-tl" aria-hidden="true"><span class="chip-dot"></span>Order Tracking</span>
+            <span class="auth-float-badge is-check auth-orb-tr" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="auth-float-badge auth-orb-ml" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <span class="auth-float-chip auth-orb-br" aria-hidden="true"><span class="chip-dot is-green"></span>Wishlist Synced</span>
+            <span class="auth-float-chip auth-orb-bl" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Demo Safe
+            </span>
           </div>
 
           <div class="auth-perks">
@@ -152,7 +166,7 @@
   <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js?v=2" defer></script>
-  <script src="../assets/js/components.js" defer></script>
-  <script src="../assets/js/app.js?v=2" defer></script>
+  <script src="../assets/js/components.js?v=4" defer></script>
+  <script src="../assets/js/app.js?v=6" defer></script>
 </body>
 </html>

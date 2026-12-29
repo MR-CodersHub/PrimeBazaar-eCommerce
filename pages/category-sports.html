@@ -14,28 +14,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=7">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=9">
 </head>
 <body data-page="category" data-category="sports" data-nav="categories">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header id="site-header"></header>
   <main id="main-content">
-    <section class="page-hero">
-      <div class="container page-hero-grid">
-        <div>
-          <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Sports &amp; Accessories</span></nav>
-          <h1 class="display-xl">Sports &amp; Lifestyle <span class="heading-light">built for daily motion.</span></h1>
-          <p class="hero-lead mt-2">Insulated stainless steel hydration, high-grip natural yoga mats, weatherproof commuter backpacks and minimalist court sneakers.</p>
-        </div>
-        <div class="page-hero-visual">
-          <img class="page-hero-img" src="../assets/images/prod-sport-sneakers.jpg" alt="Stride Air Minimal Court Sneakers">
-          <a href="product.html?id=prod-sport-01" class="hero-quick-pill"><img src="../assets/images/prod-sport-bottle.jpg" alt="ThermoLite Steel Bottle"><div><strong style="font-size:0.85rem;display:block">ThermoLite Flask</strong><span class="text-xs muted price-data">₹1,199 · 750 ml</span></div></a>
-        </div>
+    <section id="sports-curved-hero" aria-label="Sports and Lifestyle showcase"></section>
+
+    <section class="section-sm section-white">
+      <div class="container">
+        <div id="sports-split-accordion"></div>
       </div>
     </section>
 
-    <section class="section section-soft">
+    <section class="section section-soft" id="sports-catalogue">
       <div class="container">
         <div class="shop-layout">
           <aside class="shop-sidebar-desktop"><div class="filter-card" id="filter-sidebar-desktop"></div></aside>
@@ -74,6 +68,6 @@
   <div class="drawer-backdrop" id="filter-drawer-backdrop"></div>
   <aside class="drawer drawer-left" id="filter-drawer"><div class="drawer-head"><span class="drawer-title">Filter Sports</span><button type="button" class="icon-btn" data-close-filters>×</button></div><div class="drawer-body" id="filter-drawer-body"></div><div class="drawer-foot"><button type="button" class="btn btn-primary btn-block" data-close-filters>Show Results</button></div></aside>
   <footer id="site-footer"></footer>
-  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=7" defer></script><script src="../assets/js/app.js?v=9" defer></script>
 </body>
 </html>

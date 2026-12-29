@@ -14,39 +14,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=5">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=9">
 </head>
 <body data-page="shop" data-nav="shop">
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <header id="site-header"></header>
 
   <main id="main-content">
-    <!-- Section 1: Category Header Band (Image 2 Layout!) -->
-    <section class="page-hero">
-      <div class="container page-hero-grid">
-        <div>
-          <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="../index.html">Home</a><span class="sep">/</span><span class="current">Shop All Products</span>
-          </nav>
-          <h1 class="display-xl">All Products <span class="heading-light">filter &amp; compare.</span></h1>
-          <p class="hero-lead mt-2">Browse fashion, electronics, beauty, home, grocery and sports essentials — filtered by category, brand, colour, size, price and stock.</p>
-        </div>
-        <div class="page-hero-visual">
-          <img class="page-hero-img" src="../assets/images/prod-elec-headphones.jpg" alt="PrimeBazaar curated electronics showcase">
-          <a href="product.html?id=prod-home-04" class="hero-quick-pill">
-            <img src="../assets/images/prod-home-vase2.jpg" alt="Glaze Ceramic Plates">
-            <div>
-              <strong style="font-size:0.86rem;display:block">Ceramic Plate Set</strong>
-              <span class="text-xs muted price-data">₹2,199 · Soft Blue</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
+    <!-- Section 1: Curved Multi-Category Lookbook Strip -->
+    <section id="shop-curved-hero" aria-label="Shop curated departments"></section>
 
     <!-- Section 2: Quick Category Collection Chips -->
-    <section class="section-sm section-white" style="border-bottom:1px solid var(--color-grey-200)">
+    <section class="section-sm section-white" id="shop-collections-bar" style="border-bottom:1px solid var(--color-grey-200)">
       <div class="container flex flex-wrap gap-2 items-center">
         <span class="text-xs muted" style="font-weight:600;margin-right:0.35rem">Collections:</span>
         <a href="category-fashion.html" class="chip">Fashion &amp; Clothing</a>
@@ -128,7 +108,7 @@
   <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
-  <script src="../assets/js/components.js" defer></script>
-  <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/components.js?v=5" defer></script>
+  <script src="../assets/js/app.js?v=7" defer></script>
 </body>
 </html>

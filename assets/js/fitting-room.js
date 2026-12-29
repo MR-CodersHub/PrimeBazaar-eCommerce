@@ -81,12 +81,16 @@
     const demoGarmentImg = PB.qs('#fr-demo-garment-img');
     const demoGarmentMeta = PB.qs('#fr-demo-garment-meta');
     const stage3d = (M3D && host3d) ? M3D.createStageController(host3d) : null;
+    const frAmbient = typeof PB.createAmbientBackdrop === 'function' ? PB.createAmbientBackdrop(PB.qs('#fr-ambient')) : { set() {} };
 
     let mode = 'photo'; // 'photo' (garment / photo / demo preview) | '3d' (optional prototype)
     let zoomLevel = 1;
     let hangerQuery = '';
     let hangerCat = 'all';
     let renderToken = 0;
+    let lastStageProdId = null;
+    let lastStageColor = null;
+    let pendingPopSwatches = false;
 
     // DOM refs
     const modelImg = PB.qs('#fr-model-img');
@@ -338,14 +342,38 @@
       return { XS: 0.84, S: 0.92, M: 1.0, L: 1.06, XL: 1.12 }[sizeLabel] || 1.0;
     }
 
-    function commitImage(url, className, altText, token, filterCss) {
+    function commitImage(url, className, altText, token, filterCss, motionMode) {
       if (token !== renderToken) return;
       modelImg.hidden = false;
       modelImg.alt = altText || 'Fitting stage preview';
       modelImg.className = className;
-      modelImg.style.filter = filterCss || 'none';
       const resolved = /^(data:|https?:|blob:)/i.test(url) ? url : PB.asset(url);
-      if (modelImg.getAttribute('src') === resolved) return;
+      if (modelImg.getAttribute('src') === resolved) {
+        if (motionMode === 'swatch' && typeof PB.swapImageWithMotion === 'function') {
+          PB.swapImageWithMotion(modelImg, resolved, {
+            mode: 'swatch',
+            alt: altText || 'Fitting stage preview',
+            onSwap: () => { if (token === renderToken) modelImg.style.filter = filterCss || 'none'; }
+          });
+        } else {
+          modelImg.style.filter = filterCss || 'none';
+        }
+        return;
+      }
+      if (motionMode && typeof PB.swapImageWithMotion === 'function') {
+        PB.swapImageWithMotion(modelImg, resolved, {
+          mode: motionMode,
+          alt: altText || 'Fitting stage preview',
+          onSwap: () => {
+            if (token === renderToken) {
+              modelImg.style.filter = filterCss || 'none';
+              modelImg.style.opacity = '1';
+            }
+          }
+        });
+        return;
+      }
+      modelImg.style.filter = filterCss || 'none';
       modelImg.style.opacity = '0.2';
       modelImg.onload = () => { if (token === renderToken) modelImg.style.opacity = '1'; };
       modelImg.onerror = () => { if (token === renderToken) modelImg.style.opacity = '1'; };
@@ -373,6 +401,13 @@
       const active = getActive();
       const sel = active ? ensureSelection(active) : null;
       const colorObj = active ? ((active.colors || []).find(c => c.name === sel.color) || (active.colors && active.colors[0])) : null;
+      const isProdChange = Boolean(active && lastStageProdId && active.id !== lastStageProdId);
+      const isColorChange = Boolean(active && sel && lastStageProdId === active.id && lastStageColor && sel.color !== lastStageColor);
+      if (active) {
+        frAmbient.set(PB.asset(bestGarmentImage(active)), colorObj ? colorObj.hex : '#AFC9D8');
+        lastStageProdId = active.id;
+        lastStageColor = sel ? sel.color : null;
+      }
       const exitHref = active ? `product.html?id=${encodeURIComponent(active.id)}` : 'category-fashion.html';
       if (backLink) backLink.href = exitHref;
       if (closeLink) closeLink.href = exitHref;
@@ -460,7 +495,8 @@
           isCutout ? 'rush-studio-base is-solo-garment' : 'rush-studio-base is-catalog-photo',
           active.name,
           token,
-          finalFilter
+          finalFilter,
+          isProdChange ? 'arc' : (isColorChange ? 'swatch' : null)
         );
         stageNotice.innerHTML = !personPhotoDataUri
           ? `<strong>Garment Preview (${PB.esc(sel.size)} · ${PB.esc(sel.color)}):</strong> Size &amp; colour update this cutout live. Upload your photo to launch the <strong>Demo Preview</strong>, or toggle <strong>3D</strong>.`
@@ -621,17 +657,17 @@
 
       wornDetail.innerHTML = `
         <div class="rush-prod-head">
-          <strong>${PB.esc(active.name)}</strong>
-          <div class="rush-garment-spec">${PB.esc(formatCategorySpec(active))}</div>
+          <strong id="fr-active-name" class="pb-mask-block">${PB.esc(active.name)}</strong>
+          <div id="fr-active-spec" class="rush-garment-spec pb-mask-block">${PB.esc(formatCategorySpec(active))}</div>
           <div class="rush-prod-meta">
-            <span class="price-data">${PB.formatPrice(active.price)}</span>
+            <span id="fr-active-price" class="price-data pb-mask-wipe">${PB.formatPrice(active.price)}</span>
             <span class="muted">Ref. ${PB.esc(active.sku)}</span>
           </div>
         </div>
         <div class="rush-opt-block">
           <div class="rush-opt-label">Color</div>
           <div class="rush-swatch-row">${swatches}</div>
-          <div class="rush-color-name">${PB.esc(sel.color)}</div>
+          <div class="rush-color-name pb-mask-wipe" id="fr-active-color">${PB.esc(sel.color)}</div>
         </div>
         <div class="rush-opt-block">
           <div class="rush-opt-label">Size</div>
@@ -649,6 +685,10 @@
         </div>
       `;
       PB.bindAccordions(wornDetail);
+      if (pendingPopSwatches && typeof PB.popSwatches === 'function') {
+        PB.popSwatches(wornDetail, '.rush-swatch');
+        pendingPopSwatches = false;
+      }
     }
 
     function renderParams() {
@@ -675,11 +715,17 @@
         if (wornIds.length > 3) wornIds.pop();
       }
       selectedId = id;
+      pendingPopSwatches = true;
       stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
       persist();
       renderHanger();
       renderWearing();
       renderStage();
+      if (typeof PB.maskSwapText === 'function') {
+        PB.maskSwapText(PB.qs('#fr-active-name'), picked.name, { tone: 'dark', block: true, force: true, duration: 420 });
+        PB.maskSwapText(PB.qs('#fr-active-spec'), formatCategorySpec(picked), { tone: 'muted', block: true, force: true, duration: 430, delay: 40 });
+        PB.maskSwapText(PB.qs('#fr-active-price'), PB.formatPrice(picked.price), { tone: 'dark', force: true, duration: 380, delay: 55 });
+      }
     }
 
     /* ---------- Event Wiring (single binding per element) ---------- */
@@ -797,10 +843,19 @@
       if (col) {
         const a = getActive();
         if (!a) return;
-        selections[a.id] = Object.assign({}, ensureSelection(a), { color: col.dataset.color });
+        const nextColor = col.dataset.color;
+        selections[a.id] = Object.assign({}, ensureSelection(a), { color: nextColor });
         stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
         persist();
-        renderWearing();
+        // Update swatch active state in-place so the Kalli concentric ripple ring completes cleanly!
+        PB.qsa('.rush-swatch', wornDetail).forEach(s => s.classList.toggle('is-active', s === col));
+        if (typeof PB.triggerSwatchRipple === 'function') PB.triggerSwatchRipple(col);
+        if (typeof PB.maskSwapText === 'function') {
+          PB.maskSwapText(PB.qs('#fr-active-color'), nextColor, { tone: 'muted', duration: 340 });
+        } else {
+          const cLbl = PB.qs('#fr-active-color');
+          if (cLbl) cLbl.textContent = nextColor;
+        }
         renderStage();
         return;
       }
@@ -811,7 +866,7 @@
         selections[a.id] = Object.assign({}, ensureSelection(a), { size: sz.dataset.size });
         stageView = hasActiveDemoForCurrent() ? 'result' : 'garment';
         persist();
-        renderWearing();
+        PB.qsa('.rush-size', wornDetail).forEach(s => s.classList.toggle('is-active', s === sz));
         renderStage();
       }
     });

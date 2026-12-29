@@ -58,6 +58,140 @@
       testHost.innerHTML = PB.DATA.reviews.map(r => testimonialCardHtml(r)).join('');
       PB.initCarousel('home-carousel');
     }
+
+    if (typeof PB.initSpotlight === 'function') {
+      PB.initSpotlight('home-spotlight');
+    }
+
+    if (typeof PB.initOrbitalShowcase === 'function') {
+      PB.initOrbitalShowcase('home-orb-stage', [
+        {
+          image: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero Studio Wireless ANC Headphones',
+          title: 'Aero Studio ANC',
+          caption: 'Aero ANC Headphones · ₹8,999',
+          href: 'pages/product.html?id=prod-elec-01',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 72% 46%, #FFFFFF 0%, #EDF3F7 42%, #D4E2EC 100%)'
+        },
+        {
+          image: 'assets/images/hero-smartwatch-cut.png',
+          alt: 'Pulse Minimal Aluminum Smartwatch',
+          title: 'Pulse Smartwatch',
+          caption: 'Pulse Smartwatch · ₹6,499',
+          href: 'pages/product.html?id=prod-elec-02',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 72% 46%, #FFFFFF 0%, #E7F0F6 44%, #C7DAE7 100%)'
+        },
+        {
+          image: 'assets/images/cutouts/prod-fsh-28.png',
+          alt: 'Coastal Striped-Lining Rain Trench',
+          title: 'Coastal Trench',
+          caption: 'Coastal Rain Trench · ₹3,999',
+          href: 'pages/product.html?id=prod-fsh-28',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 72% 46%, #FFFFFF 0%, #EEF1F4 44%, #CFDCE5 100%)'
+        },
+        {
+          image: 'assets/images/cutouts/prod-fsh-16.png',
+          alt: 'Girl Summer Botanical Maxi Dress',
+          title: 'Girl Summer Dress',
+          caption: 'Summer Maxi Dress · ₹1,699',
+          href: 'pages/product.html?id=prod-fsh-16',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 72% 46%, #FFFFFF 0%, #F0F3F6 46%, #DCE4EA 100%)'
+        }
+      ], {
+        bgHostId: 'home-orb-bg',
+        dotsHostId: 'home-orb-dots',
+        captionId: 'home-orb-caption',
+        intervalMs: 3800
+      });
+    }
+
+    if (typeof PB.initParallaxSlider === 'function') {
+      PB.initParallaxSlider('home-promo-slider', [
+        {
+          eyebrow: 'Artisan Roast · Pantry',
+          title: 'Fresh small',
+          lightLine: 'batch roasts.',
+          desc: 'Single-origin highland whole beans, ceremonial Uji matcha and evening herbal blends packed fresh weekly.',
+          image: 'assets/images/prod-groc-coffee.jpg',
+          alt: 'Highland whole bean coffee',
+          bgStyle: 'linear-gradient(125deg, #2C2119 0%, #573E2B 58%, #8F6B4E 100%)',
+          isDark: true,
+          primaryLabel: 'Shop Pantry',
+          primaryHref: 'pages/category-grocery.html',
+          secondaryLabel: 'Use PRIME10',
+          secondaryCopy: 'PRIME10'
+        },
+        {
+          eyebrow: 'Quiet Tech · Electronics',
+          title: 'Sound built',
+          lightLine: 'for deep focus.',
+          desc: 'Over-ear ANC headphones, minimal aluminum smartwatches and clean desk essentials with verified specs.',
+          image: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero ANC headphones',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #17191C 0%, #2D4454 58%, #58798C 100%)',
+          isDark: true,
+          primaryLabel: 'Explore Tech',
+          primaryHref: 'pages/category-electronics.html',
+          secondaryLabel: 'View Offers',
+          secondaryHref: 'pages/offers.html'
+        },
+        {
+          eyebrow: 'Soft Blue Edit · Fashion',
+          title: 'Tailored layers',
+          lightLine: 'ready to try on.',
+          desc: 'Explore outerwear, ribbed knits and dresses with our outfit-only AI Fitting Room UI prototype.',
+          image: 'assets/images/cutouts/prod-fsh-28.png',
+          alt: 'Coastal rain trench coat',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #FFFFFF 0%, #E7F0F6 54%, #BFD5E3 100%)',
+          isDark: false,
+          primaryLabel: 'Try Fitting Room',
+          primaryHref: 'pages/fitting-room.html?id=prod-fsh-28',
+          secondaryLabel: 'Browse Fashion',
+          secondaryHref: 'pages/category-fashion.html'
+        }
+      ], { label: 'Seasonal editorial highlights', intervalMs: 5000 });
+    }
+
+    if (typeof PB.initFannedDeck === 'function') {
+      const cats = PB.DATA.categories || [];
+      PB.initFannedDeck('home-collections-fan', cats.slice(0, 6).map(c => ({
+        label: c.shortName || c.name,
+        image: c.image,
+        href: PB.pageUrl(c.page)
+      })), {
+        eyebrow: 'The Ultimate',
+        title: 'COLLECTIONS',
+        sub: 'Six curated departments fanning out from everyday wardrobes to quiet tech, pantry staples and calm living.',
+        ctaLabel: 'Browse All Categories',
+        ctaHref: 'pages/categories.html'
+      });
+    }
+
+    if (typeof PB.initCurvedShowcase === 'function') {
+      PB.initCurvedShowcase('home-curved-ribbon', {
+        title: 'Express Your Identity with',
+        lightLine: 'Our Curated Style',
+        sub: 'Thoughtfully paired wardrobes, quiet hardware, skincare and home pieces crafted for calm daily living.',
+        cards: [
+          { label: 'Fashion Edit', image: 'assets/images/model-fitting-alt.jpg', href: 'pages/category-fashion.html' },
+          { label: 'Tailored Layers', image: 'assets/images/extra-blazer.jpg', href: 'pages/product.html?id=prod-fashion-09' },
+          { label: 'Active Lifestyle', image: 'assets/images/prod-sport-sneakers.jpg', href: 'pages/category-sports.html' },
+          { label: 'Quiet Spaces', image: 'assets/images/prod-home-chair2.jpg', href: 'pages/category-home.html' }
+        ],
+        statValue: '3K+ Reviews',
+        statLabel: 'Customers are satisfied',
+        statHref: 'pages/reviews.html',
+        exploreLabel: 'See Reviews',
+        scrollTarget: '#home-reviews-section',
+        sealText: 'BEST DESIGN • TRUSTED QUALITY • '
+      });
+    }
   }
 
   function testimonialCardHtml(r) {
@@ -86,6 +220,55 @@
     // Static semantic sections enhanced with dynamic live catalog count
     const statCount = PB.qs('#about-prod-count');
     if (statCount) statCount.textContent = PB.store.getAllProducts().length + '+';
+
+    if (typeof PB.initStoriesDeck === 'function') {
+      PB.initStoriesDeck('about-stories-deck', [
+        {
+          eyebrow: 'Pillar 01',
+          title: 'Easy Shopping',
+          sub: 'Instant search, chip filters & seamless bag sync',
+          body: 'We removed noisy pop-ups and cluttered grids. Every category offers clean filters, instant keyword search and a unified shopping bag synchronized across every page.',
+          image: 'assets/images/extra-store.jpg',
+          initials: 'ES',
+          href: 'shop.html',
+          ctaLabel: 'Explore Shop'
+        },
+        {
+          eyebrow: 'Pillar 02',
+          title: 'Trusted Products',
+          sub: 'Transparent pricing & clear specifications',
+          body: 'Every item lists crisp photography, MRP-to-offer pricing, verified demo ratings and structured specification tables so you can compare options calmly before adding to bag.',
+          image: 'assets/images/prod-home-chair2.jpg',
+          initials: 'TP',
+          href: 'reviews.html',
+          ctaLabel: 'Read Reviews'
+        },
+        {
+          eyebrow: 'Pillar 03',
+          title: 'Seamless Experience',
+          sub: '14+ responsive pages built on calm spacing',
+          body: 'Designed from mobile to desktop using one soft powder-blue, crisp white and near-black visual system — uniting wishlist, cart, checkout, tracking and customer support.',
+          image: 'assets/images/prod-elec-headphones.jpg',
+          initials: 'SE',
+          href: 'categories.html',
+          ctaLabel: 'All Departments'
+        },
+        {
+          eyebrow: 'Pillar 04',
+          title: 'Outfit-Only AI Try-On',
+          sub: 'Dedicated UI prototype strictly for clothing',
+          body: 'Fashion and clothing items open our interactive AI Fitting Room UI prototype with local photo upload, garment previews and honest demo disclosures — never shown on non-outfit items.',
+          image: 'assets/images/extra-fashion-hero.jpg',
+          initials: 'FR',
+          href: 'fitting-room.html?id=prod-fashion-01',
+          ctaLabel: 'Open Fitting Room'
+        }
+      ]);
+    }
+
+    if (typeof PB.initHowItWorks === 'function') {
+      PB.initHowItWorks('about-hiw-deck');
+    }
   }
 
   /* ==================== 3 & 5. SHOP / CATEGORY CATALOGUE (Image 2 Layout!) ==================== */
@@ -357,6 +540,254 @@
     }
 
     applyAndRender(false);
+
+    if (fixedCategory === 'electronics' && typeof PB.initOrbitalShowcase === 'function') {
+      PB.initOrbitalShowcase('elec-orb-stage', [
+        {
+          image: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero Studio Wireless ANC Headphones',
+          title: 'Aero Studio ANC',
+          caption: 'Aero Studio ANC · ₹8,999',
+          href: 'product.html?id=prod-elec-01',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 75% 48%, #FFFFFF 0%, #E7F0F6 44%, #C7DCE9 100%)'
+        },
+        {
+          image: 'assets/images/hero-smartwatch-cut.png',
+          alt: 'Pulse Minimal Aluminum Smartwatch',
+          title: 'Pulse Smartwatch',
+          caption: 'Pulse Smartwatch · ₹6,499',
+          href: 'product.html?id=prod-elec-02',
+          isCutout: true,
+          bgGradient: 'radial-gradient(circle at 75% 48%, #FFFFFF 0%, #EBF0F4 44%, #CFD8E1 100%)'
+        },
+        {
+          image: 'assets/images/extra-airpods.jpg',
+          alt: 'Nimbus Pro True Wireless Earbuds',
+          title: 'Nimbus Pro Earbuds',
+          caption: 'Nimbus Pro Earbuds · ₹4,999',
+          href: 'product.html?id=prod-elec-03',
+          isCutout: false,
+          bgGradient: 'radial-gradient(circle at 75% 48%, #FFFFFF 0%, #F1F5F8 44%, #DCE6EE 100%)'
+        },
+        {
+          image: 'assets/images/prod-elec-earbuds2-chk.jpg',
+          alt: 'Arcadia Studio Over-Ear Headset',
+          title: 'Arcadia Headset',
+          caption: 'Arcadia Headset · ₹7,299',
+          href: 'product.html?id=prod-elec-04',
+          isCutout: false,
+          bgGradient: 'radial-gradient(circle at 75% 48%, #FFFFFF 0%, #E6EEF3 44%, #BBD0DE 100%)'
+        }
+      ], {
+        bgHostId: 'elec-orb-bg',
+        dotsHostId: 'elec-orb-dots',
+        captionId: 'elec-orb-caption',
+        intervalMs: 3600
+      });
+    }
+
+    if (fixedCategory === 'grocery' && typeof PB.initParallaxSlider === 'function') {
+      PB.initParallaxSlider('grocery-hero-slider', [
+        {
+          eyebrow: 'Artisan Roast · 250 g',
+          title: 'HIGHLAND',
+          lightLine: 'WHOLE BEAN.',
+          desc: 'Small-batch single-origin Arabica beans roasted weekly for cocoa sweetness and crisp crema.',
+          image: 'assets/images/prod-groc-coffee.jpg',
+          alt: 'Single-Origin Highland Whole Bean Coffee',
+          bgStyle: 'linear-gradient(125deg, #1E1712 0%, #4E3726 56%, #8C6749 100%)',
+          isDark: true,
+          primaryLabel: 'Shop Coffee · ₹649',
+          primaryHref: 'product.html?id=prod-groc-01',
+          secondaryLabel: 'Pantry Guide',
+          secondaryHref: 'blog-detail.html?id=blog-5'
+        },
+        {
+          eyebrow: 'Ceremonial Grade · Uji',
+          title: 'SILKY UJI',
+          lightLine: 'MATCHA TIN.',
+          desc: 'First-harvest stone-milled green tea powder for vibrant lattes and calm morning focus.',
+          image: 'assets/images/prod-groc-matcha.jpg',
+          alt: 'Ceremonial Uji Matcha Green Tea Tin',
+          bgStyle: 'linear-gradient(125deg, #213026 0%, #45604D 56%, #84A08A 100%)',
+          isDark: true,
+          primaryLabel: 'Shop Matcha · ₹1,199',
+          primaryHref: 'product.html?id=prod-groc-03',
+          secondaryLabel: 'Copy PRIME10',
+          secondaryCopy: 'PRIME10'
+        },
+        {
+          eyebrow: 'Velvet Body · Ground',
+          title: 'MORNING',
+          lightLine: 'ESPRESSO.',
+          desc: 'Balanced medium-dark espresso grind built for moka pots, AeroPress and home espresso bars.',
+          image: 'assets/images/prod-groc-coffee2-chk.jpg',
+          alt: 'Morning Crema Ground Espresso Blend',
+          bgStyle: 'linear-gradient(125deg, #26221F 0%, #5B4A3E 56%, #A68F7A 100%)',
+          isDark: true,
+          primaryLabel: 'Shop Espresso · ₹549',
+          primaryHref: 'product.html?id=prod-groc-02',
+          secondaryLabel: 'All Pantry',
+          secondaryHref: '#cat-product-grid'
+        },
+        {
+          eyebrow: 'First Cold Press',
+          title: 'RESERVE',
+          lightLine: 'OLIVE OIL.',
+          desc: 'Dark-bottled extra virgin olive oil for dressings, finishing drizzles and everyday cooking.',
+          image: 'assets/images/prod-groc-oliveoil.jpg',
+          alt: 'Cold-Pressed Reserve Extra Virgin Olive Oil',
+          bgStyle: 'linear-gradient(125deg, #F6F4ED 0%, #E7E5D8 55%, #C9CBB5 100%)',
+          isDark: false,
+          primaryLabel: 'Shop Olive Oil · ₹949',
+          primaryHref: 'product.html?id=prod-groc-04',
+          secondaryLabel: 'View Offers',
+          secondaryHref: 'offers.html'
+        }
+      ], { label: 'Grocery featured pantry slides', intervalMs: 4600 });
+    }
+
+    if (fixedCategory === 'fashion' && typeof PB.initLookbookSlider === 'function') {
+      const lookIds = ['prod-fashion-01', 'prod-fsh-28', 'prod-fashion-09', 'prod-fashion-02'];
+      const lookMeta = {
+        'prod-fashion-01': { watermark: 'Knitwear', barColor: '#3B5666', swatchName: 'Slate Ribbed Knit' },
+        'prod-fsh-28': { watermark: 'Outerwear', barColor: '#2E465E', swatchName: 'Coastal Navy Trench' },
+        'prod-fashion-09': { watermark: 'Tailored', barColor: '#1E242B', swatchName: 'Atelier Charcoal Blazer' },
+        'prod-fashion-02': { watermark: 'Essentials', barColor: '#58798C', swatchName: 'Frost Blue Fleece' }
+      };
+      const lookSlides = lookIds.map(id => {
+        const p = PB.store.getProductById(id);
+        if (!p) return null;
+        const m = lookMeta[id] || {};
+        return {
+          brand: (p.brand || 'PRIMEBAZAAR').toUpperCase(),
+          title: p.name,
+          desc: p.meta || p.description,
+          priceText: `${PB.formatPrice(p.price)} INR`,
+          image: p.image,
+          sizes: p.sizes || ['XS', 'S', 'M', 'L', 'XL'],
+          isOutfit: p.isOutfit === true,
+          tryonHref: `fitting-room.html?id=${encodeURIComponent(p.id)}`,
+          viewHref: `product.html?id=${encodeURIComponent(p.id)}`,
+          watermark: m.watermark || 'Fashion Edit',
+          barColor: m.barColor || '#2E465E',
+          swatchName: m.swatchName || ((p.colors && p.colors[0] && p.colors[0].name) || '')
+        };
+      }).filter(Boolean);
+      PB.initLookbookSlider('fashion-lookbook', lookSlides);
+    }
+
+    if (fixedCategory === 'beauty' && typeof PB.initFannedDeck === 'function') {
+      const ids = ['prod-beauty-01', 'prod-beauty-02', 'prod-beauty-03', 'prod-beauty-04', 'prod-beauty-05'];
+      const cards = ids.map(id => {
+        const p = PB.store.getProductById(id);
+        return p ? { label: p.name.split(' ').slice(0, 2).join(' '), image: p.image, href: `product.html?id=${encodeURIComponent(p.id)}` } : null;
+      }).filter(Boolean);
+      PB.initFannedDeck('beauty-collections-fan', cards, {
+        eyebrow: 'Daily Rituals',
+        title: 'GENTLE CARE',
+        sub: 'Barrier-friendly cleansers, multi-weight serums and clean botanical scents curated for sensitive routines.',
+        ctaLabel: 'Jump to Catalogue',
+        ctaHref: '#cat-product-grid'
+      });
+    }
+
+    if (fixedCategory === 'beauty' && typeof PB.initConveyorCarousel === 'function') {
+      const ids = ['prod-beauty-01', 'prod-beauty-02', 'prod-beauty-03', 'prod-beauty-04', 'prod-beauty-05'];
+      const items = ids.map(id => {
+        const p = PB.store.getProductById(id);
+        return p ? { title: p.name, desc: p.meta || p.description, image: p.image, href: `product.html?id=${encodeURIComponent(p.id)}`, ctaLabel: `Shop · ${PB.formatPrice(p.price)}` } : null;
+      }).filter(Boolean);
+      PB.initConveyorCarousel('beauty-conveyor', items, {
+        eyebrow: 'Go Gentle',
+        title: 'The world of skincare',
+        sub: 'Barrier-friendly cleansers, multi-weight serums and clean fragrances gliding into your daily ritual.',
+        queueLabel: 'Top 5 of the week'
+      });
+    }
+
+    if (fixedCategory === 'home' && typeof PB.initFannedDeck === 'function') {
+      const ids = ['prod-home-01', 'prod-home-02', 'prod-home-03', 'prod-home-04'];
+      const cards = ids.map(id => {
+        const p = PB.store.getProductById(id);
+        return p ? { label: p.name.split(' ').slice(0, 2).join(' '), image: p.image, href: `product.html?id=${encodeURIComponent(p.id)}` } : null;
+      }).filter(Boolean);
+      cards.push({ label: 'Showroom Edit', image: 'assets/images/extra-store.jpg', href: '#cat-product-grid' });
+      PB.initFannedDeck('home-room-fan', cards, {
+        eyebrow: 'Quiet Living',
+        title: 'HOME FORMS',
+        sub: 'Sculptural lounge seating, matte task lamps and glazed stoneware crafted to calm everyday rooms.',
+        ctaLabel: 'Explore All Pieces',
+        ctaHref: '#cat-product-grid'
+      });
+    }
+
+    if (fixedCategory === 'home' && typeof PB.initConveyorCarousel === 'function') {
+      const ids = ['prod-home-01', 'prod-home-02', 'prod-home-03', 'prod-home-04'];
+      const items = ids.map(id => {
+        const p = PB.store.getProductById(id);
+        return p ? { title: p.name, desc: p.meta || p.description, image: p.image, href: `product.html?id=${encodeURIComponent(p.id)}`, ctaLabel: `Shop · ${PB.formatPrice(p.price)}` } : null;
+      }).filter(Boolean);
+      items.push({ title: 'Curated Concept Showroom', desc: 'Explore cohesive calm seating, soft-blue glazes and warm ambient lighting.', image: 'assets/images/extra-store.jpg', href: 'about.html', ctaLabel: 'Our Story' });
+      PB.initConveyorCarousel('home-conveyor', items, {
+        eyebrow: 'Quiet Spaces',
+        title: 'Calm living picks',
+        sub: 'Click any piece in the queue to preview its proportions and finish up close.',
+        queueLabel: 'Top 5 home pieces'
+      });
+    }
+
+    if (fixedCategory === 'sports' && typeof PB.initCurvedShowcase === 'function') {
+      PB.initCurvedShowcase('sports-curved-hero', {
+        breadcrumbHtml: '<nav class="breadcrumb" style="justify-content:center;margin-bottom:0.5rem"><a href="../index.html">Home</a><span class="sep">/</span><a href="categories.html">Categories</a><span class="sep">/</span><span class="current">Sports &amp; Accessories</span></nav>',
+        title: 'Move With Clarity',
+        lightLine: 'Built for Daily Motion',
+        sub: 'Insulated steel hydration, natural rubber mats, commuter packs and minimal court sneakers.',
+        cards: [
+          { label: 'Steel Flask', image: 'assets/images/prod-sport-bottle.jpg', href: 'product.html?id=prod-sport-01' },
+          { label: 'Yoga Mat', image: 'assets/images/prod-sport-mat.jpg', href: 'product.html?id=prod-sport-02' },
+          { label: 'Day Backpack', image: 'assets/images/prod-sport-duffel.jpg', href: 'product.html?id=prod-sport-03' },
+          { label: 'Court Sneakers', image: 'assets/images/prod-sport-sneakers.jpg', href: 'product.html?id=prod-sport-04' }
+        ],
+        statValue: '3K+ Reviews',
+        statLabel: 'Everyday athletes love it',
+        statHref: 'reviews.html',
+        exploreLabel: 'Explore Gear',
+        scrollTarget: '#sports-catalogue',
+        sealText: 'ACTIVE DESIGN • BUILT TO LAST • '
+      });
+
+      if (typeof PB.initSplitAccordion === 'function') {
+        PB.initSplitAccordion('sports-split-accordion', [
+          { eyebrow: '01 · Hydration', title: 'ThermoLite Flask', sub: 'Double-wall insulated stainless steel', image: 'assets/images/prod-sport-bottle.jpg', bg: '#5C7382', href: 'product.html?id=prod-sport-01' },
+          { eyebrow: '02 · Studio', title: 'GripFlow Mat', sub: 'Natural wet-grip rubber cushion', image: 'assets/images/prod-sport-mat.jpg', bg: '#1D2630', href: 'product.html?id=prod-sport-02' },
+          { eyebrow: '03 · Carry', title: 'Transit Backpack', sub: 'Weatherproof daily commuter pack', image: 'assets/images/prod-sport-duffel.jpg', bg: '#B8CCD9', isLight: true, href: 'product.html?id=prod-sport-03' },
+          { eyebrow: '04 · Footwear', title: 'Court Sneakers', sub: 'Minimalist breathable everyday stride', image: 'assets/images/prod-sport-sneakers.jpg', bg: '#3B5666', href: 'product.html?id=prod-sport-04' }
+        ]);
+      }
+    }
+
+    if (!fixedCategory && typeof PB.initCurvedShowcase === 'function') {
+      PB.initCurvedShowcase('shop-curved-hero', {
+        breadcrumbHtml: '<nav class="breadcrumb" style="justify-content:center;margin-bottom:0.5rem"><a href="../index.html">Home</a><span class="sep">/</span><span class="current">Shop All Products</span></nav>',
+        title: 'Six Curated Worlds',
+        lightLine: 'Filter & Compare Easily',
+        sub: '180+ studio-photographed essentials across fashion, electronics, beauty, home, pantry and sports.',
+        cards: [
+          { label: 'Fashion', image: 'assets/images/model-fitting-alt.jpg', href: 'category-fashion.html' },
+          { label: 'Electronics', image: 'assets/images/prod-elec-headphones.jpg', href: 'category-electronics.html' },
+          { label: 'Beauty & Care', image: 'assets/images/prod-beauty-cleanser-chk.jpg', href: 'category-beauty.html' },
+          { label: 'Home & Living', image: 'assets/images/prod-home-vase2.jpg', href: 'category-home.html' }
+        ],
+        statValue: `${PB.store.getAllProducts().length}+ Items`,
+        statLabel: 'Synchronized across pages',
+        statHref: 'categories.html',
+        exploreLabel: 'Explore Catalogue',
+        scrollTarget: '#shop-collections-bar',
+        sealText: 'EASY SHOPPING • TRUSTED GOODS • '
+      });
+    }
   }
 
   /* ==================== 4. CATEGORIES HUB ==================== */
@@ -386,6 +817,78 @@
           </div>
         </article>`;
     }).join('');
+
+    if (typeof PB.initParallaxSlider === 'function') {
+      PB.initParallaxSlider('categories-hero-slider', [
+        {
+          eyebrow: 'Department 01 · Outfit Try-On',
+          title: 'Fashion &',
+          lightLine: 'Clothing.',
+          desc: 'Tailored knitwear, coats and casual essentials — each outfit unlocks our interactive AI Fitting Room prototype.',
+          image: 'assets/images/cutouts/prod-fsh-28.png',
+          alt: 'Coastal Rain Trench',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #FFFFFF 0%, #E5EFF5 56%, #BFD5E4 100%)',
+          isDark: false,
+          primaryLabel: 'Explore Fashion',
+          primaryHref: 'category-fashion.html',
+          secondaryLabel: 'Try Fitting Room',
+          secondaryHref: 'fitting-room.html?id=prod-fsh-28'
+        },
+        {
+          eyebrow: 'Department 02 · Quiet Hardware',
+          title: 'Electronics &',
+          lightLine: 'Gadgets.',
+          desc: 'Studio wireless audio, smart wearables and aluminum desk essentials with verified specs.',
+          image: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero Studio Headphones',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #17191C 0%, #2D4454 58%, #58798C 100%)',
+          isDark: true,
+          primaryLabel: 'Explore Electronics',
+          primaryHref: 'category-electronics.html',
+          secondaryLabel: 'All Products',
+          secondaryHref: 'shop.html'
+        },
+        {
+          eyebrow: 'Department 03 · Small Batch',
+          title: 'Grocery &',
+          lightLine: 'Essentials.',
+          desc: 'Single-origin coffee, ceremonial matcha, olive oil and herbal pantry favourites.',
+          image: 'assets/images/prod-groc-coffee.jpg',
+          alt: 'Highland Whole Bean Coffee',
+          bgStyle: 'linear-gradient(125deg, #2C2119 0%, #5A412E 58%, #9A7456 100%)',
+          isDark: true,
+          primaryLabel: 'Explore Grocery',
+          primaryHref: 'category-grocery.html',
+          secondaryLabel: 'Pantry Guide',
+          secondaryHref: 'blog-detail.html?id=blog-5'
+        },
+        {
+          eyebrow: 'Department 04 · Calm Interiors',
+          title: 'Home &',
+          lightLine: 'Furniture.',
+          desc: 'Sculptural seating, ceramic glazes and warm ambient task lighting for restful rooms.',
+          image: 'assets/images/prod-home-chair2.jpg',
+          alt: 'Nordic Tufted Accent Chair',
+          bgStyle: 'linear-gradient(125deg, #F5F7F9 0%, #E7EDF1 55%, #C7D7E2 100%)',
+          isDark: false,
+          primaryLabel: 'Explore Home',
+          primaryHref: 'category-home.html',
+          secondaryLabel: 'View Offers',
+          secondaryHref: 'offers.html'
+        }
+      ], { label: 'Department spotlight slider', intervalMs: 4800 });
+    }
+
+    if (typeof PB.initSplitAccordion === 'function') {
+      PB.initSplitAccordion('categories-split-accordion', [
+        { eyebrow: 'Fashion · 30 items', title: 'Clothing & Outfits', sub: 'Includes AI Fitting Room prototype', image: 'assets/images/model-fitting-alt.jpg', bg: '#3B5666', href: 'category-fashion.html' },
+        { eyebrow: 'Tech · 30 items', title: 'Electronics', sub: 'ANC audio, wearables & desk gear', image: 'assets/images/hero-headphones-cut.png', isCutout: true, bg: '#1D2630', href: 'category-electronics.html' },
+        { eyebrow: 'Beauty · 30 items', title: 'Skin & Care', sub: 'Barrier-friendly gentle routines', image: 'assets/images/prod-beauty-cleanser-chk.jpg', bg: '#B8CCD9', isLight: true, href: 'category-beauty.html' },
+        { eyebrow: 'Sports · 30 items', title: 'Active Lifestyle', sub: 'Hydration, mats, packs & sneakers', image: 'assets/images/prod-sport-sneakers.jpg', bg: '#5C7382', href: 'category-sports.html' }
+      ]);
+    }
   }
 
   /* ==================== 5. PRODUCT DETAILS (STANDARD vs OUTFIT AI ENTRY!) ==================== */
@@ -397,9 +900,13 @@
     const catObj = PB.DATA.categories.find(c => c.id === prod.category) || PB.DATA.categories[0];
     const disc = PB.discountPercent(prod.price, prod.mrp);
     let selColor = prod.colors && prod.colors[0] ? prod.colors[0].name : 'Default';
+    let selColorHex = prod.colors && prod.colors[0] ? prod.colors[0].hex : '#AFC9D8';
     let selSize = prod.sizes && prod.sizes[0] ? prod.sizes[0] : 'Standard';
     let qty = 1;
+    let activeGalIdx = 0;
     const gallery = prod.gallery && prod.gallery.length ? prod.gallery : [prod.image];
+    const pdpAmbient = PB.createAmbientBackdrop(PB.qs('#pdp-ambient'));
+    pdpAmbient.set(PB.asset(gallery[0]), selColorHex);
 
     document.title = `${prod.name} — PrimeBazaar`;
 
@@ -435,6 +942,20 @@
               <img src="${PB.asset(src)}" alt="${PB.esc(prod.name)} view ${i + 1}">
             </button>`).join('')}
         </div>
+        ${gallery.length > 1 ? `
+        <div class="pdp-stage-nav">
+          <div class="kalli-nav-group">
+            <button type="button" class="pdp-stage-arrow" id="pdp-gal-prev" aria-label="Previous image">←</button>
+            <button type="button" class="pdp-stage-arrow" id="pdp-gal-next" aria-label="Next image">→</button>
+          </div>
+          <div class="kalli-pager">
+            <span id="pdp-gal-counter" class="pb-mask-wipe">01</span>
+            <div class="kalli-pager-segs" id="pdp-gal-segs">
+              ${gallery.map((_, i) => `<button type="button" class="kalli-seg ${i === 0 ? 'is-active' : ''}" data-pdp-seg="${i}" aria-label="Go to image ${i + 1}"></button>`).join('')}
+            </div>
+            <span class="kalli-pager-total">${String(gallery.length).padStart(2, '0')}</span>
+          </div>
+        </div>` : ''}
       </div>
 
       <div class="pdp-info">
@@ -463,11 +984,11 @@
 
         ${prod.colors && prod.colors.length ? `
         <div>
-          <div class="pdp-option-label"><span>Colour</span><span class="muted" id="pdp-color-val">${PB.esc(selColor)}</span></div>
+          <div class="pdp-option-label"><span>Colour</span><span class="muted pb-mask-wipe" id="pdp-color-val">${PB.esc(selColor)}</span></div>
           <div class="swatch-row">
             ${prod.colors.map((c, i) => `
               <button type="button" class="swatch-dot ${i === 0 ? 'is-active' : ''}" style="background:${c.hex};width:32px;height:32px"
-                data-pdp-color="${PB.esc(c.name)}" aria-label="${PB.esc(c.name)}" title="${PB.esc(c.name)}"></button>`).join('')}
+                data-pdp-color="${PB.esc(c.name)}" data-pdp-hex="${PB.esc(c.hex)}" aria-label="${PB.esc(c.name)}" title="${PB.esc(c.name)}"></button>`).join('')}
           </div>
         </div>` : ''}
 
@@ -508,17 +1029,44 @@
       </div>
     `;
 
-    // Gallery switching & click-zoom
+    // Gallery switching & click-zoom (Kalli arc swap on arrows, settle swap on thumbs)
     const mainImg = PB.qs('#pdp-main-img');
     const zoomWrap = PB.qs('#pdp-zoom-wrap');
-    PB.qsa('[data-pdp-thumb]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        PB.qsa('[data-pdp-thumb]').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        mainImg.src = PB.asset(gallery[+btn.dataset.pdpThumb]);
-      });
-    });
+    const galCounter = PB.qs('#pdp-gal-counter');
     let zoomed = false;
+
+    function resetZoom() {
+      zoomed = false;
+      zoomWrap.classList.remove('is-zoomed');
+      mainImg.style.transform = 'scale(1)';
+    }
+
+    function showGalleryAt(nextIdx, motionMode) {
+      const wrapped = (nextIdx + gallery.length) % gallery.length;
+      if (wrapped === activeGalIdx && motionMode !== 'force') return;
+      activeGalIdx = wrapped;
+      resetZoom();
+      PB.qsa('[data-pdp-thumb]').forEach((b, i) => b.classList.toggle('is-active', i === activeGalIdx));
+      PB.qsa('[data-pdp-seg]').forEach((s, i) => s.classList.toggle('is-active', i === activeGalIdx));
+      if (galCounter) {
+        PB.maskSwapText(galCounter, String(activeGalIdx + 1).padStart(2, '0'), { tone: 'dark', duration: 360 });
+      }
+      const nextUrl = PB.asset(gallery[activeGalIdx]);
+      PB.swapImageWithMotion(mainImg, nextUrl, { mode: motionMode === 'arc' ? 'arc' : 'swatch', alt: `${prod.name} view ${activeGalIdx + 1}` });
+      pdpAmbient.set(nextUrl, selColorHex);
+    }
+
+    PB.qsa('[data-pdp-thumb]').forEach(btn => {
+      btn.addEventListener('click', () => showGalleryAt(+btn.dataset.pdpThumb, 'swatch'));
+    });
+    PB.qsa('[data-pdp-seg]').forEach(btn => {
+      btn.addEventListener('click', () => showGalleryAt(+btn.dataset.pdpSeg, 'arc'));
+    });
+    const galPrev = PB.qs('#pdp-gal-prev');
+    const galNext = PB.qs('#pdp-gal-next');
+    if (galPrev) galPrev.addEventListener('click', () => showGalleryAt(activeGalIdx - 1, 'arc'));
+    if (galNext) galNext.addEventListener('click', () => showGalleryAt(activeGalIdx + 1, 'arc'));
+
     zoomWrap.addEventListener('click', () => {
       zoomed = !zoomed;
       zoomWrap.classList.toggle('is-zoomed', zoomed);
@@ -532,12 +1080,15 @@
       mainImg.style.transformOrigin = `${x}% ${y}%`;
     });
 
-    // Options
+    // Options (Kalli swatch ripple + block-mask label wipe + ambient tint crossfade)
     PB.qsa('[data-pdp-color]').forEach(btn => btn.addEventListener('click', () => {
       selColor = btn.dataset.pdpColor;
-      PB.qs('#pdp-color-val').textContent = selColor;
+      selColorHex = btn.dataset.pdpHex || selColorHex;
       PB.qsa('[data-pdp-color]').forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
+      PB.triggerSwatchRipple(btn);
+      PB.maskSwapText(PB.qs('#pdp-color-val'), selColor, { tone: 'muted', duration: 360 });
+      pdpAmbient.set(PB.asset(gallery[activeGalIdx]), selColorHex);
     }));
     PB.qsa('[data-pdp-size]').forEach(btn => btn.addEventListener('click', () => {
       selSize = btn.dataset.pdpSize;
@@ -948,6 +1499,15 @@
             <div class="kpi-card"><span class="text-xs muted">Saved Addresses</span><strong>${st.addresses.length}</strong></div>
             <div class="kpi-card"><span class="text-xs muted">Support Tickets</span><strong>${st.supportTickets.length}</strong></div>
           </div>
+          <div class="card mb-6" style="margin-bottom:1.25rem">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 style="font-family:var(--font-display);font-weight:700">Weekly Order &amp; Activity Pulse</h3>
+              <span class="badge badge-blue">Demo Stats</span>
+            </div>
+            <div class="pb-mini-stats-bars" aria-hidden="true">
+              ${[38, 66, 88, 52, 92, 60, 74].map((h, i) => `<div class="pb-mini-stats-col"><span class="pb-mini-stats-bar ${i === 2 || i === 4 ? 'is-accent' : ''}" style="--sb-h:${h};--sb-i:${i};height:${h}%"></span><span>${['M','T','W','T','F','S','S'][i]}</span></div>`).join('')}
+            </div>
+          </div>
           <div class="card"><h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.65rem">Recent Order</h3>${orderCardHtml(st.orders[0])}</div>`;
         PB.qs('#acc-logout').addEventListener('click', () => { PB.store.logoutDemo(); render(); });
       } else if (tab === 'profile') {
@@ -1119,11 +1679,88 @@
     }
     tick();
     setInterval(tick, 1000);
+
+    if (typeof PB.initParallaxSlider === 'function') {
+      PB.initParallaxSlider('offers-hero-slider', [
+        {
+          eyebrow: 'Flash Deal · Save 25%',
+          title: 'Aero Studio',
+          lightLine: 'ANC Headphones.',
+          desc: 'Active noise cancellation with 40-hour battery life — now ₹8,999 (MRP ₹11,999).',
+          image: 'assets/images/hero-headphones-cut.png',
+          alt: 'Aero Studio Wireless ANC Headphones',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #17191C 0%, #2C4353 56%, #58798C 100%)',
+          isDark: true,
+          primaryLabel: 'Shop Deal · ₹8,999',
+          primaryHref: 'product.html?id=prod-elec-01',
+          secondaryLabel: 'Copy PRIME10',
+          secondaryCopy: 'PRIME10'
+        },
+        {
+          eyebrow: 'Outerwear Edit · Save 22%',
+          title: 'Coastal',
+          lightLine: 'Rain Trench.',
+          desc: 'Water-resistant shell with striped lining — eligible for AI Fitting Room preview.',
+          image: 'assets/images/cutouts/prod-fsh-28.png',
+          alt: 'Coastal Striped-Lining Rain Trench',
+          isCutout: true,
+          bgStyle: 'linear-gradient(125deg, #FFFFFF 0%, #E4EEF4 55%, #BED3E2 100%)',
+          isDark: false,
+          primaryLabel: 'Shop Deal · ₹3,999',
+          primaryHref: 'product.html?id=prod-fsh-28',
+          secondaryLabel: 'Try On (Demo)',
+          secondaryHref: 'fitting-room.html?id=prod-fsh-28'
+        },
+        {
+          eyebrow: 'Bundle Offer · Save ₹600',
+          title: 'Barrier Daily',
+          lightLine: 'Skincare Trio.',
+          desc: 'Gentle cleanser, hyaluronic serum and daily moisturizer curated for sensitive skin.',
+          image: 'assets/images/prod-beauty-cleanser-chk.jpg',
+          alt: 'Barrier Repair Daily Skincare Trio',
+          bgStyle: 'linear-gradient(125deg, #F6F9FB 0%, #E6EFF5 56%, #C7DCE9 100%)',
+          isDark: false,
+          primaryLabel: 'Shop Trio · ₹1,899',
+          primaryHref: 'product.html?id=prod-beauty-01',
+          secondaryLabel: 'Copy WELCOME200',
+          secondaryCopy: 'WELCOME200'
+        }
+      ], { label: 'Seasonal flash deals slider', intervalMs: 4600 });
+    }
+
+    if (typeof PB.initConveyorCarousel === 'function') {
+      const topDeals = PB.store.getAllProducts().filter(p => PB.discountPercent(p.price, p.mrp) >= 22).slice(0, 5);
+      PB.initConveyorCarousel('offers-conveyor', topDeals.map(p => ({
+        title: p.name,
+        desc: `${PB.discountPercent(p.price, p.mrp)}% off — now ${PB.formatPrice(p.price)} (MRP ${PB.formatPrice(p.mrp)}).`,
+        image: p.image,
+        href: `product.html?id=${encodeURIComponent(p.id)}`,
+        ctaLabel: 'Claim Deal'
+      })), {
+        eyebrow: 'Limited Markdowns',
+        title: 'Top deals of the week',
+        sub: 'Click any item on the right queue to inspect the markdown before adding it to your bag.',
+        queueLabel: 'Top 5 active offers'
+      });
+    }
   }
 
   /* ==================== 11. BLOG / GUIDES ==================== */
   function initBlog() {
     const host = PB.qs('#blog-grid');
+    if (typeof PB.initStoriesDeck === 'function') {
+      PB.initStoriesDeck('blog-stories-deck', PB.DATA.blogs.map(b => ({
+        eyebrow: `${b.category} · ${b.readTime}`,
+        title: b.title,
+        sub: `By ${b.author}`,
+        body: b.excerpt,
+        image: b.image,
+        initials: (b.author || 'PB').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase(),
+        href: `blog-detail.html?id=${encodeURIComponent(b.id)}`,
+        ctaLabel: 'Read Full Guide'
+      })));
+    }
     let cat = 'All';
     const cats = ['All'].concat(Array.from(new Set(PB.DATA.blogs.map(b => b.category))));
     const tabHost = PB.qs('#blog-tabs');
@@ -1179,6 +1816,25 @@
 
   /* ==================== 12. CUSTOMER REVIEWS ==================== */
   function initReviews() {
+    if (typeof PB.initCurvedShowcase === 'function') {
+      PB.initCurvedShowcase('reviews-curved-showcase', {
+        title: 'Loved Across',
+        lightLine: 'Every Department',
+        sub: 'Demo community snapshots showcasing fit guidance, serene finishes, quick dispatch and packaging.',
+        cards: [
+          { label: '4.9★ Knitwear', image: 'assets/images/model-fitting-alt.jpg', href: 'product.html?id=prod-fashion-01' },
+          { label: '4.9★ Audio', image: 'assets/images/prod-elec-headphones.jpg', href: 'product.html?id=prod-elec-01' },
+          { label: '4.9★ Skincare', image: 'assets/images/prod-beauty-cleanser-chk.jpg', href: 'product.html?id=prod-beauty-01' },
+          { label: '4.9★ Pantry', image: 'assets/images/prod-groc-coffee.jpg', href: 'product.html?id=prod-groc-01' }
+        ],
+        statValue: '4.8 / 5.0',
+        statLabel: 'Based on 3,000+ demo ratings',
+        statHref: '#all-reviews-grid',
+        exploreLabel: 'Read Stories',
+        scrollTarget: '#reviews-carousel-section',
+        sealText: 'DEMO VERIFIED • TRUSTED RATINGS • '
+      });
+    }
     const car = PB.qs('#rev-carousel-track');
     const allHost = PB.qs('#all-reviews-grid');
     const form = PB.qs('#global-review-form');
@@ -1238,10 +1894,117 @@
       PB.toast('Support request saved (demo mode).');
     });
     render('');
+
+    if (typeof PB.initRailWidget === 'function') {
+      PB.initRailWidget('support-rail-widget', [
+        {
+          tabLabel: 'Orders',
+          icon: 'package',
+          metricLabel: 'Resolution SLA',
+          metricValue: '< 4 hrs',
+          badge: 'Orders & Tracking',
+          subMeta: '4-stage live demo tracker',
+          title: 'Order status, invoices & edits',
+          desc: 'Follow placed, packed, shipped and delivered updates inside My Account and print itemized invoices in one click.',
+          bars: [0.55, 0.72, 0.88, 0.64, 0.94, 0.68],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: 'account.html#orders',
+          ctaLabel: 'Track Orders'
+        },
+        {
+          tabLabel: 'Shipping',
+          icon: 'truck',
+          metricLabel: 'Free Shipping',
+          metricValue: '₹1,499+',
+          badge: 'Express & Standard',
+          subMeta: '3–5 business days',
+          title: 'Careful double-boxed dispatch',
+          desc: 'Standard delivery is free above ₹1,499. Ceramics, electronics and garments ship in recyclable protective packaging.',
+          bars: [0.68, 0.82, 0.78, 0.95, 0.86, 0.58],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: 'cart.html',
+          ctaLabel: 'View Cart'
+        },
+        {
+          tabLabel: 'Returns',
+          icon: 'rotate',
+          metricLabel: 'Exchange Window',
+          metricValue: '14–30 days',
+          badge: 'Hassle-Free Swaps',
+          subMeta: 'Fashion 30d · Tech 14d',
+          title: 'Simple size swaps & refunds',
+          desc: 'Request fashion size exchanges within 30 days or unopened returns across home, beauty and electronics within 14 days.',
+          bars: [0.42, 0.6, 0.52, 0.78, 0.64, 0.45],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: 'account.html#support',
+          ctaLabel: 'Raise Request'
+        },
+        {
+          tabLabel: 'Payments',
+          icon: 'shield',
+          metricLabel: 'Prototype Mode',
+          metricValue: '100% Safe',
+          badge: 'Privacy First',
+          subMeta: 'No card numbers saved',
+          title: 'Transparent demo checkout',
+          desc: 'All UPI, card, net banking and COD options run strictly as frontend UI prototypes — no real charges or passwords are stored.',
+          bars: [0.92, 0.85, 0.98, 0.88, 0.9, 0.84],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: '#policies',
+          ctaLabel: 'Read Policies'
+        }
+      ]);
+    }
   }
 
   /* ==================== 14. CONTACT ==================== */
   function initContact() {
+    if (typeof PB.initRailWidget === 'function') {
+      PB.initRailWidget('contact-rail-widget', [
+        {
+          tabLabel: 'Email Desk',
+          icon: 'mail',
+          metricLabel: 'Avg. Reply',
+          metricValue: '2.4 hrs',
+          badge: 'Primary Channel',
+          subMeta: 'Mon–Sat · 9 AM – 7 PM IST',
+          title: 'support@primebazaar.example',
+          desc: 'Best for detailed order questions, warranty claims, invoice copies and partnership enquiries.',
+          bars: [0.7, 0.88, 0.96, 0.82, 0.76, 0.54],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: '#contact-form',
+          ctaLabel: 'Send Enquiry'
+        },
+        {
+          tabLabel: 'Phone & WhatsApp',
+          icon: 'phone',
+          metricLabel: 'Peak Queue',
+          metricValue: '< 3 min',
+          badge: 'Direct Support',
+          subMeta: 'WhatsApp placeholder ready',
+          title: '+91 44 4000 1200',
+          desc: 'Speak directly with our desk for urgent dispatch updates or sizing help before placing an order.',
+          bars: [0.58, 0.74, 0.84, 0.92, 0.79, 0.62],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: 'support.html',
+          ctaLabel: 'Help Center'
+        },
+        {
+          tabLabel: 'Studio Hub',
+          icon: 'mapPin',
+          metricLabel: 'Walk-in Hours',
+          metricValue: '10 AM – 6 PM',
+          badge: 'Chennai HQ',
+          subMeta: 'Gopalapuram · 600086',
+          title: '18 Cathedral Road, Chennai',
+          desc: 'Our demo studio and concept showroom coordinate pickup support, quality inspections and catalogue shoots.',
+          bars: [0.46, 0.58, 0.66, 0.72, 0.9, 0.95],
+          barLabels: ['M', 'T', 'W', 'T', 'F', 'S'],
+          href: 'about.html',
+          ctaLabel: 'About PrimeBazaar'
+        }
+      ]);
+    }
     const form = PB.qs('#contact-form');
     if (!form) return;
     form.addEventListener('submit', e => {
@@ -1469,11 +2232,36 @@
     const demoNote = PB.qs('#login-demo-note');
     const switchLink = PB.qs('#login-switch-link');
     const emailInp = PB.qs('#login-email');
+    const orbit = PB.qs('#login-visual-orbit');
+    const shell = PB.qs('.auth-shell');
     let loginRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
     let redirectTimer = null;
 
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
+
+    function pulseOrbitChips() {
+      if (!orbit || (typeof PB.prefersReducedMotion === 'function' && PB.prefersReducedMotion())) return;
+      orbit.classList.add('is-retracting');
+      setTimeout(() => {
+        orbit.classList.remove('is-retracting');
+      }, 220);
+    }
+
+    if (switchLink && shell) {
+      switchLink.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const dest = switchLink.getAttribute('href');
+        if (typeof PB.prefersReducedMotion === 'function' && PB.prefersReducedMotion()) {
+          window.location.href = dest;
+          return;
+        }
+        shell.classList.add('is-switching');
+        setTimeout(() => { window.location.href = dest; }, 230);
+      });
+    }
 
     function resetLoginBtn() {
       if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
@@ -1483,7 +2271,7 @@
       }
     }
 
-    function applyLoginRole(role) {
+    function applyLoginRole(role, animate) {
       loginRole = role === 'admin' ? 'admin' : 'user';
       const isAdmin = loginRole === 'admin';
       roleBtns.forEach(b => {
@@ -1496,9 +2284,15 @@
       if (forgotLink) forgotLink.hidden = isAdmin;
       resetLoginBtn();
       if (heading) {
-        heading.innerHTML = isAdmin
+        const nextHeading = isAdmin
           ? 'Admin Portal <span class="heading-light">sign in to manage store.</span>'
           : 'Welcome back <span class="heading-light">sign in to continue.</span>';
+        if (animate && typeof PB.maskSwapText === 'function') {
+          PB.maskSwapText(heading, nextHeading, { isHtml: true, tone: 'dark', block: true, duration: 440 });
+          pulseOrbitChips();
+        } else {
+          heading.innerHTML = nextHeading;
+        }
       }
       if (demoNote) {
         demoNote.textContent = isAdmin
@@ -1511,10 +2305,11 @@
       else if (emailInp) emailInp.placeholder = 'you@example.com';
     }
 
-    roleBtns.forEach(b => b.addEventListener('click', () => applyLoginRole(b.dataset.authRole)));
+    roleBtns.forEach(b => b.addEventListener('click', () => applyLoginRole(b.dataset.authRole, true)));
 
     // Restore button state when navigating back via browser bfcache
     window.addEventListener('pageshow', e => {
+      if (shell) shell.classList.remove('is-switching');
       if (e.persisted || (submitBtn && submitBtn.disabled)) {
         resetLoginBtn();
         if (feedback) feedback.classList.remove('is-visible');
@@ -1600,11 +2395,36 @@
     const heading = PB.qs('#signup-heading');
     const submitBtn = PB.qs('#signup-submit-btn');
     const switchLink = PB.qs('#signup-switch-link');
+    const orbit = PB.qs('#signup-visual-orbit');
+    const shell = PB.qs('.auth-shell');
     let signupRole = PB.getParam('role') === 'admin' ? 'admin' : 'user';
     let redirectTimer = null;
 
     bindPasswordToggles(document);
     bindGoogleButtons(document, feedback);
+
+    function pulseOrbitChips() {
+      if (!orbit || (typeof PB.prefersReducedMotion === 'function' && PB.prefersReducedMotion())) return;
+      orbit.classList.add('is-retracting');
+      setTimeout(() => {
+        orbit.classList.remove('is-retracting');
+      }, 220);
+    }
+
+    if (switchLink && shell) {
+      switchLink.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const dest = switchLink.getAttribute('href');
+        if (typeof PB.prefersReducedMotion === 'function' && PB.prefersReducedMotion()) {
+          window.location.href = dest;
+          return;
+        }
+        shell.classList.add('is-switching');
+        setTimeout(() => { window.location.href = dest; }, 230);
+      });
+    }
 
     function resetSignupBtn() {
       if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
@@ -1614,7 +2434,7 @@
       }
     }
 
-    function applySignupRole(role) {
+    function applySignupRole(role, animate) {
       signupRole = role === 'admin' ? 'admin' : 'user';
       const isAdmin = signupRole === 'admin';
       roleBtns.forEach(b => {
@@ -1627,16 +2447,23 @@
       if (googleWrap) googleWrap.hidden = isAdmin;
       resetSignupBtn();
       if (heading) {
-        heading.innerHTML = isAdmin
+        const nextHeading = isAdmin
           ? 'Create Admin Account <span class="heading-light">demo store management access.</span>'
           : 'Create Your Account <span class="heading-light">join PrimeBazaar today.</span>';
+        if (animate && typeof PB.maskSwapText === 'function') {
+          PB.maskSwapText(heading, nextHeading, { isHtml: true, tone: 'dark', block: true, duration: 440 });
+          pulseOrbitChips();
+        } else {
+          heading.innerHTML = nextHeading;
+        }
       }
       if (switchLink) switchLink.href = isAdmin ? 'login.html?role=admin' : 'login.html';
       if (feedback) feedback.classList.remove('is-visible');
     }
 
-    roleBtns.forEach(b => b.addEventListener('click', () => applySignupRole(b.dataset.suRole)));
+    roleBtns.forEach(b => b.addEventListener('click', () => applySignupRole(b.dataset.suRole, true)));
     window.addEventListener('pageshow', e => {
+      if (shell) shell.classList.remove('is-switching');
       if (e.persisted || (submitBtn && submitBtn.disabled)) {
         resetSignupBtn();
         if (feedback) feedback.classList.remove('is-visible');

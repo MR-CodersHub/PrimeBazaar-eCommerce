@@ -14,8 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=7">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=9">
 </head>
 <body data-page="about" data-nav="about">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -59,16 +59,18 @@
       </div>
     </section>
 
-    <!-- Section 3: Mission, Vision & Core Values -->
+    <!-- Section 3: Mission, Vision & Expanding Stories Deck -->
     <section class="section section-blue-tint">
       <div class="container">
         <div class="section-head reveal">
           <div class="section-head-stack">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> Direction</span>
-            <h2 class="section-title">Mission, vision &amp; values</h2>
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Our Stories &amp; Principles</span>
+            <h2 class="section-title pb-curtain-title">Mission, vision &amp; values</h2>
+            <p class="section-sub">Click any story card below to expand how PrimeBazaar brings calm commerce to life.</p>
           </div>
         </div>
-        <div class="values-grid reveal">
+        <div id="about-stories-deck" class="mb-6"></div>
+        <div class="values-grid reveal" style="margin-top:2rem">
           <div class="card">
             <span class="badge badge-dark mb-2">Mission</span>
             <h3 style="font-family:var(--font-display);font-weight:700;margin-top:0.5rem">Simplify everyday buying</h3>
@@ -88,16 +90,17 @@
       </div>
     </section>
 
-    <!-- Section 4: Achievements & Milestones -->
+    <!-- Section 4: How It Works Floating Interactive Cards + Milestones -->
     <section class="section section-white">
       <div class="container">
         <div class="section-head reveal">
           <div class="section-head-stack">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> Why Choose Us</span>
-            <h2 class="section-title">Milestones &amp; platform snapshot</h2>
+            <span class="eyebrow"><span class="eyebrow-dot"></span> How It Works</span>
+            <h2 class="section-title pb-curtain-title">Designed for smooth everyday shopping</h2>
           </div>
           <a href="shop.html" class="btn btn-primary btn-sm">Explore Catalogue</a>
         </div>
+        <div id="about-hiw-deck" class="mb-6" style="margin-bottom:2rem"></div>
         <div class="kpi-grid reveal">
           <div class="kpi-card"><span class="text-xs muted">Curated Catalogue</span><strong id="about-prod-count">180</strong><span class="text-xs muted">30 per category</span></div>
           <div class="kpi-card"><span class="text-xs muted">Required Pages</span><strong>14+</strong><span class="text-xs muted">Multi-page SRS compliant</span></div>
@@ -113,7 +116,7 @@
   <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/store.js" defer></script>
-  <script src="../assets/js/components.js" defer></script>
-  <script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/components.js?v=7" defer></script>
+  <script src="../assets/js/app.js?v=9" defer></script>
 </body>
 </html>

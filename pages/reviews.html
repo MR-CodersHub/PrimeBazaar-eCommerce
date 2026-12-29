@@ -14,8 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/components.css?v=5">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=9">
 </head>
 <body data-page="reviews">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -36,12 +36,19 @@
       </div>
     </section>
 
+    <!-- Section 1B: Curved Community Showcase Strip -->
+    <section id="reviews-curved-showcase" aria-label="Customer community showcase"></section>
+
     <!-- Section 2: Animated Testimonial Carousel -->
-    <section class="section section-white">
+    <section class="section section-white" id="reviews-carousel-section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">Featured experiences</h2>
+          <h2 class="section-title pb-curtain-title">Featured experiences</h2>
           <div class="carousel-controls">
+            <div class="kalli-pager" style="margin-right:0.5rem">
+              <span data-car-counter class="pb-mask-wipe">01</span>
+              <div class="kalli-pager-segs" data-car-segs></div>
+            </div>
             <button type="button" class="icon-btn" data-car-prev aria-label="Previous">←</button>
             <button type="button" class="icon-btn" data-car-pause aria-label="Pause">❚❚</button>
             <button type="button" class="icon-btn" data-car-next aria-label="Next">→</button>
@@ -80,6 +87,6 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js" defer></script><script src="../assets/js/app.js" defer></script>
+  <script src="../assets/js/icons.js" defer></script><script src="../assets/js/data.js" defer></script><script src="../assets/js/store.js" defer></script><script src="../assets/js/components.js?v=5" defer></script><script src="../assets/js/app.js?v=7" defer></script>
 </body>
 </html>
