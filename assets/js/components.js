@@ -224,9 +224,9 @@
             <p>Easy Shopping, Trusted Products and a Seamless Experience across fashion, electronics, beauty, home, pantry and sports essentials.</p>
             <div class="social-row">
               <a href="#" class="social-btn" aria-label="Instagram" data-social-demo>${PB.icon('instagram')}</a>
-              <a href="#" class="social-btn" aria-label="Twitter" data-social-demo>${PB.icon('twitter')}</a>
+              <a href="#" class="social-btn" aria-label="X (formerly Twitter)" data-social-demo>${PB.icon('twitter')}</a>
               <a href="#" class="social-btn" aria-label="YouTube" data-social-demo>${PB.icon('youtube')}</a>
-              <a href="${u('contact.html')}" class="social-btn" aria-label="WhatsApp & Contact">${PB.icon('messageCircle')}</a>
+              <a href="${u('contact.html')}" class="social-btn" aria-label="WhatsApp & Contact">${PB.icon('whatsapp')}</a>
             </div>
           </div>
 
