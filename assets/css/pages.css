@@ -1122,6 +1122,7 @@
   border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow: 0 30px 90px rgba(23, 25, 28, 0.22);
   padding: clamp(1rem, 2vw, 1.5rem) clamp(1.1rem, 2.4vw, 1.8rem) 1.05rem;
+  overflow-x: clip;
 }
 
 .rush-topbar {
@@ -1199,11 +1200,17 @@
   gap: 1.25rem;
   align-items: stretch;
 }
+.rush-grid > *,
+.rush-sidebar > *,
+.rush-wearing-layout > *,
+.rush-topbar > * {
+  min-width: 0;
+}
 
 /* Open Airy Left Stage — matched to twin studio model seamless cool-grey backdrop */
 .rush-stage {
   position: relative;
-  min-height: 590px;
+  min-height: 610px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1242,11 +1249,11 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 590px;
+  min-height: 610px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding-top: 4px;
+  padding-top: 0;
   padding-bottom: 0;
 }
 
@@ -1254,12 +1261,13 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 590px;
+  min-height: 610px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 58px 86px 192px;
+  gap: 0.45rem;
+  padding: 54px 76px 176px;
   z-index: 3;
 }
 .rush-studio-rig[hidden] { display: none; }
@@ -1267,11 +1275,11 @@
 .rush-studio-rig.is-garment-only {
   align-items: center;
   justify-content: center;
-  padding: 58px 92px 192px;
+  padding: 54px 76px 176px;
 }
 
 .rush-studio-base {
-  max-height: 345px;
+  max-height: 320px;
   max-width: 100%;
   width: auto;
   height: auto;
@@ -1285,14 +1293,14 @@
 }
 .rush-studio-base.is-uploaded {
   border-radius: 16px;
-  max-height: 345px;
+  max-height: 320px;
   object-fit: contain;
   -webkit-mask-image: none;
   mask-image: none;
   box-shadow: 0 22px 48px rgba(23, 25, 28, 0.14);
 }
 .rush-studio-base.is-solo-garment {
-  max-height: 335px;
+  max-height: 315px;
   width: auto;
   max-width: 100%;
   -webkit-mask-image: none;
@@ -1300,7 +1308,7 @@
   filter: drop-shadow(0 20px 26px rgba(23, 25, 28, 0.14));
 }
 .rush-studio-base.is-catalog-photo {
-  max-height: 335px;
+  max-height: 315px;
   width: auto;
   max-width: 100%;
   border-radius: 18px;
@@ -1311,11 +1319,10 @@
 }
 
 .rush-stage-badge {
-  position: absolute;
-  bottom: 158px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.28rem 0.78rem;
+  position: relative;
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 0.26rem 0.78rem;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
@@ -1400,16 +1407,16 @@
 }
 
 .vton-result-actions {
-  position: absolute;
-  bottom: 194px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  flex-shrink: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.3rem;
-  border-radius: var(--radius-pill);
+  gap: 0.3rem;
+  padding: 0.28rem;
+  margin-top: 0.15rem;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(23, 25, 28, 0.12);
@@ -1538,7 +1545,7 @@
 }
 .proto-demo-pane img {
   width: 100%;
-  height: 196px;
+  height: 172px;
   object-fit: contain;
   border-radius: 9px;
 }
@@ -1687,13 +1694,11 @@
 
 @media (max-width: 640px) {
   .vton-stepper { display: none; }
-  .rush-studio-rig, .rush-studio-rig.is-garment-only { padding: 24px 18px 206px; min-height: 490px; }
-  .rush-stage-badge { bottom: 166px; max-width: calc(100% - 1.5rem); white-space: normal; text-align: center; line-height: 1.25; }
-  .vton-result-actions { bottom: 204px; width: calc(100% - 1.5rem); border-radius: 16px; }
   .vton-upload-zone { flex-wrap: wrap; }
   .vton-upload-btns { flex-direction: row; width: 100%; margin-left: 0; }
   .vton-upload-btn { flex: 1; }
   .vton-cat-pills { flex-wrap: wrap; }
+  .vton-params-details summary { flex-wrap: wrap; }
 }
 
 .rush-3d-host {
@@ -2259,19 +2264,101 @@
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+@media (max-width: 1120px) {
+  .rush-loupe { width: 84px; height: 84px; top: 4.1rem; right: 0.9rem; }
+}
 @media (max-width: 980px) {
   .rush-grid { grid-template-columns: 1fr; }
-  .rush-stage, .rush-model-area { min-height: 490px; }
+  .rush-stage, .rush-model-area, .rush-studio-rig { min-height: 540px; }
+  .rush-studio-rig, .rush-studio-rig.is-garment-only { padding: 54px 72px 172px; }
   .rush-arc { display: none; }
-  .rush-loupe { width: 88px; height: 88px; top: 1rem; right: 1rem; }
+  .rush-loupe { width: 82px; height: 82px; top: 0.9rem; right: 0.9rem; }
+}
+@media (max-width: 760px) {
+  .rush-hanger-head { flex-wrap: wrap; }
+  .rush-hanger-tools { margin-left: auto; }
+  .rush-hanger-search.is-open { width: min(170px, 58vw); }
+}
+@media (max-width: 640px) {
+  .rush-viewport { padding: 0.55rem; align-items: flex-start; }
+  .rush-window { border-radius: 18px; padding: 0.85rem 0.78rem 0.9rem; }
+  .rush-stage {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0.65rem;
+    gap: 0.65rem;
+    border-radius: 16px;
+  }
+  .rush-stage .kalli-ambient-wrap { border-radius: 16px; }
+  .rush-model-area {
+    min-height: 310px;
+    height: auto;
+    width: 100%;
+    align-items: center;
+  }
+  .rush-studio-rig, .rush-studio-rig.is-garment-only {
+    min-height: 310px;
+    height: auto;
+    padding: 0.65rem 3.1rem 0.5rem;
+    gap: 0.5rem;
+  }
+  .rush-studio-base,
+  .rush-studio-base.is-uploaded,
+  .rush-studio-base.is-solo-garment,
+  .rush-studio-base.is-catalog-photo,
+  .rush-studio-base.is-ai-result {
+    max-height: 255px;
+  }
+  .rush-stage-badge {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .vton-result-actions { width: 100%; border-radius: 14px; }
+  .rush-zoom-col { left: 0.55rem; top: 0.6rem; transform: none; gap: 0.35rem; }
+  .rush-round-btn { width: 30px; height: 30px; }
+  .rush-loupe { width: 52px; height: 52px; top: 0.6rem; right: 0.55rem; border-width: 2px; }
+  .rush-3d-host { position: relative; inset: auto; width: 100%; height: 300px; }
+  .rush-hanger-card {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    padding: 0.65rem 0.65rem 0.7rem;
+    border-radius: 14px;
+  }
+  .rush-hanger-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.42rem;
+  }
+  .vton-hanger-title-row { display: contents; }
+  .rush-hanger-head strong { grid-column: 1; grid-row: 1; }
+  .rush-hanger-tools { grid-column: 2; grid-row: 1; margin-left: 0; }
+  .vton-cat-pills { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; }
+  .rush-hanger-search.is-open { width: min(135px, 44vw); }
+  .rush-hanger-item { width: 58px; height: 60px; }
+  .rush-card { border-radius: 16px; padding: 0.95rem 0.9rem; }
 }
 @media (max-width: 560px) {
-  .rush-topbar { grid-template-columns: 1fr auto; }
+  .rush-topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
   .rush-brand { display: none; }
   .rush-wearing-layout { grid-template-columns: 1fr; }
-  .rush-worn-thumbs { flex-direction: row; overflow-x: auto; padding-top: 8px; }
+  .rush-worn-thumbs { flex-direction: row; overflow-x: auto; padding-top: 8px; padding-bottom: 2px; }
   .rush-param-grid { grid-template-columns: 1fr; }
-  .rush-loupe { width: 70px; height: 70px; top: 0.75rem; right: 0.75rem; }
+}
+@media (max-width: 390px) {
+  .rush-bag-btn { padding: 0 0.65rem; height: 32px; gap: 0.28rem; }
+  .rush-icon-link { width: 32px; height: 32px; }
+  .rush-top-right { gap: 0.3rem; }
+  .rush-studio-rig, .rush-studio-rig.is-garment-only { padding: 0.55rem 2.65rem 0.45rem; }
+  .rush-round-btn { width: 28px; height: 28px; }
+  .rush-loupe { width: 44px; height: 44px; }
+  .vton-upload-zone { gap: 0.5rem; padding: 0.55rem; }
 }
 
 /* ---------- 6. CART, CHECKOUT & INVOICE ---------- */
@@ -3577,7 +3664,7 @@
 .rush-stage .kalli-ambient-layer.is-active {
   opacity: 0.28;
 }
-.rush-stage > *:not(.kalli-ambient-wrap) {
+.rush-stage > .rush-model-area {
   position: relative;
   z-index: 2;
 }
