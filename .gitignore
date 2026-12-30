@@ -13,3 +13,6 @@ node_modules/
 .dev.vars
 .env
 .env.*
+
+# Final documentation & presentation deliverables
+Final_Submission/
